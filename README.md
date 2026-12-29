@@ -66,7 +66,7 @@ The profile adapter applies a rank-one correction to the statistical classifier.
 
 ## Reproduce the checks
 
-Activate the project virtual environment created with `--eval`. Run `python -m pytest -q`. After a Pages build, use `python scripts/export_web_model.py --check --verify` for Python and TypeScript parity. Browser tests use Python Playwright with Edge or a Playwright Chromium installation. Run `python frontend/qa_pages.py` against the local Pages build or add `--production` to check the deployed copy. Run `python frontend/qa.py` for the research edition.
+Activate the project virtual environment created with `--eval`. Run `python -m pytest -q`. After a Pages build, use `python scripts/export_web_model.py --check --verify` for Python and TypeScript parity. Browser tests use Python Playwright with Edge or a Playwright Chromium installation. See [release verification](docs/VERIFICATION.md) for test commands, observed results and limits.
 
 For the full benchmark, review [source terms and references](docs/RESEARCH_AND_ARCHITECTURE.md) first. The following PowerShell commands acquire datasets for local research and require several GB of free disk space. The RAID fetch uses a bounded sample from the public training partition. Corpus contents are excluded from Git.
 

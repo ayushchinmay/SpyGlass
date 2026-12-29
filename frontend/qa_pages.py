@@ -2,6 +2,7 @@
 from __future__ import annotations
 import argparse
 import functools
+from hashlib import sha256
 import io
 import os
 from contextlib import contextmanager
@@ -60,10 +61,10 @@ def fixture_files():
     pdf.extend(b"trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF"%start)
     return [("txt", "Private orchard".encode("utf-16")),("md",b"Private orchard"),("docx",buf.getvalue()),("pdf",bytes(pdf))]
 
-def check(base):
+def check(base, use_chromium=False):
     OUT.mkdir(exist_ok=True,parents=True)
     with sync_playwright() as playwright:
-        browser=playwright.chromium.launch(headless=True,executable_path=str(EDGE) if EDGE.exists() else None,
+        browser=playwright.chromium.launch(headless=True,executable_path=str(EDGE) if EDGE.exists() and not use_chromium else None,
             args=["--disable-background-networking","--disable-sync","--disable-gpu"])
         context=browser.new_context(viewport={"width":1440,"height":945},reduced_motion="reduce")
         page=context.new_page()
@@ -75,7 +76,8 @@ def check(base):
             if url.scheme in ('blob','data'): return
             requests.append(req.url)
             if req.method!="GET" or not req.url.startswith(base) or url.query or req.post_data or url.path.removeprefix('/SpyGlass') not in paths|{'/'}:
-                bad.append((req.method,req.url))
+                # A browser extension or filtering service could include private details in a URL.
+                bad.append((req.method,req.resource_type,url.hostname,len(url.path),bool(url.query)))
         context.on('request',watch)
         page.on("pageerror",lambda e:errors.append(str(e)))
         page.on("dialog",lambda d:d.accept())
@@ -84,13 +86,32 @@ def check(base):
         editor=page.get_by_label("Document text",exact=True)
         shot=lambda name:page.screenshot(path=OUT/(name+".png"),full_page=True)
         try:
-            page.goto(base,wait_until="domcontentloaded",timeout=60000)
+            initial=page.goto(base,wait_until="domcontentloaded",timeout=60000)
+            assert initial and initial.ok and initial.body()==(SITE/'index.html').read_bytes(), (
+                "The browser received different HTML from the local Pages build. "
+                "Check the deployed version and any browser or network filtering services.")
             btn("Offline ready").wait_for(timeout=90000)
             page.locator(".score-area").wait_for(timeout=45000)
             assert not bad,bad
             first=page.locator(".score-area").inner_text()
             page.evaluate("document.fonts.ready")
-            print("First load",ascii(first),"cache entries",page.evaluate("async()=>{const c=(await caches.keys()).find(k=>k.startsWith('spyglass:')); return (await (await caches.open(c)).keys()).length}"),flush=True)
+            # Inspect actual service-worker cache bytes before turning off network access.
+            cached=page.evaluate("""async base=>{
+                const name=(await caches.keys()).find(k=>k.startsWith('spyglass:'+base+':'))
+                if(!name) throw Error('Missing scoped offline cache')
+                const cache=await caches.open(name)
+                const entries={}
+                for(const req of await cache.keys()){
+                    if(!req.url.startsWith(base)) throw Error('Unexpected cache origin or path')
+                    const bytes=await (await cache.match(req)).arrayBuffer()
+                    const digest=await crypto.subtle.digest('SHA-256',bytes)
+                    entries[req.url.slice(base.length)]=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')
+                }
+                return entries
+            }""",base)
+            expected={p[1:]:sha256((SITE/p[1:]).read_bytes()).hexdigest() for p in paths-{'/.nojekyll','/sw.js'}}
+            assert cached==expected, "Offline cache differs from local deployment files"
+            print("First load",ascii(first),"verified cache entries",len(cached),flush=True)
             shot('dashboard')
             context.set_offline(True)
             page.reload(wait_until="domcontentloaded")
@@ -184,11 +205,12 @@ def check(base):
         except Exception:
             shot("error")
             print("Unexpected requests",bad,"errors",errors)
-            print(ascii(page.locator("body").inner_text())[:1500])
             raise
         finally:browser.close()
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument("--production",action="store_true")
-    with site(parser.parse_args().production) as base: check(base)
+    parser.add_argument("--chromium",action="store_true",help="Use Playwright Chromium instead of system Edge.")
+    args=parser.parse_args()
+    with site(args.production) as base: check(base,args.chromium)
