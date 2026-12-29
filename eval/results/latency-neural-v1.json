@@ -1,0 +1,82 @@
+{
+  "version": "SG-1.0",
+  "unit": "ms",
+  "device": "cpu",
+  "accelerator_allocations": "No GPU runtime requested",
+  "cold": {
+    "first": 57.3554000002332,
+    "finish": 58.15110000548884,
+    "words": 37
+  },
+  "default": {
+    "1-79": {
+      "n": 40,
+      "first": {
+        "p50": 5.186,
+        "p95": 6.843,
+        "max": 7.719
+      },
+      "finish": {
+        "p50": 5.665,
+        "p95": 7.655,
+        "max": 8.269
+      }
+    },
+    "80-149": {
+      "n": 40,
+      "first": {
+        "p50": 5.732,
+        "p95": 8.625,
+        "max": 9.251
+      },
+      "finish": {
+        "p50": 6.421,
+        "p95": 9.102,
+        "max": 9.983
+      }
+    },
+    "150-299": {
+      "n": 40,
+      "first": {
+        "p50": 8.956,
+        "p95": 12.66,
+        "max": 14.253
+      },
+      "finish": {
+        "p50": 9.62,
+        "p95": 13.461,
+        "max": 15.165
+      }
+    },
+    "300-2000": {
+      "n": 40,
+      "first": {
+        "p50": 11.824,
+        "p95": 19.248,
+        "max": 24.33
+      },
+      "finish": {
+        "p50": 13.101,
+        "p95": 23.33,
+        "max": 31.152
+      }
+    }
+  },
+  "default_peak_rss_mib": 122.8,
+  "optional": {
+    "cold_load": true,
+    "n": 1,
+    "words": 108,
+    "engines": [
+      "style",
+      "luar",
+      "desklib",
+      "fastdetect",
+      "binoculars"
+    ],
+    "first": 5.213199998252094,
+    "finish": 20027.80520002125,
+    "peak_rss_mib": 2228.93,
+    "diagnostics_left_base_unchanged": true
+  }
+}

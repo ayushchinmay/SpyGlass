@@ -1,0 +1,190 @@
+import type { Options, Report, Style, StreamMessage, Profile } from '../api'
+import type { learn } from './learning'
+import { browserRewrite } from './browserAI'
+import { suggest,lookup,ruleRewrite,type Voice } from './editing'
+import { get,all,drop,saveDoc,saveProfile,key,documents,summary,type History,type Portfolio,type Sample,type Fact } from './storage'
+
+const root=new URL('.',document.baseURI)
+if(import.meta.env.PROD && 'serviceWorker' in navigator){
+  navigator.serviceWorker.register(new URL('sw.js',root),{scope:root.pathname})
+    .then(()=>navigator.serviceWorker.ready)
+    .then(()=>window.dispatchEvent(new Event('spyglass-offline-ready')))
+    .catch(()=>console.warn('Offline caching is unavailable in this browser.'))
+}
+type Payload = {
+  text:string; context?:string; profile_id?:string|null; save?:boolean; title?:string; options:Options
+  label:Sample['label']|'skip';scope?:Sample['scope'];tag?:string;style:Style;phrase?:boolean;provider:string
+} & Partial<Pick<Profile,'name'|'notes'|'esl'|'whitelist'>>
+
+let worker:Worker|undefined
+let serial=0
+const running=new Map<number,{resolve:(result:unknown)=>void;reject:(e:Error)=>void}>()
+function task<T>(op:string,text:string,context='',docs: Sample[]=[],signal?:AbortSignal){
+  signal?.throwIfAborted()
+  if(!worker){
+    worker=new Worker(new URL('./scan.worker.ts',import.meta.url),{type:'module',name:'SpyGlass'})
+    worker.onmessage=({data})=>{
+      const job=running.get(data.id)
+      if(!job) return
+      if(data.error) job.reject(new Error(data.error))
+      else job.resolve(data.result)
+    }
+    worker.onerror=()=>{
+      worker?.terminate()
+      worker=undefined
+      for(const job of running.values()) job.reject(Error('Could not start the local analyzer. Reload the site to restore its offline files.'))
+    }
+  }
+  const id=++serial
+  return new Promise<T>((resolve,reject)=>{
+    const clean=()=>{running.delete(id); signal?.removeEventListener('abort',abort)}
+    const abort=()=>{clean();reject(new DOMException('Canceled','AbortError'))}
+    signal?.addEventListener('abort',abort,{once:true})
+    running.set(id,{resolve:value=>{clean();resolve(value as T)},reject:error=>{clean();reject(error)}})
+    // Only numeric reference facts are required for inference.
+    worker!.postMessage({id,op,text,context,docs:docs.map(({key,label,fact})=>({key,label,fact})),base:root.href})
+  })
+}
+async function portfolio(id:string){
+  const profile=await get<Portfolio>('profiles',id)
+  if(!profile) throw Error('That profile was deleted. Choose another profile.')
+  return profile
+}
+const stamp=()=>new Date().toISOString()
+const check=(text:string)=>{
+  if(!text?.trim()) throw Error('Enter some text first.')
+  if([...text].length>60000) throw Error('Choose a passage up to 60,000 characters.')
+}
+const emptyVoice=():Voice=>({notes:'',whitelist:[],traits:[],snippets:[]})
+async function voice(data:Payload):Promise<Voice>{
+  if(!data.profile_id) return emptyVoice()
+  const p=await portfolio(data.profile_id)
+  const human=documents(p,await key(data.text)).filter(r=>r.label==='human' && r.fact)
+  const traits:string[]=[],freq=new Map<string,number>()
+  let length=0,contractions=0
+  const selected=new Set(data.text.toLowerCase().match(/[\p{L}\p{N}]+/gu)??[])
+  const relevance=human.map(r=>{
+    const terms=new Set(r.text.toLowerCase().match(/[\p{L}\p{N}]+/gu)??[])
+    let common=0
+    for(const t of terms){
+      if(t.length>6) freq.set(t,(freq.get(t)??0)+1)
+      if(selected.has(t)) common++
+    }
+    length+=r.fact!.features[3]; contractions+=r.fact!.features[8]
+    return {content:r.text.slice(0,240),score:common/Math.max(1,selected.size+terms.size-common)}
+  })
+  if(human.length) traits.push('Average sentence length '+(length/human.length).toFixed(1)+' words',
+    (100*contractions/human.length).toFixed(1)+' contractions per 100 words')
+  const terms=[...freq].filter(([,n])=>n>=Math.max(2,Math.ceil(.30*human.length))).sort((a,b)=>b[1]-a[1]).slice(0,50)
+  return {notes:p.notes,whitelist:[...p.whitelist,...terms.map(([t])=>t)],traits,
+    snippets:relevance.sort((a,b)=>b.score-a.score).slice(0,2).map(r=>r.content)}
+}
+
+async function change(id:string,action:string,data:Payload,signal?:AbortSignal){
+  const p=await portfolio(id)
+  let message=''
+  if(action==='reset'){p.events=[];message='Reset learning'}
+  else if(action==='rollback'){
+    if(!p.events.length) throw Error('No learning changes to undo.')
+    p.events.pop();message='Rolled back last change'
+  }else{
+    check(data.text)
+    if(data.label==='skip') return summary(p)
+    if(!['human','assisted','ai'].includes(data.label)) throw Error('Unsupported label.')
+    const sig=await key(data.text),scope=data.scope??'document',tag=(data.tag??'').slice(0,100)
+    const previous=[...p.events].reverse().find(r=>r.scope===scope && r.key===sig)
+    if(previous && previous.label===data.label && previous.tag===tag) return summary(p)
+    const fact=scope==='document' ? await task<Fact>('example',data.text,'',[],signal) : undefined
+    p.events.push({key:sig,scope,label:data.label,text:data.text,tag,fact})
+    message=data.label+' '+scope+(tag?' · '+tag:'')
+  }
+  const refs=documents(p)
+  const result=await task<Awaited<ReturnType<typeof learn>>>('learn','','',refs,signal)
+  if(result.accepted!=null) message+=result.accepted?' · fit accepted':' · fit rejected'
+  p.tier=result.tier
+  for(const label of ['human','assisted','ai'] as const) p[label]=refs.filter(r=>r.label===label).length
+  p.count=refs.length;p.version++
+  p.audit=[{version:p.version,created_at:stamp(),count:p.count,action:message,...result.metrics},...p.audit].slice(0,100)
+  signal?.throwIfAborted()
+  await saveProfile(p)
+  return summary(p)
+}
+async function retain(data:Payload,result:Report|null){
+  check(data.text)
+  const id=result?.id??crypto.randomUUID()
+  await saveDoc({id,title:data.title?.trim()||data.text.trim().split('\n')[0].slice(0,70),
+    text:data.text,profile_id:data.profile_id??null,result,words:result?.words??data.text.trim().split(/\s+/u).length,
+    score:result?.score??null,band:result?.band??null,created_at:stamp()})
+  return {id}
+}
+async function analyze(data:Payload,signal?:AbortSignal){
+  check(data.text)
+  const docs=data.profile_id?documents(await portfolio(data.profile_id),await key(data.text)):[]
+  const report=await task<Report>('analyze',data.text,data.context??'',docs,signal)
+  signal?.throwIfAborted()
+  if(data.save) await retain(data,report)
+  return report
+}
+export async function localRequest(path:string,payload?:unknown,signal?:AbortSignal,method?:string):Promise<unknown>{
+  signal?.throwIfAborted()
+  const data=(payload??{}) as Payload
+  const verb=method??(payload===undefined?'GET':'POST')
+  if(path==='analyze') return analyze(data,signal)
+  if(path==='models/status') return {models:[],offline:true,version:'SG-2.1'}
+  if(path.startsWith('thesaurus?')) return lookup(new URLSearchParams(path.slice(path.indexOf('?')+1)).get('q')??'')
+  if(path==='humanize/suggest') return {suggestions:suggest(data.text,data.options,await voice(data))}
+  if(path==='feedback'&&data.profile_id) return change(data.profile_id,'feedback',data,signal)
+  const [section,id,action]=path.split('/')
+  if(section==='history'){
+    if(verb==='DELETE'){await drop('history',id);return {ok:true}}
+    if(verb==='POST') return retain(data,null)
+    if(id){
+      const doc=await get<History>('history',id)
+      if(!doc) throw Error('Saved document no longer available.')
+      return doc
+    }
+    const rows=await all<History>('history')
+    return {items:rows.map(({id,title,words,band,score,created_at,profile_id})=>({id,title,words,band,score,created_at,profile_id}))
+      .sort((a,b)=>b.created_at.localeCompare(a.created_at))}
+  }
+  if(section==='profiles'){
+    if(verb==='DELETE'&&id){await drop('profiles',id);return {ok:true}}
+    if(verb==='GET') return id?summary(await portfolio(id)):{profiles:(await all<Portfolio>('profiles')).map(summary).sort((a,b)=>a.name.localeCompare(b.name))}
+    if(id&&['samples','reset','rollback'].includes(action)) return change(id,action,data,signal)
+    if(!action){
+      const p:Portfolio=id?await portfolio(id):{id:crypto.randomUUID(),name:'',notes:'',esl:false,whitelist:[],human:0,ai:0,assisted:0,count:0,version:0,tier:0,audit:[],events:[],revision:''}
+      p.name=(data.name??p.name).trim().slice(0,80)
+      if(!p.name) throw Error('Name this profile first.')
+      p.notes=(data.notes??p.notes).slice(0,3000);p.esl=data.esl??p.esl
+      p.whitelist=(data.whitelist??p.whitelist).map(t=>t.trim().slice(0,100)).filter(Boolean).slice(0,200)
+      await saveProfile(p)
+      return summary(p)
+    }
+  }
+  throw Error('This option is available in the local research edition.')
+}
+export async function localStream(path:string,payload:unknown,signal:AbortSignal,receive:(event:StreamMessage)=>void){
+  const data=payload as Payload
+  signal.throwIfAborted()
+  if(path==='analyze/stream'){
+    receive({type:'progress',message:'Analyzing in this browser'})
+    const result=await analyze(data,signal)
+    if(signal.aborted) return
+    result.engines.forEach(engine=>receive({type:'engine',engine}))
+    receive({type:'result',result});return
+  }
+  if(path==='paraphrase/stream'){
+    check(data.text)
+    const v=await voice(data)
+    if(data.provider==='rules'){
+      receive({type:'token',text:ruleRewrite(data.text,data.style,v)})
+    }else if(data.provider==='browser'){
+      for await(const text of browserRewrite(data.text,data.style,v,!!data.phrase,signal)){
+        if(signal.aborted) return
+        receive({type:'token',text})
+      }
+    }else throw Error('Choose a browser rewrite option in Settings.')
+    receive({type:'done',provider:data.provider});return
+  }
+  throw Error('Unknown operation.')
+}

@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.bin binary
+*.npz binary
+*.png binary
+*.woff2 binary
+# Calibration and audit references pin the exact bytes from the fitting run.
+backend/detection/artifacts/*.json -text !eol whitespace=cr-at-eol
+LICENSE -text !eol whitespace=cr-at-eol
+# Keep the upstream WordNet terms verbatim.
+frontend/public/dictionary/NOTICES.txt whitespace=-blank-at-eol

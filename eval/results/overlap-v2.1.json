@@ -1,0 +1,280 @@
+{
+  "version": "SG-2.1",
+  "method": "NFKC casefold and collapse whitespace. Compare the first, middle and last 40-word anchors of each document against all such anchors in earlier splits. Count later rows once per prior split and once overall. Shorter documents are unchecked. Boilerplate or quoted language can produce shared spans. Other positions or paraphrases can go undetected.",
+  "splits": {
+    "train": {
+      "rows": 85273,
+      "eligible": 83952,
+      "overlap_rows": 0,
+      "by_source": {},
+      "by_earlier": {}
+    },
+    "fit": {
+      "rows": 13326,
+      "eligible": 12808,
+      "overlap_rows": 0,
+      "by_source": {},
+      "by_earlier": {
+        "train": {
+          "unique_shared_fragments": 0,
+          "affected_rows": 0,
+          "affected_source_groups": 0
+        }
+      }
+    },
+    "cal": {
+      "rows": 15221,
+      "eligible": 14712,
+      "overlap_rows": 0,
+      "by_source": {},
+      "by_earlier": {
+        "train": {
+          "unique_shared_fragments": 0,
+          "affected_rows": 0,
+          "affected_source_groups": 0
+        },
+        "fit": {
+          "unique_shared_fragments": 0,
+          "affected_rows": 0,
+          "affected_source_groups": 0
+        }
+      }
+    },
+    "test": {
+      "rows": 27604,
+      "eligible": 26569,
+      "overlap_rows": 0,
+      "by_source": {},
+      "by_earlier": {
+        "train": {
+          "unique_shared_fragments": 0,
+          "affected_rows": 0,
+          "affected_source_groups": 0
+        },
+        "fit": {
+          "unique_shared_fragments": 0,
+          "affected_rows": 0,
+          "affected_source_groups": 0
+        },
+        "cal": {
+          "unique_shared_fragments": 0,
+          "affected_rows": 0,
+          "affected_source_groups": 0
+        }
+      }
+    },
+    "audit": {
+      "rows": 22300,
+      "eligible": 21906,
+      "overlap_rows": 0,
+      "by_source": {},
+      "by_earlier": {
+        "train": {
+          "unique_shared_fragments": 0,
+          "affected_rows": 0,
+          "affected_source_groups": 0
+        },
+        "fit": {
+          "unique_shared_fragments": 0,
+          "affected_rows": 0,
+          "affected_source_groups": 0
+        },
+        "cal": {
+          "unique_shared_fragments": 0,
+          "affected_rows": 0,
+          "affected_source_groups": 0
+        },
+        "test": {
+          "unique_shared_fragments": 0,
+          "affected_rows": 0,
+          "affected_source_groups": 0
+        }
+      }
+    }
+  },
+  "filtered_test": {
+    "n": 27604,
+    "eligible": 21865,
+    "coverage": 0.6559918852340241,
+    "mean_score": 0.5257083816063034,
+    "median_score": 0.49372405791213136,
+    "mean_intensity": 0.3554107249582266,
+    "fpr_any": {
+      "k": 75,
+      "n": 8186,
+      "rate": 0.00916198387490838,
+      "ci95": [
+        0.007315899224990524,
+        0.011468525308039046
+      ]
+    },
+    "fpr_generated": {
+      "k": 0,
+      "n": 8186,
+      "rate": 0.0,
+      "ci95": [
+        0.0,
+        0.0004690516709034415
+      ]
+    },
+    "assisted_flag_rate": {
+      "k": 7611,
+      "n": 14463,
+      "rate": 0.5262393694254304,
+      "ci95": [
+        0.5180959972598638,
+        0.5343688066270429
+      ]
+    },
+    "ai_flag_rate": {
+      "k": 1467,
+      "n": 4955,
+      "rate": 0.2960645812310797,
+      "ci95": [
+        0.28351532508253174,
+        0.3089298021144503
+      ]
+    },
+    "ai_generated_recall": {
+      "k": 832,
+      "n": 4955,
+      "rate": 0.16791120080726538,
+      "ci95": [
+        0.15776170316043164,
+        0.1785752159911111
+      ]
+    },
+    "confusion": [
+      [
+        5420,
+        75,
+        0,
+        2691
+      ],
+      [
+        2235,
+        7049,
+        562,
+        4617
+      ],
+      [
+        1300,
+        635,
+        832,
+        2188
+      ]
+    ],
+    "proxy_level_confusion": [
+      [
+        5420,
+        61,
+        14,
+        0,
+        2691
+      ],
+      [
+        852,
+        168,
+        84,
+        2,
+        860
+      ],
+      [
+        1383,
+        1137,
+        5660,
+        560,
+        3757
+      ],
+      [
+        1300,
+        308,
+        327,
+        832,
+        2188
+      ]
+    ],
+    "auc_any": 0.8777985052795951,
+    "auc_human_vs_ai": 0.8149080793843838,
+    "auc_human_vs_assisted": 0.89934466170017,
+    "ece_10": 0.17774039393347343,
+    "brier": 0.17615778302289667,
+    "macro_f1": 0.5096355685244407,
+    "macro_f1_decided": 0.6502907027570166,
+    "operating_points": {
+      "0.05": {
+        "threshold": 0.7832698637033557,
+        "fpr": {
+          "k": 75,
+          "n": 6202,
+          "rate": 0.012092873266688165,
+          "ci95": [
+            0.00965878717554788,
+            0.015130995135444133
+          ]
+        },
+        "tpr": {
+          "k": 9078,
+          "n": 15663,
+          "rate": 0.5795824554683011,
+          "ci95": [
+            0.5718333463542226,
+            0.5872925378613479
+          ]
+        }
+      },
+      "0.02": {
+        "threshold": 0.915107242851284,
+        "fpr": {
+          "k": 14,
+          "n": 6202,
+          "rate": 0.002257336343115124,
+          "ci95": [
+            0.0013451630077395403,
+            0.0037857219869836425
+          ]
+        },
+        "tpr": {
+          "k": 7519,
+          "n": 15663,
+          "rate": 0.48004852199450937,
+          "ci95": [
+            0.4722302681540344,
+            0.4878765599106542
+          ]
+        }
+      },
+      "0.005": {
+        "threshold": 0.9867200946654695,
+        "fpr": {
+          "k": 1,
+          "n": 6202,
+          "rate": 0.00016123831022250886,
+          "ci95": [
+            2.8463087990878528e-05,
+            0.0009128208393307496
+          ]
+        },
+        "tpr": {
+          "k": 4947,
+          "n": 15663,
+          "rate": 0.31583987741811914,
+          "ci95": [
+            0.30860592622583827,
+            0.3231641395424627
+          ]
+        }
+      }
+    },
+    "short_n": 5738,
+    "short_decisions": 0
+  },
+  "sensitivity": "Same frozen model and thresholds. Exclude only matching test rows. This does not undo any shared fragments between train, fit and calibration.",
+  "test_delta": {
+    "macro_f1": 0.0,
+    "ece_10": 0.0,
+    "brier": 0.0,
+    "coverage": 0.0,
+    "auc_any": 0.0
+  }
+}

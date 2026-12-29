@@ -1,0 +1,34 @@
+/** Seal the static deployment. Cache names are both site- and build-specific. */
+import { createHash } from 'node:crypto'
+import { readFileSync as read, writeFileSync as write, existsSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
+
+const dir = 'dist-pages'
+write(join(dir,'LICENSE.txt'),read('../LICENSE'))
+const mustHave = ['index.html','THIRD_PARTY_NOTICES.txt','model/spyglass.bin','model/NOTICE.txt','dictionary/english-v1.bin','dictionary/NOTICES.txt']
+for (const path of mustHave) if (!existsSync(join(dir,path))) throw Error('Missing browser resource '+path)
+write(join(dir,'.nojekyll'),'')
+write(join(dir,'manifest.webmanifest'),JSON.stringify({
+  name:'SpyGlass Writing Studio',short_name:'SpyGlass',start_url:'./',scope:'./',display:'standalone',
+  theme_color:'#126654',background_color:'#f5f5ef',
+  icons:[{src:'spyglass.svg',type:'image/svg+xml',sizes:'any'}],
+}))
+const page = join(dir,'index.html')
+const csp = "default-src 'self'; connect-src 'self'; worker-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'"
+write(page, read(page,'utf8').replace('<head>', '<head>\n    <meta http-equiv="Content-Security-Policy" content="'+csp+'">\n    <link rel="manifest" href="./manifest.webmanifest">'))
+function list(d,pre=''){
+  return readdirSync(d,{withFileTypes:true}).flatMap(f=>f.isDirectory()?list(join(d,f.name),pre+f.name+'/'):[pre+f.name])
+}
+const assets = list(dir).filter(a=>!['.nojekyll','sw.js'].includes(a)).sort()
+const hash = createHash('sha256')
+let bytes = 0
+for (const f of assets) {
+  if (/(\.map|\.jsonl|\.sqlite|\.db|\.safetensors|\.parquet|\.env)$/i.test(f)) throw Error('Unexpected file '+f)
+  const source=read(join(dir,f))
+  hash.update(f).update(source)
+  bytes+=source.length
+}
+const version=hash.digest('hex').slice(0,16)
+const worker = read('offline-worker.js','utf8')
+write(join(dir,'sw.js'),worker.replace('__BUILD__',version).replace('__FILES__',JSON.stringify(assets)))
+console.log('Precache:',assets.length,'files,',(bytes/1e6).toFixed(2),'MB, build',version)

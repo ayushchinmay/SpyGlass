@@ -1,0 +1,4 @@
+-r requirements.txt
+pytest==8.3.5
+pyarrow>=20,<24
+rapidfuzz>=3.14,<4
