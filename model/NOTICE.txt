@@ -1,0 +1,50 @@
+SpyGlass SG-2.1 statistical model
+Copyright (c) 2026 SpyGlass contributors
+
+The SpyGlass contributors make their original contributions to the statistical
+parameters available under Creative Commons Attribution 4.0 International.
+https://creativecommons.org/licenses/by/4.0/
+Credit SpyGlass contributors and retain the credits below. Source software has
+a separate MIT license. No external model checkpoint is in this file.
+
+This file stores trained numerical classifiers, calibration values, global summary
+statistics and a Unicode case-folding table. SpyGlass normalized and filtered
+the sources, grouped related documents, trained lexical and structural models,
+and fitted thresholds and a separate sentence model. The sources retain their
+respective terms. No raw corpus, user samples or saved documents are included.
+
+Training, validation, or human operating-point references
+
+* GRADTEX, elisabeth-pl-pl, CC BY 4.0. Derived from MAGE, Li et al.,
+  Apache 2.0. The edited scenarios supply coarse ordinal targets.
+  https://huggingface.co/datasets/elisabeth-pl-pl/GRADTEX
+  https://huggingface.co/datasets/yaful/MAGE
+  https://www.apache.org/licenses/LICENSE-2.0
+
+* Ghostbuster essay dataset, Verma, Fleisig, Tomlin and Klein. Cleaned
+  edition by polsci, CC BY 3.0. Selected essay variants grouped by prompt family.
+  https://huggingface.co/datasets/polsci/ghostbuster-essay-cleaned
+  https://github.com/vivek3141/ghostbuster-data
+  https://creativecommons.org/licenses/by/3.0/
+
+* SciDet-Bench, SpeedAI-Lab, MIT. Passage families grouped by paper.
+  https://huggingface.co/datasets/SpeedAI-Lab/SciDet-Bench
+
+* OpenAssistant Conversations, Kopf et al., Apache 2.0. English, reviewed
+  contributor replies marked nonsynthetic. Grouped by contributor.
+  https://huggingface.co/datasets/OpenAssistant/oasst1
+
+* English Language Learner Insight, Proficiency and Skills Evaluation
+  (ELLIPSE) Corpus, Crossley et al. Training partition used only to estimate
+  a human reference threshold and to audit held-out performance.
+  https://github.com/scrosseye/ELLIPSE-Corpus
+
+* Public domain book excerpts via Project Gutenberg, grouped by work.
+  https://www.gutenberg.org/
+  Training and calibration eBook IDs 98, 1400, 730, 174, 120, 768, 1260,
+  345, 76, 5200, 1998, 2600, 1399, 3207, 1200, 35, 36, 2500, 4300, 4217, 2707.
+
+The signal is experimental. Distribution shifts, academic register and short
+passages can cause errors. Never use it as proof of an author's identity or
+misconduct. See the project for data revisions, measured performance and limits.
+https://github.com/ayushchinmay/SpyGlass
