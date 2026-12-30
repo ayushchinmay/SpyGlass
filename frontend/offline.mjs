@@ -28,7 +28,7 @@ write(page, read(page,'utf8').replace('<head>', '<head>\n    <meta http-equiv="C
 function list(d,pre=''){
   return readdirSync(d,{withFileTypes:true}).flatMap(f=>f.isDirectory()?list(join(d,f.name),pre+f.name+'/'):[pre+f.name])
 }
-const optional = /^assets\/(?:(?:neural|webllm)\.worker-|ort-wasm-)/
+const optional = /^assets\/(?:(?:neural|webllm)\.worker-|ort-wasm-|webllm-[a-f0-9]{16}\.wasm$)/
 const assets = list(dir).filter(a=>!['.nojekyll','sw.js','optional-models/maa.bin'].includes(a) && !optional.test(a)).sort()
 const hash = createHash('sha256')
 let bytes = 0

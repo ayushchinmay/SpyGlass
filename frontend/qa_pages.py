@@ -71,7 +71,7 @@ def check(base, use_chromium=False):
         page.set_default_timeout(12000)
         requests=[];errors=[];bad=[]
         paths={'/'+p.relative_to(SITE).as_posix() for p in SITE.rglob('*') if p.is_file()
-               and not p.name.startswith(('webllm.worker-', 'neural.worker-', 'ort-wasm-', 'maa.bin'))}
+               and not p.name.startswith(('webllm.worker-', 'webllm-', 'neural.worker-', 'ort-wasm-', 'maa.bin'))}
         def watch(req):
             url=urlsplit(req.url)
             if url.scheme in ('blob','data'): return
