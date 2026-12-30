@@ -1,8 +1,8 @@
 // This file is compiled by offline.mjs. No document, query, or user content enters the cache.
 const root = self.registration.scope
 const prefix = 'spyglass:' + root + ':'
-const id = prefix + '8f33d2fe715fc536'
-const urls = new Set(["LICENSE.txt","THIRD_PARTY_NOTICES.txt","assets/browser-B-cVdNk9.js","assets/dm-sans-latin-ext-wght-normal-BOFOeGcA.woff2","assets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2","assets/fileImport-B8jo7sUd.js","assets/index-BctC7PbA.css","assets/index-LrLnMLET.js","assets/pdf-C9b_XmDn.js","assets/pdf.worker.min-B-BczD9f.js","assets/pdf.worker.min-Dr1KORA9.mjs","assets/router-BDteffhG.js","assets/scan.worker-BukGzozy.js","assets/source-serif-4-cyrillic-ext-wght-normal-DHTKMUil.woff2","assets/source-serif-4-cyrillic-wght-normal-B1g8a0vD.woff2","assets/source-serif-4-greek-wght-normal-BpXpdlRW.woff2","assets/source-serif-4-latin-ext-wght-normal-BVZ5su8S.woff2","assets/source-serif-4-latin-wght-normal-DMe4EKeb.woff2","assets/source-serif-4-vietnamese-wght-normal-BsaNuasd.woff2","dictionary/NOTICES.txt","dictionary/english-v1.bin","index.html","manifest.webmanifest","model/NOTICE.txt","model/spyglass.bin","optional-models/MODEL_LICENSE.txt","spyglass.svg"].map(f=>new URL(f,root).href))
+const id = prefix + 'de222cfb76f62ba3'
+const urls = new Set(["LICENSE.txt","THIRD_PARTY_NOTICES.txt","assets/browser-BuKy7l7g.js","assets/dm-sans-latin-ext-wght-normal-BOFOeGcA.woff2","assets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2","assets/fileImport-BaAsX8Qe.js","assets/index-B1FddA6g.js","assets/index-CBJirmiG.css","assets/pdf-CBu1ymuc.js","assets/pdf.worker.min-D76YQE5P.js","assets/pdf.worker.min-Dr1KORA9.mjs","assets/router-B7VMBuac.js","assets/scan.worker-5HHEaF86.js","assets/source-serif-4-cyrillic-ext-wght-normal-DHTKMUil.woff2","assets/source-serif-4-cyrillic-wght-normal-B1g8a0vD.woff2","assets/source-serif-4-greek-wght-normal-BpXpdlRW.woff2","assets/source-serif-4-latin-ext-wght-normal-BVZ5su8S.woff2","assets/source-serif-4-latin-wght-normal-DMe4EKeb.woff2","assets/source-serif-4-vietnamese-wght-normal-BsaNuasd.woff2","dictionary/NOTICES.txt","dictionary/english-v1.bin","index.html","manifest.webmanifest","model/NOTICE.txt","model/spyglass.bin","optional-models/MODEL_LICENSE.txt","spyglass.svg"].map(f=>new URL(f,root).href))
 const homepage = new URL('index.html',root).href
 self.addEventListener('install',event=>{
   // An update waits for the previous tabs to close. Keep their old bundles usable.
@@ -25,7 +25,7 @@ self.addEventListener('fetch',event=>{
   // immutable same-site worker paths, never look up a document or API call.
   const optional = /^assets\/(neural|webllm)\.worker-[\w-]+\.js$/.exec(key.slice(root.length))
   if (optional) {
-    const name = optional[1] === 'neural' ? 'spyglass-neural:' + root + ':tmr-b9aa251e-ort-1311' : 'spyglass-webllm-runtime-v1'
+    const name = optional[1] === 'neural' ? 'spyglass-neural:' + root + ':desklib-405494a4-ort-1311' : 'spyglass-webllm-runtime-v1'
     event.respondWith((async () => (await caches.match(key, {cacheName:name})) ||
       fetch(new Request(key,{credentials:'omit',redirect:'error'})))())
     return
