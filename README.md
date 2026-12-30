@@ -4,7 +4,7 @@
 
 SpyGlass is a private, offline screening and rewriting studio for English prose. **Results are statistical estimates and can be wrong. Do not use as definitive proof of authorship.** Paste a draft, see which sentences drew the detector's attention, inspect the evidence and try a revision. The default tools run in the browser. There is no account, API key or inference server to set up.
 
-**Browser update** · The website includes distinct offline rewrite options and an extra check before naming an AI family. [Read the findings and limitations](docs/REWRITE_FINGERPRINT_REVIEW.md). The downloadable 3.4.1 ZIP predates these changes.
+**Browser update** · Paraphrase can use an installed model directly from its panel. Fingerprint shows which reference versions it compares and how the two halves of your passage scored. [Read the follow-up tests](docs/POST_RELEASE_CHECKS.md) and the [earlier browser review](docs/REWRITE_FINGERPRINT_REVIEW.md). The downloadable 3.4.1 ZIP predates these changes.
 
 ## SpyGlass 3.4.1 · Book Analysis and AI Fingerprinting
 
@@ -43,7 +43,7 @@ Open **3.4 Results** to explore a saved token map, the generation and editing si
 2. Double-click [SpyGlass Local.cmd](SpyGlass%20Local.cmd) on Windows or run `python scripts/preview_v3.py` with Python 3.10 or newer. This serves the studio on your computer at [127.0.0.1:8730](http://127.0.0.1:8730/). Close the console to stop. The app can reload offline once cached.
 3. **Balanced** is the default browser sensitivity. A quick statistical scan works immediately. For local researchers with an authorized export, open **Settings → Import SG-3.0 files** and select all five files under `data/sg30/strict/export`. Neural becomes the primary detector in that browser. Switch back or remove it in Settings. The research weights and corpora are excluded from Git.
 4. Read **Review score** as a flag for closer review. In Aggressive it shows the higher of two values, the signal for any AI involvement and the adjusted editing intensity. A score of 70% does not mean 70% of the words were written by AI. Use **Engine breakdown** to see the underlying measurements. Switch between Aggressive, Balanced and Conservative without running the model again.
-5. Select a phrase or a paragraph and choose **Humanize** to edit that selection. Undo restores it. For local neural editing, connect an already installed Ollama or llama.cpp model in Settings. Otherwise the five styles use basic offline rules. Review the highlighted changes and check the meaning yourself.
+5. Select a phrase or a paragraph and choose **Humanize** to edit that selection. Undo restores it. For broader rewrites, open **Paraphrase → Find a local model for broader rewrites** and choose an installed Ollama or llama.cpp model. The browser may ask for local network access. [Connection instructions](docs/EDITING.md#local-network-and-cors) explain how to allow the website to reach the local server. Without a connection the five styles use basic offline rules. Review the highlighted changes and check the meaning yourself.
 
 See the [plan and data gaps](docs/V3_PLAN.md), [training and scoring steps](scripts/sg3-research.md), [browser test protocol](tests/e2e/README.md) and [research license notice](frontend/public/model/SG3-RESEARCH.txt). The historical 2.3 measurements below describe the earlier public preview.
 

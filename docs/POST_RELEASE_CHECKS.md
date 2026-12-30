@@ -1,6 +1,6 @@
 # SpyGlass follow-up after 9def02c
 
-The [published browser build](https://ayushchinmay.github.io/SpyGlass/) is `42f38c0ba2f16111`. Its [review](REWRITE_FINGERPRINT_REVIEW.md) covers the prior 100 rewrite attempts. All 29 precached assets matched the tested files by SHA-256 on Pages. The changes below belong to local preview `7348edda96df052d`. No detector thresholds, datasets or model weights changed. These checks do not evaluate the separate SpyGlass Local detector.
+The [previous browser review](REWRITE_FINGERPRINT_REVIEW.md) covered 100 rewrite attempts on build `42f38c0ba2f16111`. The checks below cover [SpyGlass](https://ayushchinmay.github.io/SpyGlass/) browser build `7348edda96df052d`, tested locally before deployment. No detector thresholds, datasets or model weights changed. These checks do not evaluate the separate SpyGlass Local detector.
 
 ## Paraphrase
 
