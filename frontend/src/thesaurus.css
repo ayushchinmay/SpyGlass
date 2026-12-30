@@ -1,0 +1,17 @@
+.thesaurus { overscroll-behavior: contain; }
+.thesaurus .close-words { margin-left: auto; }
+.thesaurus .text-btn + .close-words { margin-left: 0; }
+.thesaurus.quick-words { padding: 7px 13px 13px; gap: 8px; border-radius: 14px; }
+.quick-words > :first-child { position: sticky; top: -7px; padding-top: 3px; background: var(--sheet); z-index: 1; }
+.quick-words > :first-child > svg { color: var(--accent); flex-shrink: 0; }
+.quick-words > :first-child .text-btn { gap: 2px; align-self: center; min-height: 34px; }
+.quick-words > :first-child .micro { white-space: nowrap; }
+.quick-words [aria-expanded="true"] svg { transform: rotate(180deg); }
+.quick-words .pill { background: var(--tint); color: var(--accent); border-color: transparent; min-height: 34px; }
+.quick-words .pill:hover:not(:disabled) { color: white; background: var(--button); }
+.quick-words .pill:hover small { color: inherit; }
+.quick-words .btn { font-size: 13px; padding-inline: 8px; min-height: 34px; }
+.quick-words .btn svg.lucide { width: 16px; height: 16px; }
+@media (pointer: coarse) {
+  .quick-words :is(.pill, .btn, .close-words, .text-btn) { min-height: 42px; }
+}

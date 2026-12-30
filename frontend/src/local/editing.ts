@@ -280,3 +280,23 @@ export function ruleRewrite(text: string, style: Style, voice: Voice = defaultVo
   parts.push(capitalize ? initial(tail) : tail)
   return parts.join('')
 }
+
+/** Apply only explicit editing preferences and mechanical fixes to the selected range.
+ * Leave optional punctuation suggestions for individual review when ambiguous. */
+export function humanizeSelection(text: string, voice: Voice, options: Options) {
+  let candidate = text
+  for (const edit of suggest(text, options, voice).reverse()) {
+    if (edit.replacement === null) continue
+    if (!['Spelling', 'Hyphenation', 'Contractions'].includes(edit.category) &&
+        !(options.casual && edit.category === 'Transitions' && /^(And|But)$/.test(edit.replacement))) continue
+    candidate = candidate.slice(0, edit.start) + edit.replacement + candidate.slice(edit.end)
+  }
+  const revised = ruleRewrite(candidate, options.contractions ? 'conversational' : 'concise', voice)
+  // The first pass may have introduced a US spelling in a UK passage.
+  let output = revised
+  for (const edit of suggest(revised, options, voice).reverse()) {
+    if (edit.category === 'Spelling' && edit.replacement !== null)
+      output = output.slice(0, edit.start) + edit.replacement + output.slice(edit.end)
+  }
+  return output
+}

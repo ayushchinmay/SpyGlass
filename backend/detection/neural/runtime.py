@@ -124,7 +124,7 @@ def _load(key, folder, device, quantized):
     if quantized:
         net = torch.ao.quantization.quantize_dynamic(
             net.float(), {torch.nn.Linear}, dtype=torch.qint8, inplace=True)
-    elif device == "cuda":
+    elif device == "cuda" and key not in ("desklib", "editlens", "modernbert"):
         dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
         net.to(device, dtype=dtype)
     else:
@@ -141,7 +141,9 @@ def resident(*keys):
                 raise FileNotFoundError(f"Missing local {key} files. Run the model setup command.")
         torch = tensor_lib()
         device = _choose_device(keys)
-        quantized = device == "cpu" and os.getenv("SPYGLASS_INT8") == "1"
+        # Classification thresholds are sensitive to activation quantization.
+        quantized = (device == "cpu" and os.getenv("SPYGLASS_INT8") == "1"
+                     and not set(keys).intersection({"desklib", "editlens", "modernbert"}))
         folder = model_root()
         requests = [(folder / k, device, quantized) for k in keys]
         keep = set(requests)

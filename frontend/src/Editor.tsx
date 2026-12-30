@@ -3,20 +3,52 @@ import {
   type DragEvent, type RefObject,
 } from 'react'
 import {
-  BookOpen, Check, ClipboardPaste, Copy, FilePlus2, FileText, Highlighter,
+  BookOpen, Check, ChevronDown, ClipboardPaste, Copy, FilePlus2, FileText, Highlighter,
   LoaderCircle, Plus, Redo2, RefreshCw, Save, ScanText, SlidersHorizontal,
   Sparkles, SpellCheck, Square, Undo2, Upload, WandSparkles, X, ZoomIn, ZoomOut,
 } from 'lucide-react'
 import { ACCEPT, LIMIT, api, count, errorText, normal, signalPct, stream, tone,
   type Config, type Doc, type Line, type Notify, type Report, type Span, type Synonyms } from './api'
 import { Busy, IconButton, Toggle } from './ui'
+import './thesaurus.css'
 
 export type Selection = Span & { x: number; y: number; show: boolean }
 
-function Thesaurus({ selection, word, preceding, swap, close, rewrite, humanize, config, profileId }: {
+// Textarea offsets are UTF-16 indices. Read the matching range from the existing
+// highlight layer without touching the user's selection, even before a scan.
+function anchor(mirror: HTMLElement, start: number, end: number) {
+  const walker = document.createTreeWalker(mirror, NodeFilter.SHOW_TEXT)
+  const range = document.createRange()
+  let offset = 0
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const next = offset + (node as Text).length
+    if (start >= offset && start < next) range.setStart(node, start - offset)
+    if (end <= next) {
+      range.setEnd(node, end - offset)
+      const bounds = mirror.getBoundingClientRect()
+      const rect = Array.from(range.getClientRects()).find(r => r.width && r.bottom > bounds.top && r.top < bounds.bottom)
+      if (rect) return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+      break
+    }
+    offset = next
+  }
+}
+
+function visibleBounds() {
+  const view = window.visualViewport
+  const top = view?.offsetTop ?? 0, left = view?.offsetLeft ?? 0
+  return { top, left, right: left + (view?.width ?? innerWidth), bottom: top + (view?.height ?? innerHeight) }
+}
+
+function Thesaurus({ selection, word, preceding, swap, close, rewrite, humanize, config, profileId, editor }: {
   selection: Selection; word: string; preceding: string; swap: (word: string, extend?: number) => void; close: () => void
   rewrite: () => void; humanize: () => void; config: Config; profileId: string | null
+  editor: RefObject<HTMLTextAreaElement | null>
 }) {
+  const single = /^([“‘"'(\[]*)([\p{L}\p{M}]+(?:[’'-][\p{L}\p{M}]+)*)([.,!?;:…’”"')\]]*)$/u.exec(word)
+  const query = single?.[2] ?? word
+  const [expanded, setExpanded] = useState(false)
+  const [{ top, left, right, bottom }, setBounds] = useState(visibleBounds)
   const [syn, setSyn] = useState<Synonyms>()
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -26,23 +58,49 @@ function Thesaurus({ selection, word, preceding, swap, close, rewrite, humanize,
   const pop = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
+    // Mobile keyboards and pinch zoom can change only the visible viewport.
+    const view = window.visualViewport
+    const update = () => setBounds(visibleBounds())
+    view?.addEventListener('resize', update)
+    view?.addEventListener('scroll', update)
+    return () => {
+      view?.removeEventListener('resize', update)
+      view?.removeEventListener('scroll', update)
+    }
+  }, [])
+
+  function dismiss() {
+    if (pop.current?.contains(document.activeElement)) editor.current?.focus({ preventScroll: true })
+    close()
+  }
+
+  useEffect(() => {
     function outside(e: Event) { if (!pop.current?.contains(e.target as Node)) close() }
-    function escape(e: KeyboardEvent) { if (e.key === 'Escape') close() }
+    function blur(e: Event) { if (e.target !== editor.current) outside(e) }
+    function keyboard(e: KeyboardEvent) {
+      if (e.key === 'Escape') dismiss()
+      if (e.key === 'Tab' && !e.shiftKey && e.target === editor.current) {
+        const first = pop.current?.querySelector<HTMLButtonElement>('.synonyms button')
+        if (first) { e.preventDefault(); first.focus() }
+      }
+    }
     document.addEventListener('pointerdown', outside)
-    document.addEventListener('keydown', escape)
+    document.addEventListener('focusin', blur)
+    document.addEventListener('keydown', keyboard)
     return () => {
       document.removeEventListener('pointerdown', outside)
-      document.removeEventListener('keydown', escape)
+      document.removeEventListener('focusin', blur)
+      document.removeEventListener('keydown', keyboard)
     }
-  }, [close])
+  })
 
   useEffect(() => {
     const abort = new AbortController()
     if (word.length <= 120)
-      api<Synonyms>('thesaurus?q=' + encodeURIComponent(word), undefined, abort.signal)
+      api<Synonyms>('thesaurus?' + new URLSearchParams({ q: query }), undefined, abort.signal)
         .then(setSyn).catch(err => { if (!abort.signal.aborted) setError(errorText(err)) })
     return () => { abort.abort(); controller.current?.abort() }
-  }, [word])
+  }, [query, word])
 
   async function alternative() {
     const abort = new AbortController()
@@ -59,46 +117,59 @@ function Thesaurus({ selection, word, preceding, swap, close, rewrite, humanize,
     } catch (err) { if (!abort.signal.aborted) setError(errorText(err)) }
     finally { setLoading(false) }
   }
-  const width = Math.min(370, innerWidth - 24)
-  const above = innerHeight - selection.y < 350 && selection.y > innerHeight / 2
+  const compact = single && !expanded
+  const width = Math.min(single ? 352 : 370, right - left - 24)
+  const y = Math.max(top, Math.min(bottom, selection.y))
+  const above = bottom - y < 370 && y - top > bottom - y
+  const gap = matchMedia('(pointer: coarse)').matches ? 40 : 22
   const style = {
     width,
-    left: Math.min(innerWidth - width - 12, Math.max(12, selection.x - width / 2)),
-    ...(above ? { bottom: innerHeight - selection.y + 16 } : { top: selection.y + 16 }),
-    maxHeight: Math.min(400, (above ? selection.y : innerHeight - selection.y) - 28),
+    left: Math.min(right - width - 12, Math.max(left + 12, selection.x - width / 2)),
+    ...(above ? { bottom: innerHeight - y + gap } : { top: y + gap }),
+    maxHeight: Math.min(400, (above ? y - top : bottom - y) - gap - 12),
   }
-  const matchCase = (s: string) => word === word.toUpperCase() && word.length > 1 ? s.toUpperCase()
-    : /^[A-Z]/.test(word) ? s.charAt(0).toUpperCase() + s.slice(1) : s
+  const matchCase = (s: string) => query === query.toUpperCase() && query.length > 1 ? s.toUpperCase()
+    : /^[A-Z]/.test(query) ? s.charAt(0).toUpperCase() + s.slice(1) : s
   // Show any proposed change to the preceding article on the button itself.
   const article = preceding.match(/\b(an?)([ \t]+)$/i)
   function contextual(w: string) {
-    const value = matchCase(w)
-    if (!article || !/^[a-z]/i.test(w) || /^(?:h|u|eu|one|[A-Z]{2})/.test(w)) return { value, extra: 0 }
+    const value = single ? single[1] + matchCase(w) + single[3] : matchCase(w)
+    if (!article || !/^[a-z]/i.test(w) || /^(?:h|u|eu|one)/i.test(w) || /^[A-Z]{2}/.test(w)) return { value, extra: 0 }
     let next = /^[aeio]/i.test(w) ? 'an' : 'a'
     if (next === article[1].toLowerCase()) return { value, extra: 0 }
     if (article[1].charAt(0) === 'A') next = next.charAt(0).toUpperCase() + next.slice(1)
     return { value: next + article[2] + value, extra: article[0].length }
   }
-  return <div role="dialog" aria-label="Thesaurus" ref={pop} className="thesaurus" style={style}>
+  const groups = syn?.groups ?? []
+  // Never mix raw Moby associations into the direct synonym shortlist.
+  const first = groups[0]
+  const shortlist = first && groups.filter(g => g.pos === first.pos).flatMap(g => g.words).slice(0, 4)
+  const visible = compact && shortlist ? [{ ...first, words: shortlist }] : groups
+  return <div role="dialog" aria-label="Thesaurus" ref={pop} className={'thesaurus' + (single ? ' quick-words' : '')} style={style}>
     <div className="flex items-center gap-2">
-      <BookOpen /><strong className="truncate">{word}</strong>
-      <IconButton className="ml-auto" label="Close thesaurus" icon={X} onClick={close} />
+      <BookOpen /><strong className="truncate" title={query}>{query}</strong>
+      {compact && first && <span className="micro muted">{first.pos === 'related' ? 'Related words' : first.pos}</span>}
+      {single && first && (groups.length > 1 || first.words.length > 4) &&
+        <button className="text-btn ml-auto" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+          {expanded ? 'Fewer' : 'More'}<ChevronDown />
+        </button>}
+      <IconButton className="close-words" label="Close thesaurus" icon={X} onClick={dismiss} />
     </div>
     {word.length <= 120 && <>
       {!syn && !error && <Busy label="Finding synonyms" />}
-      {syn?.groups.map((group, i) => <div key={i} className="synonyms">
-        <div className="eyebrow">{group.pos} · {group.tone}</div>
+      {visible.map((group, i) => <div key={i} className="synonyms">
+        {!compact && <div className="eyebrow">{group.pos} · {group.tone}</div>}
         <div className="flex flex-wrap gap-1">
           {group.words.map(({ word: w, overused }, j) => {
             const { value, extra } = contextual(w)
-            return <button className="pill" key={j} onClick={() => swap(value, extra)}>
+            return <button className="pill" key={j} title={'Replace with “' + value + '”'} onClick={() => swap(value, extra)}>
               {value}{overused && <small>AI-overused</small>}
             </button>
           })}
         </div>
       </div>)}
       {syn && !syn.groups.length && <p className="muted small">No exact entry in the local dictionary.</p>}
-      {syn && syn.groups.length > 0 && <p className="micro muted">{syn.source} · Check the meaning in context.</p>}
+      {syn && first && <p className="micro muted">{syn.source}{!compact && ' · Check the meaning in context.'}</p>}
       {/\s/.test(word) && <>
         <button className="text-btn" disabled={loading} onClick={alternative}>
           {loading ? <LoaderCircle className="animate-spin" /> : <RefreshCw />}Suggest another phrase
@@ -108,8 +179,8 @@ function Thesaurus({ selection, word, preceding, swap, close, rewrite, humanize,
       {error && <p className="notice error">{error}</p>}
     </>}
     <div className="flex flex-wrap gap-2">
-      <button className="btn secondary flex-1" onClick={humanize}><Sparkles />Open Humanize</button>
-      <button className="btn secondary flex-1" onClick={rewrite}><WandSparkles />Paraphrase selection</button>
+      <button className="btn secondary flex-1" aria-label="Open Humanize" onClick={humanize}><Sparkles />{single ? 'Humanize' : 'Open Humanize'}</button>
+      <button className="btn secondary flex-1" aria-label="Paraphrase selection" onClick={rewrite}><WandSparkles />{single ? 'Paraphrase' : 'Paraphrase selection'}</button>
     </div>
   </div>
 }
@@ -154,6 +225,10 @@ export function Editor(props: {
 }) {
   const { doc, edit, report, selection, select, editor, notify, scanning, active, preview } = props
   const mirror = useRef<HTMLDivElement>(null)
+  const touch = useRef(false)
+  const inspectTimer = useRef<number | undefined>(undefined)
+  const cancelInspect = () => window.clearTimeout(inspectTimer.current)
+  useEffect(() => cancelInspect, [doc.text, report])
   const upload = useRef<HTMLInputElement>(null)
   const [dragging, setDragging] = useState(false)
   const [highlights, setHighlights] = useState(true)
@@ -187,21 +262,30 @@ export function Editor(props: {
     return () => { window.removeEventListener('resize', dismiss); window.removeEventListener('scroll', dismiss) }
   }, [selection, select])
   function selectWords(x?: number, y?: number) {
+    cancelInspect()
     const el = editor.current!
     let { selectionStart: start, selectionEnd: end } = el
     if (start !== end) {
       while (start < end && /\s/.test(doc.text[start])) start++
       while (end > start && /\s/.test(doc.text[end - 1])) end--
       if (start !== end) {
+        // Keyboard and touch selections can scroll before the scroll event fires.
+        sync()
         const box = el.getBoundingClientRect()
-        select({ start, end, x: x ?? (box.left + box.width / 2), y: y ?? (box.top + 70), show: true })
+        const point = mirror.current && (end - start <= 120 || x === undefined)
+          ? anchor(mirror.current, start, end) : undefined
+        select({ start, end, x: point?.x ?? x ?? (box.left + box.width / 2), y: point?.y ?? y ?? (box.top + 70), show: true })
         return
       }
     }
     select(null)
-    if (x && lines) {
+    if (x !== undefined && lines) {
       const i = lines.findIndex(line => start >= line.start && start <= line.end)
-      if (i >= 0) props.inspect(i, false)
+      // Give the second press of a double click a chance to select a word
+      // without switching the inspector out of the current panel.
+      if (i >= 0) inspectTimer.current = window.setTimeout(() => {
+        if (document.activeElement === el && el.selectionStart === el.selectionEnd) props.inspect(i, false)
+      }, 300)
     }
   }
   function overLine(x: number, y: number) {
@@ -279,6 +363,7 @@ export function Editor(props: {
       <Mirror text={doc.text} lines={lines} selected={active} highlights={highlights} mirrorRef={mirror} zoom={zoom} preview={preview} />
       <textarea ref={editor} className="manuscript" style={{ fontSize: zoom }} value={doc.text} spellCheck={false}
         autoComplete="off" autoCapitalize="off" autoCorrect="off" aria-label="Document text"
+        aria-description="Select a word for synonyms. Tab to choose one, Escape to dismiss, Alt and Down Arrow to reopen."
         placeholder="Type or paste your writing here…"
         onChange={e => edit(e.currentTarget.value)}
         onPaste={e => {
@@ -286,16 +371,31 @@ export function Editor(props: {
           const text = normal(e.clipboardData.getData('text/plain'))
           if (text) { e.preventDefault(); edit(text) }
         }}
-        onScroll={() => { sync(); close(); setHover(null) }}
-        onMouseMove={e => { if (!e.buttons) overLine(e.clientX, e.clientY) }}
-        onMouseDown={() => setHover(null)} onMouseLeave={() => setHover(null)}
-        onMouseUp={e => selectWords(e.clientX, e.clientY)}
-        onKeyUp={e => {
-          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') selectWords()
-          else if (/^(?:Arrow|Home|End|PageUp|PageDown)/.test(e.key)) e.shiftKey ? selectWords() : select(null)
+        onScroll={e => {
+          if (mirror.current?.scrollTop !== e.currentTarget.scrollTop) close()
+          sync()
+          setHover(null)
         }}
-        onKeyDown={e => { if (e.key === 'Escape') select(null) }}
-        onTouchEnd={() => requestAnimationFrame(() => selectWords())}
+        onMouseMove={e => { if (!e.buttons) overLine(e.clientX, e.clientY) }}
+        onMouseDown={() => { cancelInspect(); setHover(null) }} onMouseLeave={() => setHover(null)}
+        onMouseUp={e => { if (e.button === 0) selectWords(e.clientX, e.clientY) }}
+        onKeyUp={e => {
+          if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') ||
+            /^(?:Arrow|Home|End|PageUp|PageDown)/.test(e.key)) selectWords()
+        }}
+        onKeyDown={e => {
+          cancelInspect()
+          touch.current = false
+          if (e.key === 'Escape' && !selection?.show) select(null)
+          if (e.altKey && e.key === 'ArrowDown' && e.currentTarget.selectionStart !== e.currentTarget.selectionEnd) {
+            e.preventDefault()
+            selectWords()
+          }
+        }}
+        onPointerDown={e => { touch.current = e.pointerType === 'touch' }}
+        onBlur={() => { cancelInspect(); touch.current = false }}
+        onSelect={() => { if (touch.current) selectWords() }}
+        onTouchEnd={() => requestAnimationFrame(() => { if (touch.current) selectWords() })}
       />
       {!doc.text && <div className="blank-links">
         <button className="btn secondary" onClick={paste}><ClipboardPaste />Paste text</button>
@@ -309,6 +409,7 @@ export function Editor(props: {
         'Line ' + (hover.index + 1) + ' · ' + signalPct(hovered.score) + ' signal · ' + hovered.confidence + ' confidence'}</div>}
     </div>
     {selection?.show && <Thesaurus key={selection.start + ':' + selection.end} selection={selection}
+      editor={editor}
       word={doc.text.slice(selection.start, selection.end)} preceding={doc.text.slice(0, selection.start)}
       swap={(w, extra = 0) => props.replace({ ...selection, start: selection.start - extra }, w)}
       close={close} rewrite={() => { close(); props.paraphrase() }} humanize={() => { close(); props.humanize() }}

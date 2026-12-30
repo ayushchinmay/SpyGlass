@@ -2,13 +2,21 @@
 
 [Open the studio](https://ayushchinmay.github.io/SpyGlass/) · [Return to the README](../README.md)
 
-These are browser captures of the SG-2.2 experimental preview using demonstration text. The screenshots illustrate the controls. A model verdict on sample prose can be wrong.
+These are browser captures of the SG-2.3 experimental preview using demonstration text. The screenshots illustrate the controls. A model verdict on sample prose can be wrong.
 
 ## Overview
 
 Paste or import text, toggle highlights and choose **Analyze text**. The ring estimates extent. Expand **Engine breakdown** for the binary score.
 
 ![Overview with example writing and a sentence heatmap](dashboard.png)
+
+## Guide and FAQ
+
+[Open the guide](https://ayushchinmay.github.io/SpyGlass/#guide), search for a question or choose a topic. Back to editor restores the draft.
+
+![Searchable offline guide and first scan steps](gallery/guide.png)
+
+[See the dark mobile guide](gallery/guide-mobile.png)
 
 ## Sentence evidence
 

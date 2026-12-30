@@ -1,8 +1,8 @@
 # Optional neural analysis
 
-See [browser editing models](EDITING.md), [family attribution](ATTRIBUTION.md) and [the browser detector notice](../frontend/public/model/NOTICE.txt) for the website. The optional neural browser diagnostic is experimental. Its [WASM evaluation](../eval/results/neural-v2.2.json) exceeded 50% on eight of ten human samples.
+See [browser editing models](EDITING.md), [family attribution](ATTRIBUTION.md) and [the browser detector notice](../frontend/public/model/NOTICE.txt) for the website. The optional [Desklib conversion](https://huggingface.co/anusreevjn/ai-detector-onnx) is experimental. It needs about 562 MB including the runtime. The [audit](AUDIT.md) compares the FP32 reference against the primary detector. The [prior browser test](../eval/results/neural-v2.2.json) evaluated TMR, which is retired.
 
-This page describes the optional Python research edition. The public website uses the SG-2.2 statistical classifiers and has no dependency on these downloads.
+This page describes the optional Python research edition. The public website uses the SG-2.3 statistical classifiers and has no dependency on these downloads.
 
 SpyGlass can scan without these downloads. Optional models provide additional measurements. Their raw numbers have no fitted weight in the baseline probability. A higher editing estimate, stronger next-token predictability or a change in style cannot independently establish how a text was written.
 
@@ -41,6 +41,6 @@ The CLI downloads only the RoBERTa edition. The separate Llama adapter has addit
 
 CPU FP32 is the default. `SPYGLASS_THREADS` defaults to 4. On supported PyTorch builds, set `SPYGLASS_DEVICE` to `auto`, `cuda` or `mps` to opt in. CUDA allocation checks estimated working space and `SPYGLASS_RESERVE_GIB` (default 2, minimum 1) and falls back to CPU when headroom is insufficient. This estimate cannot protect against other processes consuming memory mid-scan. Heavy work is serialized, with one resident model family and eviction before changing families. Only the small metric pair runs together. Inference errors produce unavailable diagnostics.
 
-`SPYGLASS_INT8=1` requests experimental dynamic CPU quantization of linear layers. It can change the outputs substantially, especially on short text. Keep it disabled for reproducible FP32 comparisons. The API uses local files only and never accepts download credentials.
+`SPYGLASS_INT8=1` requests experimental dynamic CPU quantization only for non-classification engines. Desklib, EditLens and ModernBERT classification run in FP32. It can change the outputs substantially, especially on short text. Keep it disabled for reproducible FP32 comparisons. The API uses local files only and never accepts download credentials.
 
 On this Windows host with PyTorch CPU 2.9.1, local socket connection and DNS calls blocked in the test process, the ungated classifiers and causal measurements returned finite results. The test checked token spans, positive ranks and nonnegative surprisal on short, Unicode and multi-chunk passages. StyleDistance returned 768-dimensional normalized embeddings and LUAR returned 512. Cache eviction and release were observed. These checks establish execution, not reliability. Gated EditLens, a fine-tuned ModernBERT, CUDA and MPS need separate verification.

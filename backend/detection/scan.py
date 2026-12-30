@@ -112,7 +112,7 @@ def events(text,context="",profile=None,engines=None):
     disagreement=np.sqrt(raw[:,0,3])
     decision=band(doc_score,intensity,n,unsupported=unsupported)
     if decision==BANDS[4] and n>=80 and not unsupported:
-        warnings.append("The binary signal falls between the human range and the alert threshold. No verdict was assigned.")
+        warnings.append("The evidence is too mixed for a verdict. Open Lines to see which passages differ.")
     ranks=None
     token_map={}
     curvature=None
@@ -219,7 +219,7 @@ def events(text,context="",profile=None,engines=None):
     from . import stats
     from .wave2 import involvement
     extent,support=involvement(stats.ART/"extent.json",lines,doc_score,intensity,
-                               n>=80 and not unsupported and cfg["version"]=="SG-2.2")
+                               n>=80 and not unsupported and cfg["version"] in ("SG-2.2","SG-2.3"))
     result=dict(id=uuid4().hex,score=doc_score,intensity=intensity,band=decision,
         involvement=extent,span_fraction=support,
         confidence=tier(n,disagreement[0],decision),calibrated=bool(n>=80 and not unsupported and not profile),

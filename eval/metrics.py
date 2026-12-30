@@ -68,6 +68,10 @@ def summary(rows,thresholds,detailed=True):
              fpr_any=rate((positive&human).sum(),human.sum()),
              fpr_generated=rate(((prediction==2)&human).sum(),human.sum()),
              assisted_flag_rate=rate((positive&assisted).sum(),assisted.sum()),
+             assisted_exact_recall=rate(((prediction==1)&assisted).sum(),assisted.sum()),
+             any_ai_recall=rate((positive&~human).sum(),(~human).sum()),
+             eligible_assisted_flag_rate=rate((positive&assisted&eligible).sum(),(assisted&eligible).sum()),
+             eligible_ai_flag_rate=rate((positive&ai&eligible).sum(),(ai&eligible).sum()),
              ai_flag_rate=rate((positive&ai).sum(),ai.sum()),
              ai_generated_recall=rate(((prediction==2)&ai).sum(),ai.sum()))
     if not detailed: return out

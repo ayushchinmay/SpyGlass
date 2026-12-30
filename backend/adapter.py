@@ -66,13 +66,13 @@ def accepted(before,after):
 def controls():
     root=ROOT/"eval"
     path=root/"rows/audit.jsonl"
-    report=json.loads((root/"results/benchmark-v2.2.json").read_text(encoding="utf8"))
+    report=json.loads((root/"results/benchmark-v2.3.json").read_text(encoding="utf8"))
     expected=report["run"]["splits"]["audit"]["sha256"]
     if not path.is_file() or hashlib.sha256((ART/"calibration.json").read_bytes()).hexdigest()!=report["run"]["environment"]["calibration_sha256"]:
-        raise ValueError("Locked SG-2.2 audit data required. See the evaluation guide.")
+        raise ValueError("Locked SG-2.3 audit data required. See the evaluation guide.")
     with path.open("rb") as f:
         if hashlib.file_digest(f,"sha256").hexdigest()!=expected:
-            raise ValueError("Audit file does not match the locked SG-2.2 reference.")
+            raise ValueError("Audit file does not match the locked SG-2.3 reference.")
     with path.open(encoding="utf8") as f:
         selected=[r for line in f if (r:=json.loads(line))["source"] in ("Gutenberg","RAID")]
     if {r["source"] for r in selected}!={"Gutenberg","RAID"}: raise ValueError("Missing controls.")

@@ -2,7 +2,13 @@
 
 This suite measures the statistical **document** classifier. A highlighted sentence combines local evidence and overlapping windows. Its score has a separate synthetic benchmark. Optional neural engines are diagnostics. They have no fitted weight in this benchmark.
 
-## SG-2.2 experimental preview
+## SG-2.3 experimental preview
+
+[Audit and denominator checks](../docs/AUDIT.md) · [Document results](results/benchmark-v2.3.json) · [Playwright](results/ui-v2.3.json) · [Sentence results](results/lines-v2.3.json) · [CPU neural comparison](results/neural-comparison-v2.3.json)
+
+The exact and any-alert recall fields include abstentions. See eligible_assisted_flag_rate and eligible_ai_flag_rate for the supported subset. The first fpr entry under operating_points uses eligible humans only. Desklib comparison commands are documented in [Verification](../docs/VERIFICATION.md).
+
+## Earlier SG-2.2 experimental preview
 
 [Current verification and failed checks](../docs/VERIFICATION.md) · [Document results](results/benchmark-v2.2.json) · [Browser results](results/ui-v2.2.json) · [Sentence results](results/lines-v2.2.json) · [Estimated extent](results/extent-v2.2.json)
 

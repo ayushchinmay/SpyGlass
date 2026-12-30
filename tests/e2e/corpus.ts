@@ -4,8 +4,8 @@ import { createServer } from 'node:http'
 import { extname, resolve, sep } from 'node:path'
 import type { AddressInfo } from 'node:net'
 
-export const version = process.env.SPYGLASS_UI_VERSION || '2.2'
-if (!['2.1', '2.2'].includes(version)) throw Error('Expected SG 2.1 or 2.2.')
+export const version = process.env.SPYGLASS_UI_VERSION || '2.3'
+if (!['2.1', '2.3'].includes(version)) throw Error('Expected SG 2.1 or 2.3. Use the v2.2.0 tag for 2.2.')
 export const legacy = version === '2.1'
 const root = resolve(__dirname, '../..')
 const build = resolve(root, legacy ? 'data/sg22/site21' : 'frontend/dist-pages')

@@ -1,14 +1,16 @@
-# SG-2.2 release verification
+# SG-2.3 release verification
 
 [Open the experimental preview](https://ayushchinmay.github.io/SpyGlass/) · [Methods](RESEARCH_AND_ARCHITECTURE.md) · [Model family results](ATTRIBUTION.md)
 
 **This release has known quality failures.** The default offline workflows passed. Two of five Playwright test groups passed, including the complete functional run and mixed-section localization. The three remaining groups failed strict accuracy or score reduction targets. No case was removed to make a gate pass.
 
+See the [user and accuracy audit](AUDIT.md) for the full confusion matrix, false alerts, response tests, prompt comparison and original failures. The [previous report](https://github.com/ayushchinmay/SpyGlass/blob/v2.2.0/docs/VERIFICATION.md) preserves the 2.2 results.
+
 ## Browser quality matrix
 
 The [30-case manifest](../tests/fixtures/eval_corpus.json) stores provenance, construction details and hashes. A script materializes full passages locally to keep third-party prose out of the public repository. Cases include an early photography narrative, an admissions essay, technical and learner writing, classic prose, edited human passages, mixed paragraphs, GPT, Claude, Gemini and Qwen generations, and two original generated emails. No private user text is in these fixtures.
 
-| Check | SG-2.1 | SG-2.2 | Result |
+| Check | SG-2.1 | SG-2.3 | Result |
 |---|---:|---:|---|
 | Human verdict on at least 9/10 | 7 | 8 | Missed. Two abstentions |
 | Human called fully generated | 0 | 0 | Passed |
@@ -20,28 +22,28 @@ The [30-case manifest](../tests/fixtures/eval_corpus.json) stores provenance, co
 | Generated called moderate or generated | 8/10 | 8/10 | Missed the 9/10 target. Both emails missed |
 | Mean generated headline above 75% | 91.4% | 77.4% | Passed |
 
-The headline changed from binary signal to estimated extent. Comparing percentages across versions does not measure a change in probability. This suite was used during development. It is a regression check, separate from broader [evaluation results](../eval/README.md). See the [old](../eval/results/ui-v2.1.json) and [new](../eval/results/ui-v2.2.json) browser records.
+The headline changed from binary signal to estimated extent. Comparing percentages across versions does not measure a change in probability. This suite was used during development. It is a regression check, separate from broader [evaluation results](../eval/README.md). See the [old](../eval/results/ui-v2.1.json) and [new](../eval/results/ui-v2.3.json) browser records.
 
 ## Rewrites on the 10 generated examples
 
 | Action | Changed | Lower by at least 0.01 percentage points | Mean change in points |
 |---|---:|---:|---:|
-| Creative | 10 | 7 | +1.27 |
-| Concise | 10 | 5 | +0.73 |
-| Technical | 10 | 4 | +1.83 |
-| Academic | 10 | 5 | +0.45 |
-| Conversational | 10 | 5 | +3.33 |
+| Creative | 10 | 7 | −0.79 |
+| Concise | 10 | 6 | +0.72 |
+| Technical | 10 | 5 | −0.24 |
+| Academic | 10 | 6 | +0.45 |
+| Conversational | 10 | 7 | −1.07 |
 | Top Humanize suggestion | 10 | 6 | +0.16 |
 
-All 60 revisions changed text and passed automated integrity checks, including numeric and text corruption checks. Those checks cannot certify semantic preservation, correct grammar or natural style. **26/50 paraphrases and 6/10 Humanize actions reduced the score.** Mean changes were positive in all six rows. The test retains the requested reduction requirement for every case. An edit that sounds better can still trigger a higher score.
+All 60 revisions changed text and passed automated integrity checks, including numeric and text corruption checks. Those checks cannot certify semantic preservation, correct grammar or natural style. **31/50 paraphrases and 6/10 Humanize actions reduced the score.** The number of score reductions rose from 26/50 for 2.2 paraphrases. The top Humanize result stayed at 6/10. The test retains the requested reduction requirement for every case. An edit that sounds better can still trigger a higher score.
 
 ## Technical checks
 
-* The Python suite passed 52 tests. The export comparison matched 111 documents and 1,444 lines with maximum absolute document and line differences below 10⁻¹⁵.
+* The Python suite passed 55 tests. The export comparison matched 111 documents and 1,444 lines with maximum absolute document and line differences below 10⁻¹⁵.
 * Isolated Chromium checked 27 core cache entries against the Pages build and 26 against the standalone download, then switched offline and reloaded. The checks covered desktop, mobile, themes, history, profiles, context, feedback, rollback, WordNet, TXT, Markdown, DOCX and PDF. Core requests were static same-site GETs.
 * The separate MAA1 test verified no initial weight download, required consent, a single download, cached offline comparison, removal, rejection of an invalid file and local import. The [example](GALLERY.md#model-family-comparison) shows why even a large relative score requires caution.
-* The actual quantized TMR WASM worker ran on all 30 fixtures using locally staged, pinned files. At a diagnostic threshold of 50% it exceeded the threshold on 8/10 human samples. [Scores](../eval/results/neural-v2.2.json) are independent of the verdict. Live model hosting, GPU execution and live LLM generation are outside these tests. Discovery, streaming, local model checks, setup cancellation, unload and selection replacement were exercised with simulated providers.
-* The optional Python edition passed loopback browser tests with a temporary database, including an injected rewrite that changed a year. The warning showed both values.
+* The [Desklib weight-only WASM worker](../eval/results/neural-v2.3.json) ran in Chromium on all 30 fixtures with locally staged, pinned files. At a 50% cutoff it flagged 2/10 human, 2/5 light, 4/5 mixed and 10/10 generated cases. Against the [FP32 reference](../eval/results/desklib-fp32-v2.3.json) using the same windowing, the mean absolute gap was 0.155 percentage points and the maximum was 2.080 points on L05. No score crossed 50% between implementations. This exceeds the maximum reported by the converter on a different sample. Live model hosting, GPU execution and live LLM generation are outside these tests. Discovery, streaming, local model checks, setup cancellation, unload and selection replacement were exercised with simulated providers.
+* The optional Python edition previously passed loopback browser tests with a temporary database, including an injected rewrite that changed a year. The warning showed both values.
 
 ## Reproduce
 
@@ -54,11 +56,15 @@ python tests/fixtures/materialize.py --fetch-book
 node frontend/node_modules/@playwright/test/cli.js test --config tests/e2e/playwright.config.ts
 python frontend/qa_pages.py --chromium
 python frontend/qa_providers.py
+python frontend/qa_thesaurus.py
+python frontend/qa_guide.py
+node frontend/qa_editing.mjs
+node frontend/notices.mjs --check
 ~~~
 
 Use `--grep @functional` with the TypeScript command to isolate workflow tests. Running the full suite also evaluates quality and returns a failure while gates remain unmet. The historical SG-2.1 comparison requires its frozen build under `data/sg22/site21` and `SPYGLASS_UI_VERSION=2.1`.
 
-For MAA1 testing, install the separate model as `data/sg22/maa/maa.bin` under its [terms](../MODEL_LICENSE), build Pages with `VITE_PUBLISH_MAA=true` and run `python frontend/qa_attribution.py`. Add `--production` to the Pages and attribution scripts to check the public site against that build. The neural check uses `python frontend/qa_neural.py` with the pinned files in `data/sg22/tmr` following [the file manifest](../frontend/src/local/neuralFiles.ts). Run `python frontend/qa.py` after building the research edition.
+For MAA1 testing, install the separate model as `data/sg22/maa/maa.bin` under its [terms](../MODEL_LICENSE), build Pages with `VITE_PUBLISH_MAA=true` and run `python frontend/qa_attribution.py`. Add `--production` to the Pages and attribution scripts to check the public site against that build. The neural check uses `python frontend/qa_neural.py` with the pinned files in `data/sg23/desklib` following [the file manifest](../frontend/src/local/neuralFiles.ts). With the local FP32 Desklib model installed, run `python -m eval.check_browser_neural` for the matched windows and `python -m eval.neural_probe` followed by `python -m eval.neural_compare` for the separate 680-example study. The probe resumes using a private ignored cache. The Python dashboard has its own `python frontend/qa.py` check.
 
 To reproduce the ready-built ZIP, clear the MAA environment flag, run these commands from the frontend directory and then return to the root.
 

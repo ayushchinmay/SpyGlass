@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import {
-  AlignLeft, ChartNoAxesCombined, ChevronDown, CircleAlert, History, Moon, ScanLine,
+  AlignLeft, BookOpen, ChartNoAxesCombined, ChevronDown, CircleAlert, History, Moon, ScanLine,
   Settings2, ShieldCheck, Sparkles, Sun, TextCursorInput, UserRound, WandSparkles,
 } from 'lucide-react'
+import { Guide } from './Guide'
 import { Editor, type Selection } from './Editor'
 import { Feedback, LineInspector, Overview } from './Analysis'
 import { Humanize, Paraphrase } from './Editing'
@@ -48,6 +49,23 @@ function cacheReady() {
 }
 
 export default function App() {
+  const [guide, showGuide] = useState(() => location.hash === '#guide')
+  useEffect(() => {
+    const sync = () => showGuide(location.hash === '#guide')
+    window.addEventListener('hashchange', sync)
+    return () => window.removeEventListener('hashchange', sync)
+  }, [])
+  function openGuide() {
+    window.history.pushState({ fromSpyGlass: true }, '', '#guide')
+    showGuide(true)
+  }
+  function closeGuide() {
+    if (window.history.state?.fromSpyGlass) window.history.back()
+    else {
+      window.history.replaceState(null, '', location.pathname + location.search)
+      showGuide(false)
+    }
+  }
   const [dark, setDark] = useState(() => savedSetting('dark', false))
   const [config, setConfig] = useState<Config>(loadPreferences)
   const [offlineReady, setOfflineReady] = useState(cacheReady)
@@ -281,7 +299,7 @@ export default function App() {
   }
   useEffect(() => {
     function keyboard(e: KeyboardEvent) {
-      if (drawer || (!e.ctrlKey && !e.metaKey) || e.altKey || e.isComposing) return
+      if (guide || drawer || (!e.ctrlKey && !e.metaKey) || e.altKey || e.isComposing) return
       const k = e.key.toLowerCase()
       if (k === 's') { e.preventDefault(); save() }
       if (k === 'enter') { e.preventDefault(); analyze() }
@@ -290,7 +308,7 @@ export default function App() {
       }
     }
     function paste(e: ClipboardEvent) {
-      if (drawer || e.target !== document.body || (!doc.example && doc.text.trim())) return
+      if (guide || drawer || e.target !== document.body || (!doc.example && doc.text.trim())) return
       const content = e.clipboardData?.getData('text/plain')
       if (content) { e.preventDefault(); edit(normal(content)); editor.current?.focus() }
     }
@@ -319,7 +337,7 @@ export default function App() {
     </Empty>
     if (!report) return <Empty icon={ScanLine} title="Ready to analyze">
       <p>Analyze your text to see contextual line highlights, writing patterns and detector evidence.</p>
-      <p>For a more reliable reading, use at least 80 words of English prose.</p>
+      <p>A verdict needs at least 80 words of original English prose.</p>
       <button className="btn primary" disabled={!doc.text.trim() || Array.from(doc.text).length > LIMIT} onClick={() => analyze()}>Analyze text</button>
     </Empty>
     if (panel === 'lines') return !report.lines.length ? <Empty icon={TextCursorInput} title="No lines to inspect">
@@ -327,7 +345,7 @@ export default function App() {
       <LineInspector report={report} index={active ?? 0} inspect={inspect}
         feedback={feedback('line', report.lines[active ?? 0]?.text ?? '')} suggestions={suggestions}
         humanize={() => changePanel('humanize')} />
-    return <Overview report={report} inspect={inspect} active={active} settings={settings}
+    return <Overview guide={openGuide} report={report} inspect={inspect} active={active} settings={settings}
       feedback={feedback('document', doc.text)} />
   }
   return <>
@@ -336,6 +354,7 @@ export default function App() {
         <div className="brand"><img width="38" height="38" src="./spyglass.svg" alt="" />SpyGlass</div>
         <span className="brand-caption">Writing studio</span>
         <div className="ml-auto flex items-center gap-1">
+          <button className="guide-trigger" aria-label="Guide and FAQ" title="Guide and FAQ" onClick={openGuide}><BookOpen /><span>Guide</span></button>
           {standalone ? <button className="local browser-state" onClick={settings}
             aria-label={offlineReady ? 'Offline ready' : 'Local browser processing'}
             title={offlineReady ? 'Cached for offline use in this browser' : 'Processing locally. Offline cache unconfirmed.'}>
@@ -386,6 +405,7 @@ export default function App() {
       setContext={v => { clearAnalysis(); setContext(v) }} choose={changeProfile}
       update={p => { clearAnalysis(); updateProfile(p) }}
       remove={id => setProfiles(profiles.filter(p => p.id !== id))} close={() => setDrawer(null)} mode={drawer} />}
+    {guide && <Guide close={closeGuide} />}
     <Toast value={toast} clear={() => setToast(null)} />
   </>
 }

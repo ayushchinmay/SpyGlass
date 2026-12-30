@@ -1,16 +1,18 @@
 # SpyGlass
 
-[**Open SpyGlass**](https://ayushchinmay.github.io/SpyGlass/) · [Download for offline use](https://github.com/ayushchinmay/SpyGlass/releases/download/v2.2.0/SpyGlass-2.2-offline.zip) · [UI gallery](docs/GALLERY.md) · [Results and failed checks](docs/VERIFICATION.md)
+[**Open SpyGlass**](https://ayushchinmay.github.io/SpyGlass/) · [Download for offline use](https://github.com/ayushchinmay/SpyGlass/releases/download/v2.3.0/SpyGlass-2.3-offline.zip) · [UI gallery](docs/GALLERY.md) · [Results and failed checks](docs/VERIFICATION.md)
 
 SpyGlass is an offline writing studio for English prose. Paste a draft, see which sentences drew the detector's attention, inspect the evidence and try a revision. The default tools run in the browser. There is no account, API key or inference server to set up.
 
-**SG-2.2 is an experimental preview.** Human writing can trigger alerts, and edited or generated text often goes undetected. A score cannot prove authorship. Avoid using it to grade, accuse, hire or discipline people. The [source](LICENSE) is MIT. The bundled [detector](frontend/public/model/NOTICE.txt) and optional [model family classifier](MODEL_LICENSE) have separate noncommercial terms.
+**SG-2.3 is an experimental preview.** Human writing can trigger alerts, and edited or generated text often goes undetected. A score cannot prove authorship. Avoid using it to grade, accuse, hire or discipline people. The [source](LICENSE) is MIT. The bundled [detector](frontend/public/model/NOTICE.txt) and optional [model family classifier](MODEL_LICENSE) have separate noncommercial terms.
 
 [![SpyGlass editor with highlighted paragraphs, AI involvement, confidence and a clickable sentence heatmap](docs/dashboard.png)](https://ayushchinmay.github.io/SpyGlass/)
 
+[Guide and FAQ](https://ayushchinmay.github.io/SpyGlass/#guide) · [Usability and accuracy audit](docs/AUDIT.md) · [License inventory](docs/LICENSES.md)
+
 ## First scan
 
-1. Open [the web app](https://ayushchinmay.github.io/SpyGlass/) and wait for **Offline ready**. The first visit caches about 15.81 MB. Bookmark the page or install it from your browser. Reopen it without a connection while the site data is retained.
+1. Open [the web app](https://ayushchinmay.github.io/SpyGlass/) and wait for **Offline ready**. The first visit caches about 16.29 MB. Bookmark the page or install it from your browser. Reopen it without a connection while the site data is retained.
 2. Choose **New**, paste several paragraphs or import TXT, Markdown, DOCX or a text-based PDF. Add quoted source material under **Context** to exclude matching text. The detector needs at least 80 original words of supported English.
 3. Choose **Analyze text**. Click a highlighted sentence or a bar in the heatmap to inspect the local estimate, confidence and evidence. Short spans rely heavily on surrounding text.
 4. Open **Engine breakdown** for the separate binary signal and contributions in log odds. **Inconclusive** means the detector abstained. It can happen when evidence is mixed, the sample is short or the language is unsupported.
@@ -21,7 +23,7 @@ SpyGlass is an offline writing studio for English prose. Paste a draft, see whic
 |---|---|
 | Sentence analysis | Browse individual scores, confidence, highlights and rhythm. Inspect which patterns pushed the prediction in either direction. |
 | Humanize | Select a passage, open **Humanize** and choose **Humanize selection**. The replacement stays selected. Compare the versions or undo it. Individual suggestions show measured changes in percentage points. |
-| Thesaurus | Select a word or phrase for local WordNet and Moby alternatives. Check the sense before replacing it. |
+| Thesaurus | Select a word for a floating list of quick synonyms. Use More for additional senses or select a phrase. Check the sense before replacing it. |
 | Paraphrase | Compare Creative, Concise, Technical, Academic and Conversational revisions side by side. Review changed numbers, quotations and names before accepting. |
 | Profiles and history | Save a draft or add verified examples to a local author profile. Inspect changes and roll back feedback. A style match is only a comparison to the supplied samples. |
 | Model authorship attribution | On a moderate or generated alert with at least 100 original words, expand **Model family comparison**. The optional [MAA1 classifier](docs/ATTRIBUTION.md) compares GPT, Claude, Gemini, Mistral and Llama and can decline to give a match. |
@@ -54,27 +56,30 @@ The first version sometimes reacted strongly to paragraph breaks and formal pros
 
 ## How well does it work?
 
-| Measure | SG-2.1 | SG-2.2 |
-|---|---:|---:|
-| GRADTEX ROC-AUC, any involvement | 0.8778 | 0.8793 |
-| Human false alerts on GRADTEX | 75/8,186 (0.92%) | 16/8,186 (0.20%) |
-| Human false alerts on the same BEEMO fold | 33/362 (9.12%) | 8/362 (2.21%) |
-| Token-level polish detected | 144/1,530 (9.41%) | 141/1,530 (9.22%) |
-| Assisted documents flagged | 52.62% | 36.50% |
-| Generated documents flagged | 29.61% | 22.08% |
-| Three-class macro F1 including abstentions | 0.510 | 0.434 |
+| Measure | SG-2.1 | SG-2.2 | SG-2.3 |
+|---|---:|---:|---:|
+| GRADTEX ROC-AUC, any involvement | 0.8778 | 0.8793 | 0.8793 |
+| Human false alerts on GRADTEX | 0.92% | 0.20% | 0.20% |
+| Human false alerts on the same BEEMO fold | 9.12% | 2.21% | 2.21% |
+| Token-level polish detected | 9.41% | 9.22% | 9.41% |
+| Assisted documents flagged | 52.62% | 36.50% | 37.18% |
+| Generated documents flagged | 29.61% | 22.08% | 22.08% |
+| Generated documents called generated | 16.79% | 10.68% | 10.68% |
+| Three-class macro F1 including abstentions | 0.510 | 0.434 | 0.437 |
+
+SG-2.3 adds bounded evidence from the differences between editing and generation signals. It recovered 98 additional assisted cases on GRADTEX without another human alert. The table includes short inputs. On eligible BEEMO human text alone, the rate remains **8/231 (3.46%)**. The [audit](docs/AUDIT.md) includes all denominators, exact and any-alert recall, and limitations.
 
 Lower false alerts came with **more missed AI writing**. On the fixed 30-passage browser test, 8/10 human texts received a human verdict and two were inconclusive. All five mixed examples were localized and scored in the requested 30–70% range, but all five document verdicts were inconclusive. Eight of ten generated samples triggered a moderate or generated verdict. Both business emails were missed. The strict human, generated and rewrite gates remain open. Read the [complete verification report](docs/VERIFICATION.md) before interpreting these small samples.
 
 ## Editing models and privacy
 
-The zero-download rules engine can simplify transitions, vary sentence rhythm, repair inconsistent spelling and suggest more direct verbs. **Settings** also supports a local Ollama or llama.cpp server, in-browser WebGPU generation with Qwen2.5 1.5B Instruct, and a compatible browser's built-in model. The optional TMR neural detector downloads about 160 MB and gives an independent second opinion. Its high false alert rate in our test keeps it out of the verdict.
+The zero-download rules engine can simplify transitions, vary sentence rhythm, repair inconsistent spelling and suggest more direct verbs. **Settings** also supports a local Ollama or llama.cpp server, in-browser WebGPU generation with Qwen2.5 1.5B Instruct, and a compatible browser's built-in model. The optional Desklib detector downloads about 562 MB including its runtime. It provides an independent second opinion. Its high false alert rate in our test keeps it out of the verdict.
 
 The standard Pages app analyzes drafts locally. The host receives ordinary file requests. Optional downloads contact their providers during setup. Desktop generation sends selected text and any permitted profile context to the configured loopback service. Only use a trusted offline model server. Browser storage can be cleared or evicted. Keep independent copies of important drafts. See [editing and privacy](docs/EDITING.md).
 
 ## Download and run
 
-**Ready-built application.** Download [SpyGlass-2.2-offline.zip](https://github.com/ayushchinmay/SpyGlass/releases/download/v2.2.0/SpyGlass-2.2-offline.zip) and extract it. In the folder containing `index.html`, start a static file server with Python 3.
+**Ready-built application.** Download [SpyGlass-2.3-offline.zip](https://github.com/ayushchinmay/SpyGlass/releases/download/v2.3.0/SpyGlass-2.3-offline.zip) and extract it. In the folder containing `index.html`, start a static file server with Python 3.
 
 ```sh
 python -m http.server 8790 --bind 127.0.0.1
@@ -120,12 +125,13 @@ Remove-Item Env:SPYGLASS_ROWS
 python scripts/guard_splits.py data/candidates eval/rows
 python eval/run_benchmark.py
 python eval/overlap.py
-python -m eval.structure_audit
+python -m eval.neural_probe  # optional, requires local Desklib
+python -m eval.neural_compare  # optional, uses the completed probe
 ~~~
 
 On Unix, prefix just the preparation command with `SPYGLASS_ROWS=data/candidates`. The guard drops entire source families when it finds shared passages across partitions. External sources can change. Compare the split hashes with the published report before comparing scores. See the [evaluation guide](eval/README.md) for flags and caveats.
 
-For intentional retraining in a separate working copy, run `scripts/train_base.py`, `scripts/fit_wave2.py`, `scripts/calibrate_lines.py`, `scripts/fit_extent.py` and `scripts/export_web_model.py` in that order with Python. These commands replace learned artifacts. Repeat the checks before publishing a changed detector.
+For intentional retraining in a separate working copy, run `scripts/train_base.py`, `scripts/fit_wave2.py`, `scripts/calibrate_lines.py`, `scripts/fit_extent.py`, `scripts/upgrade_wave23.py` and `scripts/export_web_model.py` in that order with Python. These commands replace learned artifacts. Repeat the checks before publishing a changed detector.
 
 
 ## License and credits

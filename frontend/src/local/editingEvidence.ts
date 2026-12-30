@@ -58,8 +58,15 @@ export function preservationIssues(before: string, after: string): string[] {
   const warnings = []
   const digits = numbers(before), revised = numbers(after)
   if (digits.length !== revised.length || digits.some((s, i) => revised[i] !== s)) {
-    warnings.push('Numbers, units or their order changed.')
+    warnings.push('Numbers or their order changed.')
   }
+  // Preserve the unit attached to each quantity, including case (mW vs MW).
+  const units = (s: string) => Array.from(s.matchAll(/\d\s*(km\/h|m\/s|[kMGmµμn]?(?:g|s|m|l|L|W|Wh|Hz|Pa|A|V|J|B|b|mol)|°[CF]|mph|rpm|hours?|minutes?|seconds?|days?|weeks?|months?|years?)\b/gu), m => m[1])
+  if (JSON.stringify(units(before)) !== JSON.stringify(units(after))) warnings.push('Check the measurement units.')
+  const negatives = (s: string) => s.match(/(?:\b(?:no|not|never|nothing|nobody|without|cannot|neither|nor)|n['’]t)\b/gi)?.length ?? 0
+  if (negatives(before) !== negatives(after)) warnings.push('A negative statement may have changed meaning.')
+  const hedges = (s: string) => s.match(/\b(?:may|might|could|possibly|probably|perhaps|apparently|roughly|approximately|estimated|likely|unlikely)\b/gi)?.length ?? 0
+  if (hedges(before) > hedges(after)) warnings.push('A qualifier was removed. Check how certain the claim sounds.')
   const phrases = before.match(/“[^”\n]+”|"[^"\n]+"|\x60[^\x60\n]+\x60|\[[^\]\r\n]+\]|(?:https?:\/\/|www\.)\S+/gu) ?? []
   if (phrases.some(s => !after.includes(s))) warnings.push('A quote, citation, code sample or URL changed.')
   const names = new Set<string>()

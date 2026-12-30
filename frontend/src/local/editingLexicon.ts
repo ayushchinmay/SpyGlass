@@ -4,6 +4,19 @@ import type { Style } from '../api'
 export type Glossary = Record<string, string>
 
 export const plain: Glossary = {
+  "for the purpose of determining whether": "to determine whether",
+  "in the event that": "if",
+  "at this point in time": "now",
+  "on the basis of the fact that": "because",
+  "in spite of the fact that": "although",
+  "has the potential to": "could",
+  "provide an explanation for": "explain",
+  "provides an explanation for": "explains",
+  "provided an explanation for": "explained",
+  "reach an agreement on": "agree on",
+  "reached an agreement on": "agreed on",
+  "made a choice to": "chose to",
+  "came to the conclusion that": "concluded that",
   "delve into": "examine",
   "delves into": "examines",
   "delved into": "examined",
@@ -30,9 +43,6 @@ export const plain: Glossary = {
   "in the context of": "in",
   "in order to": "to",
   "due to the fact that": "because",
-  "at this point in time": "now",
-  "in the event that": "if",
-  "in spite of the fact that": "although",
   "a large number of": "many",
   "on a daily basis": "daily",
   "in today's fast-paced world": "today",
@@ -52,7 +62,6 @@ export const plain: Glossary = {
   "a considerable number of": "many",
   "in a manner that": "in a way that",
   "in an effort to": "to try to",
-  "has the potential to": "could",
   "have the potential to": "could",
   "in today's rapidly changing world": "today",
   "in today's rapidly evolving world": "today",
@@ -232,6 +241,9 @@ export const regional: Glossary = {
 
 export const styles: Record<Style, Glossary> = {
   "creative": {
+    "started to appear": "came into view",
+    "became visible": "came into view",
+    "went away slowly": "faded away",
     "around the world": "across the globe",
     "at the same time,": "in parallel,",
     "on numerous occasions": "time and again",
@@ -339,6 +351,9 @@ export const styles: Record<Style, Glossary> = {
     "in a timely manner": "promptly"
   },
   "technical": {
+    "is capable of detecting": "can detect",
+    "make a record of": "record",
+    "makes a record of": "records",
     "the challenge lies in": "the difficulty is",
     "at the same time,": "in parallel,",
     "were designed to": "were intended to",
@@ -387,6 +402,9 @@ export const styles: Record<Style, Glossary> = {
     "a way to": "a method to"
   },
   "academic": {
+    "there is some evidence that": "some evidence suggests that",
+    "this finding is consistent with": "this finding accords with",
+    "a possible explanation for this is that": "one possible explanation is that",
     "the challenge lies in": "the difficulty lies in",
     "at the same time,": "concurrently,",
     "around the world": "across the world",
@@ -456,6 +474,9 @@ export const styles: Record<Style, Glossary> = {
     "hasn't": "has not"
   },
   "conversational": {
+    "at the earliest opportunity": "as soon as possible",
+    "if you would like to": "if you want to",
+    "for additional information": "for more details",
     "the challenge lies in": "the hard part is",
     "on numerous occasions": "many times",
     "at the same time,": "meanwhile,",

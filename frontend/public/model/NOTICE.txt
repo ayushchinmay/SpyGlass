@@ -1,10 +1,16 @@
-SpyGlass SG-2.2 statistical model
+SpyGlass SG-2.3 statistical model
 Copyright (c) 2026 SpyGlass contributors
 
-The SG-2.2 combined browser detector and newly fitted response classifier,
+The SG-2.3 combined browser detector and newly fitted response classifier,
 register and calibration are offered for noncommercial use under Creative
 Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0).
 https://creativecommons.org/licenses/by-nc/4.0/
+
+Changes in 2.3 include a bounded contrast between the existing lexical
+heads. No additional training corpus is included. The sentence and extent
+coefficients are retained from 2.2. Keep all source credits and the Unicode
+License v3 for the case-folding table from THIRD_PARTY_NOTICES.txt.
+https://www.unicode.org/license.txt
 
 The earlier unchanged base parameters (words, characters, structure) retain
 the contributors' Creative Commons Attribution 4.0 International terms.
@@ -21,7 +27,7 @@ respective terms. No raw corpus, user samples or saved documents are included.
 Training, validation, or human operating-point references
 
 * BEEMO, Artemova et al., Toloka and collaborators. Revision
-  9c014107fe9b85c4c784c1ce3a43b0b7b0a6d162. For SG-2.2 the contributors
+  9c014107fe9b85c4c784c1ce3a43b0b7b0a6d162. For SG-2.3 the contributors
   transformed selected responses into hashed features, fitted statistical
   classifiers and estimated reference quantiles. No prompts are inputs.
   Human answers from No Robots (Hugging Face H4) are CC BY-NC 4.0.
@@ -55,7 +61,7 @@ Training, validation, or human operating-point references
   https://huggingface.co/datasets/OpenAssistant/oasst1
 
 * English Language Learner Insight, Proficiency and Skills Evaluation
-  (ELLIPSE) Corpus, Crossley et al. Training partition used only to estimate
+  (ELLIPSE) Corpus, Crossley et al. (2023), CC BY 4.0. Used only to estimate
   a human reference threshold and to audit held-out performance.
   https://github.com/scrosseye/ELLIPSE-Corpus
 
@@ -63,6 +69,14 @@ Training, validation, or human operating-point references
   https://www.gutenberg.org/
   Training and calibration eBook IDs 98, 1400, 730, 174, 120, 768, 1260,
   345, 76, 5200, 1998, 2600, 1399, 3207, 1200, 35, 36, 2500, 4300, 4217, 2707.
+
+Relevant source licenses
+  https://creativecommons.org/licenses/by/3.0/
+  https://creativecommons.org/licenses/by/4.0/
+  https://www.apache.org/licenses/LICENSE-2.0
+  https://opensource.org/license/mit
+For the full list of credits and limitations, see
+  https://github.com/ayushchinmay/SpyGlass/blob/main/docs/LICENSES.md
 
 The signal is experimental. Distribution shifts, academic register and short
 passages can cause errors. Never use it as proof of an author's identity or

@@ -34,8 +34,9 @@ export function enableNeural(enabled: boolean) {
   update({ enabled, error: '', message: '' })
 }
 
+const previousScope = 'spyglass-neural:' + root + ':tmr-b9aa251e-ort-1311'
 async function cacheState() {
-  if (!supported || !await caches.has(scope)) return { ready: false, partial: false }
+  if (!supported || !await caches.has(scope)) return { ready: false, partial: supported && await caches.has(previousScope) }
   const cache = await caches.open(scope)
   const keys = new Set((await cache.keys()).map(r => r.url))
   return { ready: [workerURL, runtime, ...files.map(f => f.url)].every(url => keys.has(url)), partial: keys.size > 0 }
@@ -49,7 +50,7 @@ export async function checkNeural() {
 function run(job: Job, signal: AbortSignal) {
   signal.throwIfAborted()
   return new Promise<Score>((resolve, reject) => {
-    const worker = new Worker(workerURL, { type: 'module', name: 'SpyGlass local TMR' })
+    const worker = new Worker(workerURL, { type: 'module', name: 'SpyGlass local Desklib' })
     const abort = () => { finish(); reject(signal.reason) }
     const timer = setTimeout(() => {
       finish()
@@ -113,6 +114,7 @@ export async function removeNeural() {
   enableNeural(false)
   try {
     await caches.delete(scope)
+    await caches.delete(previousScope)
     update({ ready: false, partial: false, progress: 0, message: 'Neural files removed from this browser.' })
   } catch { update({ error: 'The browser could not clear these files.' }) }
 }
@@ -146,7 +148,7 @@ export async function enhance(report: Report, signal?: AbortSignal) {
     const scopeText = r.used === r.windows ? r.used + (r.used === 1 ? ' window' : ' windows') :
       r.used + ' evenly spaced windows of ' + r.windows
     report.engines.push({
-      id: 'tmr', name: 'TMR RoBERTa', score: r.score, raw: r.score, weight: 0, contribution: 0,
+      id: 'desklib', name: 'Desklib DeBERTa', score: r.score, raw: r.score, weight: 0, contribution: 0,
       detail: 'Experimental binary classifier · ' + r.device + ' · ' + scopeText +
         '. Frequent false positives on human prose. This uncalibrated score has no effect on involvement, highlights or verdict.',
     })

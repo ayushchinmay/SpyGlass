@@ -90,7 +90,7 @@ function useMeasurements(props: HumanizeProps, show: number, dismissed: string[]
   const ready=batch.every(s=>s.edit.replacement===null || results.has(s.key))
   const reduced=(key:string)=>{
     const m=results.get(key)
-    return Number(m && typeof m!=='string' && m.after<m.before || false)
+    return Number(m && typeof m!=='string' && m.before-m.after>=.0001 || false)
   }
   if(ready) batch.sort((a,b)=>Number(b.flagged)-Number(a.flagged) || reduced(b.key)-reduced(a.key))
   return { baseline, visible:batch.concat(visible.slice(show)), results, error, flagged, all: ranked.length, ready }
@@ -126,6 +126,7 @@ function SelectionAction({ selection, text, clearSelection, replaceSelection, co
       let result = ''
       await stream('paraphrase/stream', {
         text: input.trim(), model, provider, port, profile_id: profile?.id ?? null,
+        ...(standalone && provider === 'rules' ? { humanize: true, options } : {}),
         style: options.contractions ? 'conversational' : 'concise', phrase: count(input) < 7,
       }, job.signal, ev => { if (ev.type === 'token') result += ev.text })
       if (job.signal.aborted) return
@@ -261,7 +262,7 @@ export const providerLabel = { ollama: 'Ollama', llamacpp: 'llama.cpp', rules: '
 function PreservationCheck({ input, output }: { input: string; output: string }) {
   const issues = preservationIssues(input, output)
   if (!issues.length) return null
-  const changedNumbers=issues.some(s=>s.startsWith('Numbers,'))
+  const changedNumbers=issues.some(s=>s.startsWith('Numbers '))
   return <div role="alert" className="notice error number-warning">
     <strong className="flex items-center gap-2"><TriangleAlert />{changedNumbers?'Numbers changed':'Review changes carefully'}</strong>
     {changedNumbers && <>
@@ -358,7 +359,7 @@ export function Paraphrase({ text, replace, profile, selection, clearSelection, 
           className="pill" onClick={() => setStyle(key)}>{key[0].toUpperCase() + key.slice(1)}</button>)}
       </div>
       <p className="muted small">{styles[style]}</p>
-      {provider === 'rules' ? <p className="notice">Offline rules adjust openings, clauses and wording. {standalone && !selection && text.length<=6000 && 'If the estimate rises, SpyGlass tries a narrower revision. '}Review the wording even if the score falls. Some passages stay unchanged.</p>
+      {provider === 'rules' ? <p className="notice">Offline rules adjust openings, clauses and wording. {standalone && !selection && text.length<=6000 && 'If needed, SpyGlass compares narrower revisions. '}Check the meaning even if the score falls. Some passages stay unchanged.</p>
         : provider === 'browser' ? <p className="small muted mt-2">On-device rewrite using your browser’s built-in model.</p>
           : provider === 'webllm' ? <p className="small muted mt-2">On-device rewrite using the downloaded WebGPU model.</p>
           : <p className="small muted mt-2">{model} · Local port {port}</p>}

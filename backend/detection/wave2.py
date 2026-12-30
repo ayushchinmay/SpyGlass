@@ -83,6 +83,23 @@ def combine(raw, counts, cfg, genre):
         # test can trigger when both lexical scores favor the human class.
         parts[:,0,:2] += .5*boost[:,None]
         p[:,0] = expit(z[:,0]+boost)
+    if "edit_contrast" in cfg:
+        # A large gap between nested heads can indicate an edit. Only admit
+        # corroborating lexical evidence and never promote to generation here.
+        from scipy.special import logit
+        light, substantial = cfg["edit_contrast"]
+        a, b, c = raw[:,:,:2].mean(axis=2).T
+        register = t[:,0,0]
+        margin = np.maximum(
+            np.where(raw[:,0,:2].max(1)>0, a-b-register-light, -np.inf),
+            np.where(raw[:,0,:2].min(1)>0, a-.5*c-2*register-substantial, -np.inf),
+        )
+        cuts = cfg["thresholds"]
+        target = np.minimum(logit(cuts["0.02"]), logit(cuts["0.05"])+2*margin)
+        base = logit(p[:,0])
+        extra = np.where(n[:,0]>=80, np.clip(target-base,0,1.35), 0.)
+        parts[:,0,:2] += .5*extra[:,None]
+        p[:,0] = np.where(extra>0, expit(base+extra), p[:,0])
     return p,parts,intercept
 
 def agreement(raw, p, counts):

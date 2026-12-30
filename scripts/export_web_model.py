@@ -1,4 +1,4 @@
-"""Pack the fitted SG-2.2 parameters for the standalone browser worker."""
+"""Pack SG-2.3 with the frozen SG-2.2 line and extent components."""
 import argparse
 import hashlib
 import json
@@ -18,13 +18,13 @@ def pack():
     config = json.loads((ART / "calibration.json").read_text(encoding="utf-8"))
     lines = json.loads((ART / "lines.json").read_text(encoding="utf-8"))
     extent = json.loads((ART/"extent.json").read_text(encoding="utf8"))
-    if {extent["version"],lines["version"],config["version"]} != {"SG-2.2"}:
+    if {extent["version"],lines["version"]} != {"SG-2.2"} or config["version"] != "SG-2.3":
         raise ValueError("Check browser model compatibility before exporting a new calibration.")
     for name in ("words.npz", "characters.npz", "structure.npz","register.npz"):
         if hashlib.sha256((ART / name).read_bytes()).hexdigest() != config["sha256"][name]:
             raise ValueError(f"Calibration does not match {name}.")
     # Include only inference fields. Exclude audit cases and any training examples.
-    manifest = {k: config[k] for k in ("k", "weights", "thresholds", "version","evidence",
+    manifest = {k: config[k] for k in ("k", "weights", "thresholds", "version","evidence","edit_contrast",
                   "response_weights","register_scale","register_bias","human_max")}
     manifest["extent"]=extent["coefficients"]
     manifest["line"] = {k: lines[k] for k in ("offset", "coef", "k", "thresholds")}

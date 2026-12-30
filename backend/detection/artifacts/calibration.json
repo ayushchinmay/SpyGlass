@@ -1,5 +1,6 @@
 {
-  "version": "SG-2.2",
+  "version": "SG-2.3",
+  "edit_contrast": [3.4, 5.7],
   "k": 18,
   "human_max": 0.5,
   "fit_rows": 13326,

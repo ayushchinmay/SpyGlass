@@ -10,7 +10,9 @@ def line_model():
     path=stats.ART/"lines.json"
     if not path.exists(): return None
     model=json.loads(path.read_text(encoding="utf8"))
-    return model if model["version"]==stats.config()["version"] else None
+    # SG-2.3 reuses the frozen SG-2.2 sentence estimator and cutoffs.
+    expected=stats.config()["version"]
+    return model if model["version"]==("SG-2.2" if expected=="SG-2.3" else expected) else None
 
 def design(spans,context_scores):
     # Project word/character occurrences onto the *trained* document coefficient directions.

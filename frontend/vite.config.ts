@@ -5,9 +5,9 @@ import { webllmAssets } from './webllm-assets'
 
 // The prebundled Transformers.js 4.4 entry registers every architecture.
 // Import just the modules needed for the pinned encoder in browser workers.
-function robertaOnly(): Plugin {
+function tokenizerOnly(): Plugin {
   return {
-    name: 'spyglass-roberta', enforce: 'pre',
+    name: 'spyglass-deberta', enforce: 'pre',
     resolveId(source, importer) {
       if(source.startsWith('node:') && importer?.replaceAll('\\','/').includes('/@huggingface/transformers/src/')) {
         return '\0spyglass-browser-only'
@@ -20,15 +20,7 @@ function robertaOnly(): Plugin {
       if(!file.endsWith('/@huggingface/transformers/dist/transformers.web.js')) return
       return `
         export { env, LogLevel } from '../src/env.js'
-        export { Tensor } from '../src/utils/tensor.js'
-        export { RobertaTokenizer } from '../src/models/roberta/tokenization_roberta.js'
-        import { RobertaForSequenceClassification } from '../src/models/roberta/modeling_roberta.js'
-        import { MODEL_TYPES, MODEL_TYPE_MAPPING, MODEL_CLASS_TO_NAME_MAPPING, MODEL_NAME_TO_CLASS_MAPPING } from '../src/models/modeling_utils.js'
-        const name='RobertaForSequenceClassification'
-        MODEL_TYPE_MAPPING.set(name,MODEL_TYPES.EncoderOnly)
-        MODEL_CLASS_TO_NAME_MAPPING.set(RobertaForSequenceClassification,name)
-        MODEL_NAME_TO_CLASS_MAPPING.set(name,RobertaForSequenceClassification)
-        export { RobertaForSequenceClassification }
+        export { DebertaV2Tokenizer } from '../src/models/deberta_v2/tokenization_deberta_v2.js'
       `
     },
   }
@@ -36,12 +28,24 @@ function robertaOnly(): Plugin {
 
 // Preserve the browser's Host and Origin for the server's same-origin check.
 const proxy = { '/api': { target: 'http://127.0.0.1:8715', changeOrigin: false } }
+// Keep Apache 2.0 modification notices on the distributed files after minification.
+const rollupOptions = {
+  output: {
+    banner: ({ name }: { name: string }) => {
+      const changes = name.startsWith('webllm.worker') ? 'Modified WebLLM to load separate WASM files.'
+        : name.startsWith('neural.worker') ? 'Modified Transformers.js for browser-only DeBERTa tokenization.'
+        : 'Bundled and minified browser code.'
+      return '/*! SpyGlass build. ' + changes + ' See ../THIRD_PARTY_NOTICES.txt */'
+    },
+  },
+}
 export default defineConfig(({ mode }) => ({
   base: './',
+  esbuild: { legalComments: 'inline' },
   define: { 'import.meta.env.VITE_STANDALONE': JSON.stringify(mode === 'pages' ? 'true' : 'false') },
   plugins: [react(), tailwind()],
   server: { host: '127.0.0.1', proxy },
   preview: { host: '127.0.0.1', proxy },
-  worker: { format: 'es', plugins: () => [webllmAssets(),robertaOnly()] },
-  build: { outDir: mode === 'pages' ? 'dist-pages' : 'dist', target: 'es2022', assetsInlineLimit: 0 },
+  worker: { format: 'es', plugins: () => [webllmAssets(),tokenizerOnly()], rollupOptions },
+  build: { outDir: mode === 'pages' ? 'dist-pages' : 'dist', target: 'es2022', assetsInlineLimit: 0, rollupOptions },
 }))

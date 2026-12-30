@@ -8,3 +8,5 @@ backend/detection/artifacts/*.json -text !eol whitespace=cr-at-eol
 LICENSE -text !eol whitespace=cr-at-eol
 # Keep the upstream WordNet terms verbatim.
 frontend/public/dictionary/NOTICES.txt whitespace=-blank-at-eol
+# Retain exact bytes of upstream license texts checked by notices.mjs.
+frontend/licenses/*.txt -text !eol -whitespace

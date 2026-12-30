@@ -1,14 +1,14 @@
 # SpyGlass | Research and architecture
 
-SG-2.2 experimental preview • English prose
+SG-2.3 experimental preview • English prose
 
 ## Shipped implementation
 
-SpyGlass runs as a [static GitHub Pages site](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages). The React editor passes text to a dedicated TypeScript worker. It loads a compact export of SG-2.2, scores documents and overlapping windows, and returns highlights in UTF-16 coordinates. File extraction, editing and the thesaurus run locally. The service worker caches a fixed list of app files. Profiles, opt-in history and feedback use IndexedDB. After **Offline ready**, the default path needs no network or Python server. Browser storage can be cleared or evicted.
+SpyGlass runs as a [static GitHub Pages site](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages). The React editor passes text to a dedicated TypeScript worker. It loads a compact export of SG-2.3, scores documents and overlapping windows, and returns highlights in UTF-16 coordinates. File extraction, editing and the thesaurus run locally. The service worker caches a fixed list of app files. Profiles, opt-in history and feedback use IndexedDB. After **Offline ready**, the default path needs no network or Python server. Browser storage can be cleared or evicted.
 
 The Python implementation remains available for research, training and optional neural diagnostics. The website and Python edition share the fitted classifier parameters. A parity check compared 111 examples and 1,444 sentence spans with maximum absolute score differences below 2 × 10⁻¹⁵. This checks arithmetic on the sampled inputs. It does not establish accuracy on new writing. See the [evaluation](../eval/README.md) and [data credits](../frontend/public/model/NOTICE.txt).
 
-SG-2.2 extends the SG-2.1 base classifiers. See the [evaluation guide](../eval/README.md) for current results. We built the document model and three separate tools for localization, edit extent and optional [model family comparison](ATTRIBUTION.md). Each has a different training target.
+[SG-2.3](AUDIT.md) adds two bounded lexical contrasts to SG-2.2. SG-2.2 extends the SG-2.1 base classifiers. See the [evaluation guide](../eval/README.md) for current results. We built the document model and three separate tools for localization, edit extent and optional [model family comparison](ATTRIBUTION.md). Each has a different training target.
 
 ### From a passage to a decision
 
@@ -17,7 +17,7 @@ SG-2.2 extends the SG-2.1 base classifiers. See the [evaluation guide](../eval/R
 * **Verdicts.** Scores through 50% are in the human range. The most conservative human reference threshold across the source groups determines each alert level. The answer reference reserves a small extra margin on the first cutoff. Higher severity also requires stronger ordinal intensity. Unsupported prose and fewer than 80 original words receive no verdict. Inconclusive is an abstention.
 * **Localization.** Overlapping windows supply context. A separate logistic model combines those predictions with word and character evidence on each sentence. Training uses same-domain splices with a known boundary. Short spans have less weight. Colors and confidence tiers are approximate, especially on mixed sentences.
 * **Extent.** A constrained nonlinear logistic fit uses the document score, mean of the three nested outputs and sentence evidence. Its targets are the fraction of final words outside a case-folded longest common subsequence with the source draft, with endpoints for fully human and generated examples. When two sustained adjacent blocks have opposite signals, the estimate also uses the share of words in the stronger block. Each side must contain three sentences, 50 words and at least 20% of the document. The ceiling is one minus 0.7 times the fraction of sentences with scores at or below 0.35. Twelve such sentences out of fourteen cap the ring at 40%.
-* **Optional models.** A pinned [quantized TMR classifier](https://huggingface.co/onnx-community/tmr-ai-text-detector-ONNX) runs in a dedicated browser worker with WebGPU or WASM. Explicit setup verifies downloaded files before caching. It remains an uncalibrated second opinion with zero weight. A separate [WebLLM](https://github.com/mlc-ai/web-llm) worker can generate revisions. The browser can also use an installed local model server after the user enables discovery. See [editing and privacy](EDITING.md).
+* **Optional models.** A pinned [Desklib classifier with compressed weights and FP32 activations](https://huggingface.co/anusreevjn/ai-detector-onnx) runs in a dedicated browser worker with WebGPU or WASM. Explicit setup verifies downloaded files before caching. It remains an uncalibrated second opinion with zero weight. A separate [WebLLM](https://github.com/mlc-ai/web-llm) worker can generate revisions. The browser can also use an installed local model server after the user enables discovery. See [editing and privacy](EDITING.md).
 
 ### What prompted the changes
 

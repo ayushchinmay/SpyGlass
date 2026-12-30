@@ -21,9 +21,9 @@ def main():
     samples = json.loads((DATA / "fixtures.json").read_text(encoding="utf8"))
     assert len(samples) == 30
     results = []
-    # Stream from a local test-only path instead of passing 126 MB through
+    # Stream from a local test-only path instead of passing 532 MB through
     # the Playwright protocol. The installer still verifies every SHA-256.
-    names = ("config.json", "tokenizer_config.json", "tokenizer.json", "onnx/model_quantized.onnx")
+    names = ("tokenizer_config.json", "tokenizer.json", "model.onnx.part1", "model.onnx.part2")
     serve = Handler.do_GET
 
     def files(self):
@@ -31,7 +31,7 @@ def main():
         if name not in names:
             return serve(self)
         self.path = "/" + name
-        self.directory = str(DATA / "tmr")
+        self.directory = str(WEB.parent / "data/sg23/desklib")
         return super(Handler, self).do_GET()
 
     Handler.do_GET = files
@@ -47,11 +47,11 @@ def main():
         page.evaluate(
             """async names=>{
           const root=new URL('.',document.baseURI).href
-          const dest=await caches.open('spyglass-neural:'+root+':tmr-b9aa251e-ort-1311')
+          const dest=await caches.open('spyglass-neural:'+root+':desklib-405494a4-ort-1311')
           for (const name of names) {
             const asset=await fetch(root+'test-assets/'+name)
             if(!asset.ok)throw Error('Missing asset')
-            await dest.put('https://huggingface.co/onnx-community/tmr-ai-text-detector-ONNX/resolve/b9aa251e5bcda7e429fcc936767d921435945b60/'+name,asset)
+            await dest.put('https://huggingface.co/anusreevjn/ai-detector-onnx/resolve/405494a4c3b9fdb6ceb49ddffcaa9850ad39190d/'+name,asset)
           }
         }""",
             names,
@@ -60,7 +60,7 @@ def main():
         btn("Download & enable").click()
         page.get_by_text("Verified for offline analysis", exact=False).or_(
             page.get_by_role("alert")
-        ).first.wait_for(timeout=60000)
+        ).first.wait_for(timeout=120000)
         if page.get_by_role("alert").count():
             raise RuntimeError(page.get_by_role("alert").first.inner_text())
         ctx.set_offline(True)
@@ -72,7 +72,7 @@ def main():
             results.append(dict(id=row["id"], **result))
             print(row["id"], round(result["score"], 4), result["device"], flush=True)
         browser.close()
-    (WEB.parent / "eval/results/neural-v2.2.json").write_text(
+    (WEB.parent / "eval/results/neural-v2.3.json").write_text(
         json.dumps(results, indent=2) + "\n", encoding="utf8"
     )
 

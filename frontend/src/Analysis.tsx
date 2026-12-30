@@ -123,9 +123,9 @@ function Distribution({ histogram, baseline }: Pick<Report, 'histogram' | 'basel
   </div>
 }
 
-export function Overview({ report, inspect, active, settings, feedback }: {
+export function Overview({ report, inspect, active, settings, feedback, guide }: {
   report: Report; inspect: (i: number) => void; active: number | null
-  settings: () => void; feedback: React.ReactNode
+  settings: () => void; feedback: React.ReactNode; guide: () => void
 }) {
   const { score, band, confidence, engines, warnings, voice_match, conformal, ranks } = report
   const max = Math.max(...engines.map(e => Math.abs(e.contribution)))
@@ -152,7 +152,8 @@ export function Overview({ report, inspect, active, settings, feedback }: {
       <p className="small muted"><Info />{report.involvement===null
         ? 'An extent estimate needs at least 80 words of original English prose.'
         : report.involvement===undefined ? 'This saved scan used an earlier binary score. Analyze again to estimate involvement.'
-        : 'Experimental preview. The ring estimates the extent of editing. The verdict uses separate evidence of AI use. Neither proves authorship.'}</p>
+        : 'Experimental preview. The ring estimates how much may have changed. The verdict uses a separate signal for any AI use. Neither proves authorship.'}</p>
+      <button className="text-btn small mt-2" onClick={guide}>How to read these results</button>
       {warnings.length > 0 && <details className="warning-list" open>
         <summary><TriangleAlert />{warnings.length === 1 ? 'Analysis caution' : warnings.length + ' analysis cautions'}</summary>
         {warnings.map((w, i) => <p key={i}>{w}</p>)}
@@ -160,8 +161,8 @@ export function Overview({ report, inspect, active, settings, feedback }: {
     </div>
     {report.lines.length > 0 && <Heatmap lines={report.lines} active={active} inspect={inspect} />}
     <Disclosure title="Engine breakdown" icon={BarChart3} expanded>
-      <div className="section-head"><b>Any AI involvement</b><b>{signalPct(score,1)}</b></div>
-      <p>Binary signal for any assistance, even a small edit. The classifier uses separate thresholds to avoid false alerts.</p>
+      <div className="section-head"><b>Signal for any AI use</b><b>{signalPct(score,1)}</b></div>
+      <p>This separate score determines the verdict. It can respond to even a small edit.</p>
       {report.span_fraction!=null && <p>Sentence evidence, weighted by length <b>{pct(report.span_fraction,1)}</b></p>}
       {!standalone && <button className="text-btn small" onClick={settings}><SlidersHorizontal />Models</button>}
       <div className="micro muted axis-labels"><span>Detector</span><span>Human ← → AI</span><span>Log-odds</span></div>
@@ -184,7 +185,7 @@ export function Overview({ report, inspect, active, settings, feedback }: {
     <Disclosure title="Calibration details" icon={Activity}>
       <p>{report.version} · {Math.round(report.elapsed_ms).toLocaleString()} ms</p>
       <p>The ring combines the binary score, edit intensity and sentence evidence. A sustained change between sections gives more weight to their relative lengths. The estimate uses word changes in paired drafts as a proxy. It can miss generated passages or overstate small edits.</p>
-      {report.version==='SG-2.2' && <p>Human range through 50% binary signal. A signal above 50% through {pct(report.thresholds['0.05'],2)} is inconclusive. Short or unsupported inputs also receive no verdict.</p>}
+      {['SG-2.2','SG-2.3'].includes(report.version) && <p>Human range through 50% binary signal. A signal above 50% through {pct(report.thresholds['0.05'],2)} is inconclusive. Short or unsupported inputs also receive no verdict.</p>}
       <p>Confidence summarizes document length and engine agreement. Both can be high when a prediction is wrong.</p>
       <p>Human reference thresholds. The target false-positive rates describe the calibration sample. Rates can change for other writing.</p>
       {Object.entries(report.thresholds).map(([tail, threshold]) =>

@@ -4,7 +4,7 @@ import { dimension, fingerprint, mean, normalize, project, spans, supported, wor
 
 type Thresholds = Record<string, number>
 type Model = {
-  gate: Int8Array; response_weights: number[][]; evidence:number[]; extent:number[]
+  gate: Int8Array; response_weights: number[][]; evidence:number[]; extent:number[]; edit_contrast: number[]
   register_scale:number; register_bias:number; human_max:number
   version: string; k: number; weights: number[][]; thresholds: Thresholds
   line: { offset: number; coef: number[]; k: number; thresholds: Thresholds }
@@ -40,7 +40,7 @@ async function load(): Promise<Model> {
     if (new Uint8Array(checksum).some((v, i) => v !== header.getUint8(8 + i))) throw invalid
   }
   const meta = JSON.parse(new TextDecoder().decode(new Uint8Array(data, 40, length)))
-  if (meta.version !== 'SG-2.2') throw invalid
+  if (meta.version !== 'SG-2.3') throw invalid
   return {
     ...meta,
     gate: new Int8Array(data, offset + 8 * size, 65536),
@@ -109,6 +109,17 @@ function predict(text: string, cfg: Model) {
     pieces[0][0] += boost*.5
     pieces[0][1] += boost*.5
     ps[0]=sigmoid(logits[0]+boost)
+    // Same capped lexical contrasts as backend/detection/wave2.py.
+    const [a,b,c] = raw.map(row => (row[0]+row[1])/2)
+    const margin = Math.max(a-b-t-cfg.edit_contrast[0], Math.min(raw[0][0],raw[0][1])>0
+      ? a-.5*c-2*t-cfg.edit_contrast[1] : -Infinity)
+    const target = Math.min(logit(cfg.thresholds['0.02']), logit(cfg.thresholds['0.05'])+2*margin)
+    const extra = clip(target-logit(ps[0]),0,1.35)
+    if (extra>0) {
+      pieces[0][0] += extra*.5
+      pieces[0][1] += extra*.5
+      ps[0]=sigmoid(logit(ps[0])+extra)
+    }
   }
   return {
     ps, features, histogram, count, raw: raw[0], pieces: pieces[0],
@@ -290,7 +301,7 @@ export async function detect(text: string, context = '', profile?: DetectorProfi
   if (predictionSet && predictionSet.n < 19) warnings.push('Too few held-out examples for a narrow profile prediction set.')
   const decision = band(score, intensity, count, cfg.thresholds, unsupported,cfg.human_max)
   if (decision === 'Inconclusive' && count >= 80 && !unsupported) {
-    warnings.push('The binary signal falls between the human range and the alert threshold. No verdict was assigned.')
+    warnings.push('The evidence is too mixed for a verdict. Open Lines to see which passages differ.')
   }
   const shifts = passagesOut.map((w, i) => i === 0 ? 0 :
     1 - Math.exp(-.6 * Math.sqrt(mean(w.z.map((x, k) => (x - passagesOut[i - 1].z[k]) ** 2)))))

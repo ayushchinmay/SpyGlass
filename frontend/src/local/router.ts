@@ -3,7 +3,7 @@ import type { learn } from './learning'
 import { rewriteLLM } from './rewriteLLM'
 import { enhance } from './neural'
 import { preservationIssues } from './editingEvidence'
-import { suggest,lookup,ruleRewrite,type Voice } from './editing'
+import { suggest,lookup,ruleRewrite,humanizeSelection,type Voice } from './editing'
 import { get,all,drop,saveDoc,saveProfile,key,documents,summary,type History,type Portfolio,type Sample,type Fact } from './storage'
 
 const root=new URL('.',document.baseURI)
@@ -16,7 +16,7 @@ if(import.meta.env.PROD && 'serviceWorker' in navigator){
 type Payload = {
   text:string; context?:string; profile_id?:string|null; save?:boolean; title?:string; options:Options
   label:Sample['label']|'skip';scope?:Sample['scope'];tag?:string;style:Style;phrase?:boolean;provider:Provider
-  model:string; port:number; enhance?:boolean; whole?:boolean
+  model:string; port:number; enhance?:boolean; whole?:boolean; humanize?:boolean
 } & Partial<Pick<Profile,'name'|'notes'|'esl'|'whitelist'>>
 
 let worker:Worker|undefined
@@ -54,7 +54,7 @@ async function portfolio(id:string){
   // Older reference features use a different structure transform. Recompute
   // locally on read and persist on the next explicit profile change.
   for (const sample of profile.events) {
-    if (sample.scope==='document' && sample.fact?.version!=='SG-2.2') {
+    if (sample.scope==='document' && sample.fact?.version!=='SG-2.3') {
       sample.fact=await task<Fact>('example',sample.text)
     }
   }
@@ -141,7 +141,7 @@ export async function localRequest(path:string,payload?:unknown,signal?:AbortSig
   const data=(payload??{}) as Payload
   const verb=method??(payload===undefined?'GET':'POST')
   if(path==='analyze') return analyze(data,signal)
-  if(path==='models/status') return {models:[],offline:true,version:'SG-2.2'}
+  if(path==='models/status') return {models:[],offline:true,version:'SG-2.3'}
   if(path.startsWith('thesaurus?')) return lookup(new URLSearchParams(path.slice(path.indexOf('?')+1)).get('q')??'')
   if(path==='humanize/suggest') return {suggestions:suggest(data.text,data.options,await voice(data))}
   if(path==='feedback'&&data.profile_id) return change(data.profile_id,'feedback',data,signal)
@@ -188,20 +188,34 @@ export async function localStream(path:string,payload:unknown,signal:AbortSignal
     check(data.text)
     const v=await voice(data)
     if(data.provider==='rules'){
-      let chosen=ruleRewrite(data.text,data.style,v)
+      let chosen=data.humanize ? humanizeSelection(data.text,v,data.options) : ruleRewrite(data.text,data.style,v)
       // Keep the complete style pass by default. If it raises the signal,
       // try a narrower edit. Never alter the score, original or profile.
       if (data.whole && !data.phrase && chosen!==data.text && data.text.length<=6000) {
         const choices=new Set([chosen,ruleRewrite(data.text,data.style,v,'structure'),ruleRewrite(data.text,data.style,v,'wording')])
-        choices.delete(data.text)
-        if(choices.size>1){
-          const score=async (text:string)=>(await analyze({...data,text,save:false,enhance:false},signal)).involvement
-          const before=await score(data.text)
-          if(before!=null) for(const option of choices){
-            if(preservationIssues(data.text,option).length)continue
-            const after=await score(option)
-            if(after!=null && after<before){chosen=option;break}
+        const scan = (text:string) => analyze({...data,text,save:false,enhance:false},signal)
+        const baseline=await scan(data.text)
+        // Prefer a full revision. Also offer focused changes on the strongest
+        // sentences, keeping original offsets, quotes and surrounding prose.
+        if (!data.context?.trim() && baseline.involvement != null) {
+          for (const line of [...baseline.lines].filter(l=>!l.excluded && l.words>=7)
+              .sort((a,b)=>b.score-a.score).slice(0,5)) {
+            const original=data.text.slice(line.start,line.end)
+            if (original!==line.text) continue
+            const local=ruleRewrite(original,data.style,v)
+            if (local!==original && !preservationIssues(original,local).length)
+              choices.add(data.text.slice(0,line.start)+local+data.text.slice(line.end))
           }
+        }
+        choices.delete(data.text)
+        let best=Infinity
+        chosen=data.text
+        for(const option of choices){
+          if(preservationIssues(data.text,option).length) continue
+          if(baseline.involvement==null){chosen=option;break}
+          const after=(await scan(option)).involvement
+          if(after!=null && after<best){chosen=option;best=after}
+          if(best<baseline.involvement-.0001) break
         }
       }
       receive({type:'token',text:chosen})

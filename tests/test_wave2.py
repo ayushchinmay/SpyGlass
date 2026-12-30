@@ -45,7 +45,7 @@ def test_span_boundaries_and_majority_guardrail():
 
 def test_release_artifacts_and_source_boundaries():
     cfg = stats.config()
-    assert cfg["version"] == "SG-2.2"
+    assert cfg["version"] == "SG-2.3"
     assert "MAABench" not in cfg["human_tails"] and cfg["beemo"]["test_fold"] == 4
     assert set(cfg["response_sources"]) == {
         "HuggingFaceH4/zephyr-7b-beta",

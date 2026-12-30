@@ -25,7 +25,7 @@ self.addEventListener('fetch',event=>{
   // immutable same-site worker paths, never look up a document or API call.
   const optional = /^assets\/(neural|webllm)\.worker-[\w-]+\.js$/.exec(key.slice(root.length))
   if (optional) {
-    const name = optional[1] === 'neural' ? 'spyglass-neural:' + root + ':tmr-b9aa251e-ort-1311' : 'spyglass-webllm-runtime-v1'
+    const name = optional[1] === 'neural' ? 'spyglass-neural:' + root + ':desklib-405494a4-ort-1311' : 'spyglass-webllm-runtime-v1'
     event.respondWith((async () => (await caches.match(key, {cacheName:name})) ||
       fetch(new Request(key,{credentials:'omit',redirect:'error'})))())
     return

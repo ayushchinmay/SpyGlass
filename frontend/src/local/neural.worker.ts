@@ -1,5 +1,6 @@
-// TMR declares these exact classes. No automatic loading of unrelated architectures.
-import { RobertaForSequenceClassification, RobertaTokenizer, Tensor, env, LogLevel } from '@huggingface/transformers'
+// Desklib DeBERTa classifier with weight-only INT8 compression and FP32 activations.
+import { DebertaV2Tokenizer, env, LogLevel } from '@huggingface/transformers'
+import * as ort from 'onnxruntime-web/webgpu'
 import { cacheName, files, totalBytes, wasm, type Job, type Reply, type Score } from './neuralFiles'
 
 const send = (message: Reply) => self.postMessage(message)
@@ -33,7 +34,7 @@ async function cached(cache: Cache, file: Resource) {
 async function install(cache: Cache, runtime: Resource) {
   let done = 0
   for (const file of [runtime, ...files]) {
-    const message = file === runtime ? 'Preparing ONNX runtime' : 'Downloading TMR RoBERTa'
+    const message = file === runtime ? 'Preparing ONNX runtime' : 'Downloading Desklib'
     progress(done / totalBytes, message)
     if (!await cached(cache, file)) {
       const response = await installFetch(file.url, {
@@ -76,7 +77,7 @@ async function install(cache: Cache, runtime: Resource) {
 
 async function configure(cache: Cache, runtime: Resource) {
   const binary = await cached(cache, runtime)
-  const backend = env.backends.onnx.wasm
+  const backend = ort.env.wasm
   if (!backend || !binary) throw Error('WASM unavailable')
   // ORT Web 1.31.1 embeds its asyncify module in the WebGPU build. Supplying
   // the matching binary avoids network lookups for JS and WASM in both modes.
@@ -94,42 +95,49 @@ async function configure(cache: Cache, runtime: Resource) {
   env.logLevel = LogLevel.NONE
   env.localModelPath = '/spyglass-offline/'
   env.fetch = async input => {
-    const file = files.find(x => env.localModelPath + 'tmr/' + x.path === String(input))
+    const file = files.find(x => env.localModelPath + 'desklib/' + x.path === String(input))
     const data = file && await cached(cache, file)
     return data ? new Response(data) : new Response(null, { status: 404 })
   }
 }
 
-async function infer(ids: number[], device: 'webgpu' | 'wasm'): Promise<Score> {
-  const classifier = await RobertaForSequenceClassification.from_pretrained('tmr', {
-    device, dtype: 'q8', local_files_only: true, use_external_data_format: false,
+async function infer(ids: number[], cache: Cache, device: 'webgpu' | 'wasm'): Promise<Score> {
+  // Reassemble only the two pinned, individually verified halves, in order.
+  const parts = files.filter(f => f.path.startsWith('model.onnx.part'))
+  const model = new Uint8Array(parts.reduce((sum, f) => sum + f.size, 0))
+  let offset = 0
+  for (const file of parts) {
+    const part = await cached(cache, file)
+    if (!part) throw Error('Missing weights')
+    model.set(new Uint8Array(part), offset)
+    offset += part.byteLength
+  }
+  const classifier = await ort.InferenceSession.create(model, {
+    executionProviders: [device], graphOptimizationLevel: 'all', logSeverityLevel: 3,
   })
   try {
-    // The pinned label order is human, AI. RoBERTa accepts 510 content tokens
-    // plus a BOS and EOS. Balance segment sizes so no tiny tail dominates.
+    // Balanced windows of up to 510 content tokens between CLS and SEP.
     const windows = Math.ceil(ids.length / 510)
     const used = Math.min(8, windows)
     let weighted = 0, mass = 0
     for (let j = 0; j < used; j++) {
       const i = used === 1 ? 0 : Math.round(j * (windows - 1) / (used - 1))
       const part = ids.slice(Math.floor(i * ids.length / windows), Math.floor((i + 1) * ids.length / windows))
-      const row = BigInt64Array.from([0, ...part, 2], BigInt)
+      const row = BigInt64Array.from([1, ...part, 2], BigInt)
       const dims = [1, row.length]
-      const { logits } = await classifier({
-        input_ids: new Tensor('int64', row, dims),
-        attention_mask: new Tensor('int64', new BigInt64Array(row.length).fill(1n), dims),
+      const { logits } = await classifier.run({
+        input_ids: new ort.Tensor('int64', row, dims),
+        attention_mask: new ort.Tensor('int64', new BigInt64Array(row.length).fill(1n), dims),
       })
-      const values = logits.data
-      if (values.length !== 2 || !Number.isFinite(values[0]) || !Number.isFinite(values[1])) {
-        throw Error('Unexpected classifier output')
-      }
-      weighted += part.length / (1 + Math.exp(values[0] - values[1]))
+      const value = Number(logits.data[0])
+      if (logits.data.length !== 1 || !Number.isFinite(value)) throw Error('Unexpected classifier output')
+      weighted += part.length / (1 + Math.exp(-value))
       mass += part.length
     }
     if (!mass) throw Error('No tokens')
     return { type: 'result', score: weighted / mass, device: device === 'webgpu' ? 'WebGPU' : 'WASM', used, windows }
   } finally {
-    await classifier.dispose()
+    await classifier.release()
   }
 }
 
@@ -145,14 +153,14 @@ self.onmessage = async ({ data }: MessageEvent<Job>) => {
     if (data.action === 'install') await install(cache, runtime)
     preparing = false
     await configure(cache, runtime)
-    const tokenizer = await RobertaTokenizer.from_pretrained('tmr', { local_files_only: true })
+    const tokenizer = await DebertaV2Tokenizer.from_pretrained('desklib', { local_files_only: true })
     const text = data.action === 'install' ? 'The train arrived this morning.' : data.text
     const ids = tokenizer.encode(text, { add_special_tokens: false })
     if ('gpu' in navigator) {
-      try { send(await infer(ids, 'webgpu')); return }
+      try { send(await infer(ids, cache, 'webgpu')); return }
       catch { /* Quantized operators or WebGPU may be unavailable. Retry locally. */ }
     }
-    send(await infer(ids, 'wasm'))
+    send(await infer(ids, cache, 'wasm'))
   } catch (err) {
     const quota = err instanceof DOMException && err.name === 'QuotaExceededError'
     send({ type: 'error', message: quota ? 'Browser storage is full. Free some space and retry.' :
