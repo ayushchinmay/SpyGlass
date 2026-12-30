@@ -56,7 +56,7 @@ async function list(provider: Desktop, signal: AbortSignal): Promise<string[]> {
   const ollama = provider === 'ollama'
   const data = await metadata(provider, ollama ? '/api/tags' : '/v1/models', signal)
   const records = ollama ? data?.models : data?.data
-  if (!Array.isArray(records)) return []
+  if (!Array.isArray(records)) throw Error('Invalid local model list.')
   const result = new Set<string>()
   for (const row of records) {
     const name = ollama ? row?.name ?? row?.model : row?.id
@@ -67,6 +67,9 @@ async function list(provider: Desktop, signal: AbortSignal): Promise<string[]> {
   }
   return [...result]
 }
+
+// Setup distinguishes an empty model list from an unreachable provider.
+export { list as listDesktopModels }
 
 // Discovery runs only on a deliberate button click. Failure on one port does
 // not turn a CORS block on that port into a failure for the other provider.

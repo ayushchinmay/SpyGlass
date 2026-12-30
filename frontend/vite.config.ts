@@ -40,10 +40,10 @@ const rollupOptions = {
 export default defineConfig(({ mode }) => ({
   base: './',
   esbuild: { legalComments: 'inline' },
-  define: { 'import.meta.env.VITE_STANDALONE': JSON.stringify(mode === 'pages' ? 'true' : 'false') },
+  define: { 'import.meta.env.VITE_STANDALONE': JSON.stringify(mode === 'pages' || mode === 'download' ? 'true' : 'false') },
   plugins: [react(), tailwind()],
   server: { host: '127.0.0.1', proxy },
   preview: { host: '127.0.0.1', proxy },
   worker: { format: 'es', plugins: () => [tokenizerOnly()], rollupOptions },
-  build: { outDir: mode === 'pages' ? 'dist-pages' : 'dist', target: 'es2022', assetsInlineLimit: 0, rollupOptions },
+  build: { outDir: mode === 'download' ? '.qa-offline-setup' : mode === 'pages' ? 'dist-pages' : 'dist', target: 'es2022', assetsInlineLimit: 0, rollupOptions },
 }))

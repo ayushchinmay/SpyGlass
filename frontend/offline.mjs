@@ -4,8 +4,8 @@ import { readFileSync as read, writeFileSync as write, existsSync, readdirSync, 
 import { join } from 'node:path'
 
 const dir = process.argv[2] ?? 'dist-pages'
-if (!['dist-pages','dist-download','.qa-v3','.qa-ui3','.qa-rewrite3','.qa-paired3'].includes(dir)) throw Error('Unknown browser destination')
-if (dir==='dist-download' && process.env.VITE_PUBLISH_MAA==='true') throw Error('Download must exclude MAA1')
+if (!['dist-pages','dist-download','.qa-offline-setup','.qa-v3','.qa-ui3','.qa-rewrite3','.qa-paired3'].includes(dir)) throw Error('Unknown browser destination')
+if (['dist-download','.qa-offline-setup'].includes(dir) && process.env.VITE_PUBLISH_MAA==='true') throw Error('Download must exclude MAA1')
 // Keep the model credits readable offline even when only file import is offered.
 mkdirSync(join(dir,'optional-models'),{recursive:true})
 write(join(dir,'optional-models/MODEL_LICENSE.txt'),read('../MODEL_LICENSE'))

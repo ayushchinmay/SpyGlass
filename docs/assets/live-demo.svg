@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="170" height="44" viewBox="0 0 170 44" role="img" aria-labelledby="title">
+  <title id="title">Open live demo</title>
+  <rect x="0.5" y="0.5" width="169" height="43" rx="10" fill="#0d6556" stroke="#248572"/>
+  <path d="M19 15v14l11-7z" fill="#edfffa"/>
+  <text x="42" y="27" fill="#fff" font-family="DejaVu Sans,Arial,sans-serif" font-weight="bold" font-size="13.5">Open live demo</text>
+</svg>

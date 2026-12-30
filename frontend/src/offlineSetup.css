@@ -1,0 +1,34 @@
+.download-tour {
+  margin: auto; width: min(500px, calc(100vw - 24px)); max-height: calc(100dvh - 32px);
+  border-radius: 22px; border: 1px solid var(--line); padding: clamp(18px, 4vw, 30px);
+  background: var(--sheet); color: var(--ink); font: 14px/1.5 "DM Sans Variable", Arial, sans-serif;
+  overflow: auto; overflow-wrap: anywhere; box-shadow: 0 24px 80px #0b252338;
+}
+.download-tour::backdrop { background: #0c24245c; backdrop-filter: blur(4px); }
+.download-tour header, .download-tour footer, .download-tour header span, .download-tour .text-btn {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.download-tour header { color: var(--accent); font-size: 13px; font-weight: 650; }
+.download-tour h2 { font-size: clamp(22px,4vw,27px); font-weight: 660; line-height:1.18; letter-spacing: -.035em; margin: 18px 0 12px; outline: none; }
+.download-tour h3 { margin: 14px 0 6px; font-size: 15px; font-weight: 650; }
+.download-tour p, .download-tour ol { margin: 0 0 12px; color: var(--muted); }
+.download-tour ol { list-style: decimal; padding-left: 20px; }
+.download-tour li { margin: 5px 0; }
+.download-tour small { display:block; font-size: 12.5px; margin-top: 16px; color:var(--muted); }
+.download-tour small a { color: var(--accent); text-decoration: underline; }
+.download-tour .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; }
+.download-tour .btn.primary { margin-top: 16px; width:100%; }
+.download-tour .tour-choice, .download-tour fieldset label {
+  display: flex; align-items:center; gap:14px; padding: 13px; width:100%;
+  border:1px solid var(--edge); background:var(--soft); border-radius:13px;
+  font-size:13px; text-align:left; color:var(--muted); cursor:pointer; margin-top:9px;
+}
+.download-tour .tour-choice svg { color:var(--accent); flex-shrink:0; width:18px; }
+.download-tour .tour-choice span { flex: 1; min-width:0; }
+.download-tour .tour-choice b, .download-tour label b { display:block; font-size:15px; color:var(--ink); margin-bottom: 2px; }
+.download-tour .tour-choice:hover, .download-tour fieldset label:has(input:checked) { background:var(--tint); border-color:var(--accent); }
+.download-tour fieldset { min-width:0; }
+.download-tour fieldset input { accent-color:var(--button); }
+.download-tour footer { border-top:1px solid var(--line); flex-wrap:wrap; padding-top:12px; margin-top:18px; }
+.download-tour .tour-progress { display:grid; gap:14px; }
+.download-tour progress { accent-color:var(--button); width:100%; }

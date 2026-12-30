@@ -1,0 +1,41 @@
+SPYGLASS  |  Offline writing studio
+
+Windows
+  1. Extract the whole ZIP to a new folder.
+  2. Double-click Start SpyGlass.exe. Leave the small window open.
+  3. In your browser choose Use built-in tools or Set up a writing model.
+  4. When you finish, save your drafts and choose Stop and close.
+
+The launcher is unsigned. Follow your device's software policy. The manual
+option below works without the launcher. No administrator access is needed.
+
+Optional writing model
+  Already have Ollama or llama.cpp running? The tour can find installed
+  models. Otherwise choose Get Ollama, install and open the app, then
+  return to SpyGlass and choose Check again. Select a size and click Download.
+  Internet is needed for the installer and initial model download. Ollama
+  stores the model on this computer. Keep Ollama open for offline rewrites.
+  To reconnect later, choose Settings > Open setup tour.
+
+  The bundled detector, thesaurus and basic edits work without a writing
+  model. A larger writing model only changes the rewrites. Review all edits.
+  The detector can be wrong. A score cannot prove who wrote a passage.
+
+Privacy
+  SpyGlass serves the included files on this computer only. You decide
+  whether to send writing and any active profile examples to a local model.
+  Use a trusted local service with cloud features disabled. Save separate
+  copies of important work. Clearing browser data can erase local drafts.
+
+macOS, Linux or manual startup
+  With Python 3 installed, open a terminal in the extracted folder.
+  Run python3 -m http.server 8790 --bind 127.0.0.1 --directory studio
+  On Windows use py instead of python3. Visit http://127.0.0.1:8790/
+  Stop the server with Ctrl+C when finished.
+
+Licenses
+  See studio/LICENSE.txt, studio/THIRD_PARTY_NOTICES.txt and the notices in
+  studio/model, studio/dictionary and studio/optional-models.
+  The included SG-2.3 detector is for noncommercial use under CC BY-NC 4.0.
+  The optional MAA1 classifier, Ollama, llama.cpp and language model weights
+  are separate downloads. Check their respective terms before use.

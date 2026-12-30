@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="204" height="44" viewBox="0 0 204 44" role="img" aria-labelledby="title">
+  <title id="title">Download offline ZIP</title>
+  <rect x="0.5" y="0.5" width="203" height="43" rx="10" fill="#e0f1eb" stroke="#91b6ad"/>
+  <path d="M24 13v12m-5-5 5 5 5-5m-12 6v4h14v-4" fill="none" stroke="#104e43" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="43" y="27" fill="#104e43" font-family="DejaVu Sans,Arial,sans-serif" font-weight="bold" font-size="13.5">Download offline ZIP</text>
+</svg>

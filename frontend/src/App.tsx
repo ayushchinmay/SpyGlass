@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import {
   AlignLeft, BookOpen, ChartNoAxesCombined, ChevronDown, CircleAlert, Fingerprint, History, Moon, ScanLine,
   Settings2, ShieldCheck, Sparkles, Sun, TextCursorInput, UserRound, WandSparkles,
@@ -43,6 +43,7 @@ const tabs = [
   ['humanize', 'Humanize', Sparkles], ['paraphrase', 'Paraphrase', WandSparkles], ['history', 'History', History],
 ] as const
 const initialOptions: Options = { contractions: false, casual: false, relaxed: false, region: 'keep' }
+const OfflineSetup = import.meta.env.MODE === 'download' ? lazy(() => import('./OfflineSetup')) : null
 
 function loadPreferences() {
   const settings = savedSetting('config', defaultConfig)
@@ -81,6 +82,7 @@ export default function App() {
   }
   const [dark, setDark] = useState(() => savedSetting('dark', false))
   const [config, setConfig] = useState<Config>(loadPreferences)
+  const [tour, setTour] = useState(() => !!OfflineSetup && !location.hash && !savedSetting('downloadTour', false))
   const [offlineReady, setOfflineReady] = useState(cacheReady)
   const [options, setOptions] = useState<Options>(() => savedSetting('options', initialOptions))
   const [status, setStatus] = useState<Status>()
@@ -355,7 +357,7 @@ export default function App() {
   }
   useEffect(() => {
     function keyboard(e: KeyboardEvent) {
-      if (guide || drawer || (!e.ctrlKey && !e.metaKey) || e.altKey || e.isComposing) return
+      if (tour || guide || drawer || (!e.ctrlKey && !e.metaKey) || e.altKey || e.isComposing) return
       const k = e.key.toLowerCase()
       if (k === 's') { e.preventDefault(); save() }
       if (k === 'enter') { e.preventDefault(); analyze(doc,true,false,autoBook||!!book) }
@@ -364,7 +366,7 @@ export default function App() {
       }
     }
     function paste(e: ClipboardEvent) {
-      if (guide || drawer || e.target !== document.body || (!doc.example && doc.text.trim())) return
+      if (tour || guide || drawer || e.target !== document.body || (!doc.example && doc.text.trim())) return
       const content = e.clipboardData?.getData('text/plain')
       if (content) { e.preventDefault(); edit(normal(content)); editor.current?.focus() }
     }
@@ -482,11 +484,22 @@ export default function App() {
       </aside>
     </main>
     {drawer === 'settings' ? <Settings config={config} status={status} refresh={loadStatus} apply={changeConfig}
+      setup={OfflineSetup ? () => { setDrawer(null); setTour(true) } : undefined}
       offlineReady={offlineReady} cleared={() => { setRevision(v => v + 1); if (!doc.example && doc.text.trim()) setDirty(true) }}
       close={() => setDrawer(null)} /> : drawer && <Context profiles={profiles} profile={profile} context={context}
       setContext={v => { clearAnalysis(); setContext(v) }} choose={changeProfile}
       update={p => { clearAnalysis(); updateProfile(p) }}
       remove={id => setProfiles(profiles.filter(p => p.id !== id))} close={() => setDrawer(null)} mode={drawer} />}
+    {OfflineSetup && tour && <Suspense fallback={null}>
+      <OfflineSetup finish={choice => {
+        if (choice) {
+          setConfig({ ...config, ...choice })
+          notify(choice.provider === 'rules' ? 'Using built-in editing tools.' : choice.model + ' selected for this tab.')
+        }
+        remember('downloadTour',true)
+        setTour(false)
+      }} />
+    </Suspense>}
     {guide && <Guide close={closeGuide} />}
     {research && <Research text={doc.text} example={example.text} close={()=>{
       if(location.hash==='#results')window.history.replaceState(null,'',location.pathname)

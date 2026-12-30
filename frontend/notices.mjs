@@ -6,7 +6,7 @@ import { gunzipSync } from 'node:zlib'
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8')
 const output = process.argv[2] ?? 'dist'
-if (!['dist', 'dist-pages','dist-download','--check','.qa-licenses','.qa-v3','.qa-ui3','.qa-rewrite3','.qa-paired3'].includes(output)) throw new Error('Unknown build destination')
+if (!['dist', 'dist-pages','dist-download','.qa-offline-setup','--check','.qa-licenses','.qa-v3','.qa-ui3','.qa-rewrite3','.qa-paired3'].includes(output)) throw new Error('Unknown build destination')
 const { packages } = JSON.parse(await read('./package-lock.json'))
 const reviewed = JSON.parse(await read('./licenses/reviewed.json'))
 const notices = [`SpyGlass dashboard · Third-party notices

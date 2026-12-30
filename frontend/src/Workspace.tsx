@@ -86,7 +86,8 @@ function BrowserStorage({ ready, cleared }: { ready: boolean; cleared: () => voi
   </>
 }
 
-export function Settings({ config, status, refresh, apply, close, offlineReady, cleared }: {
+export function Settings({ config, status, refresh, apply, close, offlineReady, cleared, setup }: {
+  setup?: () => void
   config: Config; status?: Status; refresh: () => void; apply: (v: Config) => void; close: () => void
   offlineReady: boolean; cleared: () => void
 }) {
@@ -159,6 +160,11 @@ export function Settings({ config, status, refresh, apply, close, offlineReady, 
   }
   return <Drawer title="Settings" icon={Settings2} close={close}>
     <form onSubmit={e => { e.preventDefault(); if (!waiting) { apply(draft); close() } }}>
+      {import.meta.env.MODE === 'download' && setup && <section className="form-block">
+        <h3>Offline setup</h3>
+        <p>Connect a writing model or download one with Ollama. Your draft stays open.</p>
+        <button type="button" className="btn secondary" onClick={setup}>Open setup tour</button>
+      </section>}
       {standalone && <EnhancedSettings />}
       <RatingSettings />
       <section className="form-block">
