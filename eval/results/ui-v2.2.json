@@ -2,7 +2,7 @@
   "schema": 1,
   "version": "2.2",
   "manifest": "06e2516dd91b7ad8062ab9e8e5a1fa2aebf98c759c35eb8ad0f945ef681b1f91",
-  "serviceWorker": "23df26497d84c7783cc27493a4a9328e4c3564a17ab7b48e56fbd84472078c23",
+  "serviceWorker": "cbac7f087c33b73858931525b8c88862db0f857d5d942c78efa43ec1410ffd48",
   "detector": "502ad2262c3e3f82b84252b97eeeda88abb4588ebb2fe891d88955cc5310faf7",
   "tests": "e56eb9c4098cdb00b4d0407f700dec24399668fff47ad2d56300890b48a1c363",
   "offline": true,

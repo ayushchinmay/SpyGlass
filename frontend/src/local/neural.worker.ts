@@ -1,4 +1,5 @@
-import { AutoModelForSequenceClassification, AutoTokenizer, Tensor, env, LogLevel } from '@huggingface/transformers'
+// TMR declares these exact classes. No automatic loading of unrelated architectures.
+import { RobertaForSequenceClassification, RobertaTokenizer, Tensor, env, LogLevel } from '@huggingface/transformers'
 import { cacheName, files, totalBytes, wasm, type Job, type Reply, type Score } from './neuralFiles'
 
 const send = (message: Reply) => self.postMessage(message)
@@ -100,7 +101,7 @@ async function configure(cache: Cache, runtime: Resource) {
 }
 
 async function infer(ids: number[], device: 'webgpu' | 'wasm'): Promise<Score> {
-  const classifier = await AutoModelForSequenceClassification.from_pretrained('tmr', {
+  const classifier = await RobertaForSequenceClassification.from_pretrained('tmr', {
     device, dtype: 'q8', local_files_only: true, use_external_data_format: false,
   })
   try {
@@ -144,7 +145,7 @@ self.onmessage = async ({ data }: MessageEvent<Job>) => {
     if (data.action === 'install') await install(cache, runtime)
     preparing = false
     await configure(cache, runtime)
-    const tokenizer = await AutoTokenizer.from_pretrained('tmr', { local_files_only: true })
+    const tokenizer = await RobertaTokenizer.from_pretrained('tmr', { local_files_only: true })
     const text = data.action === 'install' ? 'The train arrived this morning.' : data.text
     const ids = tokenizer.encode(text, { add_special_tokens: false })
     if ('gpu' in navigator) {
