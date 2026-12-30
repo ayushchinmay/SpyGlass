@@ -6,12 +6,13 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 root = Path(__file__).resolve().parents[1]
 build = root / "frontend" / "dist-download"
-out = root / ".release" / "SpyGlass-2.3-offline.zip"
+out = root / ".release" / "SpyGlass-local-preview-offline.zip"
 out.parent.mkdir(exist_ok=True)
 required = {
     "index.html",
     "sw.js",
     "model/NOTICE.txt",
+    "model/SG3-RESEARCH.txt",
     "model/spyglass.bin",
     "dictionary/english-v1.bin",
     "dictionary/NOTICES.txt",

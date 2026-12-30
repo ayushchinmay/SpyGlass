@@ -4,7 +4,7 @@ import { readFileSync as read, writeFileSync as write, existsSync, readdirSync, 
 import { join } from 'node:path'
 
 const dir = process.argv[2] ?? 'dist-pages'
-if (!['dist-pages','dist-download','.qa-v3'].includes(dir)) throw Error('Unknown browser destination')
+if (!['dist-pages','dist-download','.qa-v3','.qa-ui3','.qa-rewrite3','.qa-paired3'].includes(dir)) throw Error('Unknown browser destination')
 if (dir==='dist-download' && process.env.VITE_PUBLISH_MAA==='true') throw Error('Download must exclude MAA1')
 if (process.env.VITE_PUBLISH_MAA === 'true') {
   const data = read('../data/sg22/maa/maa.bin')

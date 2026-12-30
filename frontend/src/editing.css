@@ -12,3 +12,9 @@
 .selection-edit summary { cursor: pointer; color: var(--accent); }
 .selection-edit .comparison { margin: 9px 0 0; }
 .selection-edit .notice { margin: 0; }
+.provider-help { font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.provider-help summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+.provider-help p { margin: 8px 0; }
+.provider-help code { font-size: 12px; }
+.paraphrase .section-head > button { text-align: end; white-space: normal; min-width: 0; }
+.paraphrase .section-head > button svg { flex: none; }

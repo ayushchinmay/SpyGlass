@@ -1,8 +1,8 @@
 import type { Config, Style } from '../api'
 import type { Voice } from './editing'
-import { browserRewrite } from './browserAI'
 import { desktop, desktopChunk, verifyDesktop } from './desktopAI'
 import { rewritePrompt, rewriteContext } from './editingPrompts'
+import { factualRuns } from './editingEvidence'
 
 export type RewriteMessages = [{ role: 'system'; content: string }, { role: 'user'; content: string }]
 type Request = Pick<Config, 'provider' | 'model' | 'port'> & { text: string; style: Style; phrase?: boolean }
@@ -26,10 +26,15 @@ function* pieces(text: string, limit: number) {
 
 export async function rewriteLLM(request: Request, voice: Voice, signal: AbortSignal, emit: (token: string) => void) {
   const { provider, model, text, style, phrase } = request
-  const context = desktop(provider) ? await verifyDesktop(request, provider, signal) : 4096
-  const system = rewritePrompt(style, phrase)
-  for (const part of pieces(text, Math.min(2100, Math.floor(context / 2)))) {
+  if (!desktop(provider)) throw Error('Select a local provider in Settings.')
+  const context = await verifyDesktop(request, provider, signal)
+  const system = rewritePrompt(style, phrase, voice.traits)
+  const limit=Math.min(2100,Math.floor(context/2))
+  const runs=factualRuns(text,voice.whitelist).flatMap(run=>run.keep ? [run] :
+    Array.from(pieces(run.text,limit),part=>({text:part,keep:false})))
+  for (const {text:part,keep} of runs) {
     signal.throwIfAborted()
+    if(keep){ emit(part); continue }
     const input = part.trim()
     if (!input) { emit(part); continue }
     const profile = rewriteContext(voice, input)
@@ -47,9 +52,7 @@ export async function rewriteLLM(request: Request, voice: Voice, signal: AbortSi
       emit(token)
     }
     emit(part.slice(0,part.indexOf(input)))
-    if (desktop(provider)) await desktopChunk(provider, model, context, messages, style, signal, append)
-    else if (provider === 'browser') await browserRewrite(input, style, messages, profile, signal, append)
-    else throw Error('Select a rewrite provider in Settings.')
+    await desktopChunk(provider, model, context, messages, style, signal, append)
     if (!output.trim()) throw Error('The local model returned no text.')
     emit(part.slice(part.trimEnd().length))
   }

@@ -9,9 +9,9 @@ import {
 } from './api'
 import { Busy, Disclosure, Drawer, Empty, IconButton, Setting, Toggle } from './ui'
 import { providerLabel } from './Editing'
-import { browserAIStatus, prepareBrowserAI } from './local/browserAI'
-import { desktop, discover, ports, type Installed } from './local/desktopAI'
+import { desktop, discover, ports, verifyDesktop, type Installed } from './local/desktopAI'
 import { EnhancedSettings } from './EnhancedSettings'
+import { LicenseDetails } from './LicenseDetails'
 
 export function HistoryView({ revision, load, notify, hasText, save }: {
   revision: number; load: (doc: SavedDoc) => void; notify: Notify; hasText: boolean; save: () => void
@@ -91,25 +91,9 @@ export function Settings({ config, status, refresh, apply, close, offlineReady, 
 }) {
   const [draft, setDraft] = useState(config)
   const [help, setHelp] = useState<{ id: string; command: string; message: string }>()
-  const [availability, setAvailability] = useState('checking')
-  const [installing, setInstalling] = useState(false)
-  const [progress, setProgress] = useState(0)
-  const [setupError, setSetupError] = useState('')
-  useEffect(() => {
-    if (!standalone || draft.provider !== 'browser' || installing) return
-    let current = true
-    browserAIStatus().then(state => { if (current) setAvailability(state) })
-      .catch(() => { if (current) setAvailability('unavailable') })
-    return () => { current = false }
-  }, [draft.provider, installing])
-  async function prepare() {
-    setInstalling(true); setSetupError(''); setProgress(0)
-    try {
-      await prepareBrowserAI(value => setProgress(Math.max(0, Math.min(1, value))))
-      setAvailability(await browserAIStatus())
-    } catch (err) { setSetupError(errorText(err)) }
-    finally { setInstalling(false) }
-  }
+  const [testing, setTesting] = useState(false)
+  const [connection, setConnection] = useState<{ ok: boolean; message: string }>()
+  useEffect(() => { setConnection(undefined) }, [draft.model, draft.port, draft.provider])
   const [installed, setInstalled] = useState<Installed>(() => ({
     ollama: standalone && config.provider === 'ollama' ? [config.model] : [],
     llamacpp: standalone && config.provider === 'llamacpp' ? [config.model] : [],
@@ -117,12 +101,25 @@ export function Settings({ config, status, refresh, apply, close, offlineReady, 
   const [searching, setSearching] = useState(false)
   const [searched, setSearched] = useState(false)
   const search = useRef<AbortController | null>(null)
-  const providers: Provider[] = standalone ? ['rules', 'ollama', 'llamacpp', 'browser'] : ['ollama', 'llamacpp', 'rules']
+  const providers: Provider[] = ['rules', 'ollama', 'llamacpp']
   const local = desktop(draft.provider) ? draft.provider : null
-  const waiting = searching || !!(standalone && (
-    (draft.provider === 'browser' && (availability !== 'available' || installing)) ||
-    (local && !installed[local].includes(draft.model))
-  ))
+  const busy = searching || testing
+  const waiting = busy || !!(local && (standalone ? !installed[local].includes(draft.model) : !draft.model.trim()))
+  async function testConnection() {
+    if (!local || waiting) return
+    const controller = new AbortController()
+    search.current = controller
+    setTesting(true)
+    setConnection(undefined)
+    try {
+      const size = await verifyDesktop(draft, local, controller.signal)
+      if (!controller.signal.aborted) setConnection({
+        ok: true, message: providerLabel[local] + ' confirmed local model metadata. Context limit for edits is ' + size.toLocaleString() + ' tokens. No text was sent.',
+      })
+    } catch (err) {
+      if (!controller.signal.aborted) setConnection({ ok: false, message: errorText(err) })
+    } finally { if (!controller.signal.aborted) setTesting(false) }
+  }
   useEffect(() => () => {
     search.current?.abort()
   }, [])
@@ -139,6 +136,7 @@ export function Settings({ config, status, refresh, apply, close, offlineReady, 
     const c = new AbortController()
     search.current = c
     setSearching(true)
+    setConnection(undefined)
     setSearched(false)
     try {
       const models = await discover(c.signal)
@@ -160,81 +158,63 @@ export function Settings({ config, status, refresh, apply, close, offlineReady, 
   }
   return <Drawer title="Settings" icon={Settings2} close={close}>
     <form onSubmit={e => { e.preventDefault(); if (!waiting) { apply(draft); close() } }}>
+      {standalone && <EnhancedSettings />}
       <section className="form-block">
         <h3>Privacy & storage</h3>
         {standalone && <BrowserStorage ready={offlineReady} cleared={cleared} />}
         <Setting title="Save scans automatically" note="Retains document text and results locally. Examples and preview scans are never saved automatically.">
           <Toggle label="Save scans automatically" value={draft.history} change={v => setDraft({ ...draft, history: v })} />
         </Setting>
-        {import.meta.env.PROD && <nav aria-label="Licenses" className="license-links">
-          <a href="./THIRD_PARTY_NOTICES.txt" target="_blank" rel="noopener noreferrer">Dashboard licenses and font notices</a>
-          {standalone && <>
-            <a href="./dictionary/NOTICES.txt" target="_blank" rel="noopener noreferrer">Dictionary notices</a>
-            <a href="./model/NOTICE.txt" target="_blank" rel="noopener noreferrer">Model attribution</a>
-          </>}
-        </nav>}
+        <LicenseDetails />
       </section>
       <section className="form-block">
-        <h3>Paraphraser</h3>
+        <h3>Humanize &amp; Paraphrase</h3>
         <label>Local provider
-          <select aria-label="Local provider" value={draft.provider} disabled={installing || searching} onChange={e => choose(e.target.value as Provider)}>
+          <select aria-label="Local provider" value={draft.provider} disabled={busy} onChange={e => choose(e.target.value as Provider)}>
             {providers.map(id => <option key={id} value={id}>{providerLabel[id]}</option>)}
           </select>
         </label>
-        {draft.provider === 'rules' && <p>On-device edits to phrasing, sentence structure and rhythm. No model download required.</p>}
-        {(local || draft.provider === 'rules') && <>
-          <p>Find installed models on this computer. Only Ollama (11434) and llama.cpp (8080) are queried. Discovery sends no document text.</p>
-          <button type="button" className="btn secondary" disabled={searching} onClick={searchModels}>
-            <RefreshCw className={searching ? 'animate-spin' : ''} />{searching ? 'Checking local servers…' : 'Detect local models'}
-          </button>
-          {searched && <div className={'notice' + (installed.ollama.length + installed.llamacpp.length ? ' success' : '')} role="status">
-            {installed.ollama.length + installed.llamacpp.length ?
-              'Ollama · ' + installed.ollama.length + '   /   llama.cpp · ' + installed.llamacpp.length :
-              'No compatible local models found. Check your server and browser permissions or select Rules.'}
-          </div>}
-          {local && <>
-            {installed[local].length > 0 && <label>Installed model
-              <select aria-label="Installed model" value={draft.model} disabled={searching} onChange={e => setDraft({ ...draft, model: e.target.value, port: ports[local] })}>
-                {!installed[local].includes(draft.model) && <option value={draft.model}>Choose a model</option>}
-                {installed[local].map(name => <option key={name} value={name}>{name}</option>)}
-              </select>
-            </label>}
-            {standalone ? <p>Use a trusted local server with cloud features disabled. Rewriting sends selected text and active voice excerpts to localhost on port {ports[local]}. The server may log requests. This connection lasts for this tab only.</p> : <>
-              <div className="grid grid-cols-[1fr_112px] gap-3">
-                <label>Model name<input className="field" required value={draft.model} maxLength={160} disabled={searching}
-                  onChange={e => setDraft({ ...draft, model: e.target.value })} /></label>
-                <label>Port<input className="field" type="number" min={1024} max={65535} required disabled={searching}
-                  value={draft.port || ''} onChange={e => setDraft({ ...draft, port: Number(e.target.value) })} /></label>
-              </div>
-              <p>Only 127.0.0.1 is supported. Use a trusted model with cloud features disabled. Rewrites can include short excerpts from active voice references.</p>
-            </>}
+        {draft.provider === 'rules' && <p>Basic edits to phrasing, structure and rhythm run offline. For a neural rewrite, connect an installed instruction model.</p>}
+        <p>Find models on this computer using Ollama (11434) and llama.cpp (8080). Discovery and testing use metadata only.</p>
+        <button type="button" className="btn secondary" disabled={busy} onClick={searchModels}>
+          <RefreshCw className={searching ? 'animate-spin' : ''} />{searching ? 'Checking local servers…' : 'Detect local models'}
+        </button>
+        {searched && <div className={'notice' + (installed.ollama.length + installed.llamacpp.length ? ' success' : '')} role="status">
+          {installed.ollama.length + installed.llamacpp.length ?
+            'Ollama · ' + installed.ollama.length + '   /   llama.cpp · ' + installed.llamacpp.length :
+            'No compatible models found. Check your local server or choose Fast Offline Rules (Basic).'}
+        </div>}
+        {local && <>
+          {installed[local].length > 0 && <label>Installed model
+            <select aria-label="Installed model" value={draft.model} disabled={busy} onChange={e => setDraft({ ...draft, model: e.target.value, port: ports[local] })}>
+              {!installed[local].includes(draft.model) && <option value={draft.model}>Choose a model</option>}
+              {installed[local].map(name => <option key={name} value={name}>{name}</option>)}
+            </select>
+          </label>}
+          {standalone ? <p>Use a trusted server with cloud features disabled. Rewrites send the passage, profile notes and brief voice excerpts to localhost on port {ports[local]}. The server may keep logs. This connection lasts for this tab.</p> : <>
+            <div className="grid grid-cols-[1fr_112px] gap-3">
+              <label>Model name<input className="field" required value={draft.model} maxLength={160} disabled={busy}
+                onChange={e => setDraft({ ...draft, model: e.target.value })} /></label>
+              <label>Port<input className="field" type="number" min={1024} max={65535} required disabled={busy}
+                value={draft.port || ''} onChange={e => setDraft({ ...draft, port: Number(e.target.value) })} /></label>
+            </div>
+            <p>Only 127.0.0.1 is supported. Use a trusted model with cloud features disabled. Rewrites can include profile notes and short voice excerpts.</p>
           </>}
+          <button type="button" className="btn secondary" disabled={waiting} onClick={testConnection}>
+            {testing ? 'Testing connection…' : 'Test connection'}
+          </button>
+          {connection && <p className={'notice ' + (connection.ok ? 'success' : 'error')}
+            role={connection.ok ? 'status' : 'alert'}>{connection.message}</p>}
         </>}
-        {draft.provider === 'browser' && <>
-          <p>Browser AI uses a built-in model on this device. Rewrites may include short snippets from active voice references.</p>
-          {installing ? <div role="status" className="browser-progress">
-            <progress max={1} value={progress || undefined} aria-label="Model preparation" />
-            <span>Preparing Browser AI{progress > 0 && ' · ' + pct(progress)}</span>
-          </div> : availability === 'available' ? <div className="notice success" role="status">Browser AI is ready on this device.</div>
-            : availability === 'downloadable' || availability === 'downloading' ? <>
-              <p>The browser may need to download several gigabytes of model files. Use a suitable connection and keep this tab open.</p>
-              <button type="button" className="btn secondary" onClick={prepare}>
-                {availability === 'downloading' ? 'Check download progress' : 'Download browser model'}
-              </button>
-            </> : availability === 'checking' ? <Busy label="Checking browser support" /> :
-              <div className="notice" role="status">Browser AI is unavailable here. Select Rules for offline phrase edits.</div>}
-          {setupError && <div className="notice error" role="alert">{setupError}</div>}
-        </>}
+        {standalone && <details className="provider-help" open={(searched && !installed.ollama.length && !installed.llamacpp.length) || connection?.ok === false}>
+          <summary>Local network &amp; CORS help</summary>
+          <p>Keep servers on loopback. Allow local network access for this page if prompted. Use a dedicated origin for private writing. Every page on an allowed origin shares that permission.</p>
+          <p>For Ollama, set <code>OLLAMA_ORIGINS={location.origin}</code> and <code>OLLAMA_NO_CLOUD=1</code> before starting the server, then restart it. Avoid wildcard origins.</p>
+          <p>For llama.cpp, use one local GGUF at <code>127.0.0.1:8080</code>. If cross-origin requests are blocked, use SpyGlass’s local research edition or offline rules.</p>
+        </details>}
       </section>
-      {standalone ? <>
-        <section className="form-block">
-          <h3>Analysis model</h3>
-          <p>The statistical detector runs locally with bundled weights. The selected rewrite provider does not affect the scoring model.</p>
-          {status?.version && <p>Detector version · {status.version}</p>}
-        </section>
-        <EnhancedSettings />
-      </> : <section className="form-block">
-        <div className="section-head"><h3>Analysis models</h3>
+      {!standalone && <section className="form-block">
+        <div className="section-head"><h3>Local Research Server</h3>
           <IconButton label="Refresh models" icon={RefreshCw} onClick={refresh} type="button" /></div>
         <p>Built-in statistical analysis runs by default. Additional engines can take longer. Install models separately during setup.</p>
         {!status && <p className="notice">Local model status unavailable.</p>}

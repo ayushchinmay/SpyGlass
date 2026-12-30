@@ -1,5 +1,25 @@
 # SpyGlass 3.0 plan and diagnostic record
 
+## Revised policy after the first two trials
+
+The high-recall request supersedes the original default below. Keep the public build frozen. Require audit review, all unchanged engineering and quality gates, and the updated sensitivity tests before distribution.
+
+**Baseline before the new training pass.** Four user-confirmed AI drafts were transcribed locally from screenshots. The manifest contains hashes, lengths and labels only. Screen layout cannot identify whitespace perfectly. The visible counts agree with the transcriptions. The first three share a topic and are correlated. No passage, topic-specific feature or per-case override may enter fitting. Chromium ran the installed Desklib weight-only model offline via WASM on the original inputs. At a 50% cutoff it detected two. See [unrounded scores](../eval/results/v3-desklib-screens.json).
+
+| Case | Words shown | SG-2.3 signal | Old ring | Desklib signal | Desklib alert |
+|---|---:|---:|---:|---:|---|
+| S01 casual | 216 | 8.6% | 3% | 41.24% | No |
+| S02 style imitation | 203 | 39.9% | 5% | 99.58% | Yes |
+| S03 technical | 209 | 88.5% | 64% | 0.16% | No |
+| S04 plain with URL | 85 | 12.2% | 3% | 99.42% | Yes |
+| S04 without URL, same passage | 76 | — | — | 99.95% | Yes |
+
+S05 in the result file is the last control, never a fifth independent sample. Original SG-2.3 values were read off the screenshots. S04 has only 76 words after removing the URL. Keep the official eligible denominator at 80 supported words. In Strict, allow provisional low-confidence alerts at 60–79 words and abstain from short human verdicts. Report shorter inputs separately. Ignore links, addresses and citation lines before feature extraction without modifying the editor.
+
+Strict is the default. Use calibrated decision signals with a light alert at 35%, at least moderate at 65% or 50% adjusted involvement, and a ring showing the higher of the two signals. Distinguish this review score from the estimated share of edited text. Target a 5–8% human alert budget subject to stricter source caps. Balanced aims for 3–4%, Conservative for at most 2% pooled. Learn register shifts only on calibration controls. Scores describe statistical patterns, never a probability of misconduct.
+
+Use fresh casual generation with informal, regional, short and plain prompt families alongside older GPT, light edits and human controls. Keep distinct generation topics and prompts for the style test. In Strict require eligible any-AI recall of at least 92% generated, 80% on the old categories, 80% assisted, 55% light and 75% style imitation. Show all-row rates as well. Require human false positives at most 8% BEEMO, 4% GRADTEX and 10% human answers. Retain the original low false-positive gates under Conservative and the 3% human revision guard. Require all four regressions to receive positive verdicts offline and preserve every original quality test. No publication on partial success.
+
 ## Gate 0 · diagnosis before changes
 
 The starting point is 5808c81 (released 2.3). The original five-test Playwright run was repeated on the existing Pages build with a separate output directory. The 30-document functional and mixed-localization tests passed. All three failures below are assertions on completed measurements. No wait, retry or timing adjustment can fix them.

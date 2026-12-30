@@ -1,0 +1,42 @@
+[
+  {
+    "id": "S01",
+    "type": "result",
+    "score": 0.4123830646640901,
+    "device": "WASM",
+    "used": 1,
+    "windows": 1
+  },
+  {
+    "id": "S02",
+    "type": "result",
+    "score": 0.9958268733730228,
+    "device": "WASM",
+    "used": 1,
+    "windows": 1
+  },
+  {
+    "id": "S03",
+    "type": "result",
+    "score": 0.0015913115692341253,
+    "device": "WASM",
+    "used": 1,
+    "windows": 1
+  },
+  {
+    "id": "S04",
+    "type": "result",
+    "score": 0.9941557106096162,
+    "device": "WASM",
+    "used": 1,
+    "windows": 1
+  },
+  {
+    "id": "S05",
+    "type": "result",
+    "score": 0.9995481435288567,
+    "device": "WASM",
+    "used": 1,
+    "windows": 1
+  }
+]

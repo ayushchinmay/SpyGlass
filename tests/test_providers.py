@@ -35,6 +35,9 @@ def test_local_stream_and_profile_prompt(client,provider,monkeypatch,sample):
         body=json.loads(req.content)
         assert body["stream"]
         assert body["messages"][0]["role"]=="system"
+        assert "Sentence length variance" in body["messages"][0]["content"]
+        assert "contractions per 100 words" in body["messages"][0]["content"]
+        assert sample[:90] not in body["messages"][0]["content"]
         user=json.loads(body["messages"][1]["content"])
         assert user["profile"]["domain"]=="Methods"
         assert user["profile"]["examples"][0]==sample[:180]
@@ -48,6 +51,25 @@ def test_local_stream_and_profile_prompt(client,provider,monkeypatch,sample):
     msgs=request(client,provider,profile_id=pid)
     assert len(paths)==2
     assert msgs==[{"type":"token","text":"Keep "},{"type":"token","text":"this."},{"type":"done","provider":provider}]
+
+
+@pytest.mark.parametrize("provider,port", [("ollama",11434),("llamacpp",8080)])
+def test_connection_only_sends_metadata(client, monkeypatch, provider, port):
+    paths=[]
+    def handler(req):
+        assert req.url.host=="127.0.0.1" and req.url.port==port
+        paths.append(req.url.path)
+        if provider=="ollama":
+            assert json.loads(req.content)=={"model":"local"}
+            return httpx.Response(200,json=dict(model_info={"architecture":"fixture"},details={"format":"gguf"}))
+        assert not req.content
+        return httpx.Response(200,json=dict(model_path="fixture.gguf"))
+    simulate(monkeypatch, handler)
+    data=dict(provider=provider,model="local",port=port)
+    assert client.post("/api/models/test",json={**data,"text":"private"}).status_code==422
+    assert client.post("/api/models/test",json={**data,"model":"test:cloud"}).status_code==400
+    assert client.post("/api/models/test",json=data).json()=={"context":4096}
+    assert paths==["/api/show" if provider=="ollama" else "/props"]
 
 
 @pytest.mark.parametrize("provider,response",[

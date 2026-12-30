@@ -143,6 +143,7 @@ def resident(*keys):
         device = _choose_device(keys)
         # Classification thresholds are sensitive to activation quantization.
         quantized = (device == "cpu" and os.getenv("SPYGLASS_INT8") == "1"
+                     and not any(k.startswith("smol-large-") for k in keys)
                      and not set(keys).intersection({"desklib", "editlens", "modernbert"}))
         folder = model_root()
         requests = [(folder / k, device, quantized) for k in keys]

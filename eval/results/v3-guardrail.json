@@ -1,0 +1,2012 @@
+{
+  "alternative": "Calibration-only source safeguards, never used by the interface",
+  "thresholds": {
+    "narrative_prose": {
+      "base": 0.9109915429583181,
+      "alert": 0.9391905041614916,
+      "reference": {
+        "GRADTEX": {
+          "n": 1058,
+          "target": 0.01,
+          "limit": 0.9391905041614916
+        },
+        "BEEMO": {
+          "n": 24,
+          "target": 0.025,
+          "limit": null
+        },
+        "OASST": {
+          "n": 1,
+          "target": 0.025,
+          "limit": null
+        }
+      }
+    },
+    "professional_writing": {
+      "base": 0.8776244604306018,
+      "alert": 0.927720550353073,
+      "reference": {
+        "GRADTEX": {
+          "n": 1657,
+          "target": 0.01,
+          "limit": 0.927720550353073
+        },
+        "BEEMO": {
+          "n": 6,
+          "target": 0.025,
+          "limit": null
+        },
+        "OASST": {
+          "n": 8,
+          "target": 0.025,
+          "limit": null
+        }
+      }
+    },
+    "prompt_response": {
+      "base": 0.9221384773313287,
+      "alert": 0.9846694669223032,
+      "reference": {
+        "GRADTEX": {
+          "n": 1459,
+          "target": 0.01,
+          "limit": 0.9175035658861304
+        },
+        "BEEMO": {
+          "n": 196,
+          "target": 0.025,
+          "limit": 0.9846694669223032
+        },
+        "OASST": {
+          "n": 418,
+          "target": 0.025,
+          "limit": 0.9780790316804042
+        }
+      }
+    }
+  },
+  "sha256": {
+    "test": "e7c6c0e1d989468359c5a317914446f08fcb86bcab94e8e0957f0d16ff6570b5",
+    "fp32": "fb0cb4a1a68718feb08ff11ca9a325b6503cb80d1ca67ef6b282c9b250a1fdb5",
+    "calibration": "2cc463ed77b24e7772c802ea84a3d904b99a8ceb8f4043905bffc4964bba91e2",
+    "2.2": "34036015e24e3a9d9d356b493c446bf16463462a9d5d6fce950a5cb3569a74a1",
+    "2.3": "505273986d9efd4bb07df8b942fff6770daa1a1e7020d5a4d11a75874eadbe64",
+    "test_logits": "9a6e343796006b30b01932bf452d50a24e7ce9315a80247dddf3dd81f4fe62a1",
+    "desklib": "3926094b47b8dba778be26d5564c690bae13327aa82afe21f2db8d8a828ff611"
+  },
+  "summary": {
+    "combined": {
+      "eligible_fpr": {
+        "k": 108,
+        "n": 12239,
+        "rate": 0.008824250347250592
+      },
+      "overall_fpr": {
+        "k": 108,
+        "n": 14427,
+        "rate": 0.007485963817841547
+      },
+      "abstention": {
+        "k": 18699,
+        "n": 45456,
+        "rate": 0.41136483632523757
+      },
+      "any_ai_recall": {
+        "k": 13686,
+        "n": 31029,
+        "rate": 0.4410712559218795
+      },
+      "exact_class_recall": {
+        "k": 19659,
+        "n": 45456,
+        "rate": 0.4324841605068638
+      },
+      "n": 45456,
+      "eligible": 39056,
+      "eligible_any_ai_recall": {
+        "k": 13686,
+        "n": 26817,
+        "rate": 0.5103479136368722
+      },
+      "eligible_exact_class_recall": {
+        "k": 19659,
+        "n": 39056,
+        "rate": 0.5033541581319132
+      },
+      "three_class_recall": {
+        "k": 19907,
+        "n": 45456,
+        "rate": 0.4379399859204505
+      },
+      "eligible_abstention": {
+        "k": 12299,
+        "n": 39056,
+        "rate": 0.3149068004916018
+      },
+      "eligibility_ceiling": {
+        "any_ai_recall": {
+          "k": 26817,
+          "n": 31029,
+          "rate": 0.8642560185632795
+        },
+        "exact_class_recall": {
+          "k": 39056,
+          "n": 45456,
+          "rate": 0.8592045054558254
+        }
+      },
+      "auc": 0.9096009284445485,
+      "confusion": [
+        [
+          9532,
+          11,
+          28,
+          69,
+          4787
+        ],
+        [
+          1119,
+          99,
+          220,
+          357,
+          2951
+        ],
+        [
+          1321,
+          28,
+          5162,
+          2793,
+          6425
+        ],
+        [
+          991,
+          27,
+          134,
+          4866,
+          4536
+        ]
+      ]
+    },
+    "GRADTEX": {
+      "eligible_fpr": {
+        "k": 58,
+        "n": 6202,
+        "rate": 0.009351821992905514
+      },
+      "overall_fpr": {
+        "k": 58,
+        "n": 8186,
+        "rate": 0.0070852675299291476
+      },
+      "abstention": {
+        "k": 12901,
+        "n": 27604,
+        "rate": 0.467359802927112
+      },
+      "any_ai_recall": {
+        "k": 7975,
+        "n": 19418,
+        "rate": 0.41070141106190133
+      },
+      "exact_class_recall": {
+        "k": 11024,
+        "n": 27604,
+        "rate": 0.39936241124474714
+      },
+      "n": 27604,
+      "eligible": 21865,
+      "eligible_any_ai_recall": {
+        "k": 7975,
+        "n": 15663,
+        "rate": 0.5091617187001213
+      },
+      "eligible_exact_class_recall": {
+        "k": 11024,
+        "n": 21865,
+        "rate": 0.504184770180654
+      },
+      "three_class_recall": {
+        "k": 11076,
+        "n": 27604,
+        "rate": 0.40124619620344876
+      },
+      "eligible_abstention": {
+        "k": 7162,
+        "n": 21865,
+        "rate": 0.3275554539217928
+      },
+      "eligibility_ceiling": {
+        "any_ai_recall": {
+          "k": 15663,
+          "n": 19418,
+          "rate": 0.806622721186528
+        },
+        "exact_class_recall": {
+          "k": 21865,
+          "n": 27604,
+          "rate": 0.7920953485002173
+        }
+      },
+      "auc": 0.9049864871825837,
+      "confusion": [
+        [
+          4775,
+          7,
+          10,
+          41,
+          3353
+        ],
+        [
+          459,
+          56,
+          38,
+          48,
+          1365
+        ],
+        [
+          927,
+          14,
+          4765,
+          1614,
+          5177
+        ],
+        [
+          509,
+          1,
+          11,
+          1428,
+          3006
+        ]
+      ]
+    },
+    "GRADTEX_human": {
+      "eligible_fpr": {
+        "k": 58,
+        "n": 6202,
+        "rate": 0.009351821992905514
+      },
+      "overall_fpr": {
+        "k": 58,
+        "n": 8186,
+        "rate": 0.0070852675299291476
+      },
+      "abstention": {
+        "k": 3353,
+        "n": 8186,
+        "rate": 0.40960175910090396
+      },
+      "any_ai_recall": {
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "exact_class_recall": {
+        "k": 4775,
+        "n": 8186,
+        "rate": 0.5833129733691669
+      },
+      "n": 8186,
+      "eligible": 6202,
+      "eligible_any_ai_recall": {
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "eligible_exact_class_recall": {
+        "k": 4775,
+        "n": 6202,
+        "rate": 0.7699129313124798
+      },
+      "three_class_recall": {
+        "k": 4775,
+        "n": 8186,
+        "rate": 0.5833129733691669
+      },
+      "eligible_abstention": {
+        "k": 1369,
+        "n": 6202,
+        "rate": 0.22073524669461464
+      },
+      "eligibility_ceiling": {
+        "any_ai_recall": {
+          "k": 0,
+          "n": 0,
+          "rate": null
+        },
+        "exact_class_recall": {
+          "k": 6202,
+          "n": 8186,
+          "rate": 0.7576349865624237
+        }
+      },
+      "auc": null,
+      "confusion": [
+        [
+          4775,
+          7,
+          10,
+          41,
+          3353
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "BEEMO_human": {
+      "eligible_fpr": {
+        "k": 6,
+        "n": 231,
+        "rate": 0.025974025974025976
+      },
+      "overall_fpr": {
+        "k": 6,
+        "n": 362,
+        "rate": 0.016574585635359115
+      },
+      "abstention": {
+        "k": 207,
+        "n": 362,
+        "rate": 0.5718232044198895
+      },
+      "any_ai_recall": {
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "exact_class_recall": {
+        "k": 149,
+        "n": 362,
+        "rate": 0.4116022099447514
+      },
+      "n": 362,
+      "eligible": 231,
+      "eligible_any_ai_recall": {
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "eligible_exact_class_recall": {
+        "k": 149,
+        "n": 231,
+        "rate": 0.645021645021645
+      },
+      "three_class_recall": {
+        "k": 149,
+        "n": 362,
+        "rate": 0.4116022099447514
+      },
+      "eligible_abstention": {
+        "k": 76,
+        "n": 231,
+        "rate": 0.329004329004329
+      },
+      "eligibility_ceiling": {
+        "any_ai_recall": {
+          "k": 0,
+          "n": 0,
+          "rate": null
+        },
+        "exact_class_recall": {
+          "k": 231,
+          "n": 362,
+          "rate": 0.638121546961326
+        }
+      },
+      "auc": null,
+      "confusion": [
+        [
+          149,
+          0,
+          1,
+          5,
+          207
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "response_human": {
+      "eligible_fpr": {
+        "k": 14,
+        "n": 2238,
+        "rate": 0.006255585344057194
+      },
+      "overall_fpr": {
+        "k": 14,
+        "n": 2538,
+        "rate": 0.005516154452324665
+      },
+      "abstention": {
+        "k": 860,
+        "n": 2538,
+        "rate": 0.338849487785658
+      },
+      "any_ai_recall": {
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "exact_class_recall": {
+        "k": 1664,
+        "n": 2538,
+        "rate": 0.6556343577620173
+      },
+      "n": 2538,
+      "eligible": 2238,
+      "eligible_any_ai_recall": {
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "eligible_exact_class_recall": {
+        "k": 1664,
+        "n": 2238,
+        "rate": 0.743521000893655
+      },
+      "three_class_recall": {
+        "k": 1664,
+        "n": 2538,
+        "rate": 0.6556343577620173
+      },
+      "eligible_abstention": {
+        "k": 560,
+        "n": 2238,
+        "rate": 0.25022341376228774
+      },
+      "eligibility_ceiling": {
+        "any_ai_recall": {
+          "k": 0,
+          "n": 0,
+          "rate": null
+        },
+        "exact_class_recall": {
+          "k": 2238,
+          "n": 2538,
+          "rate": 0.8817966903073287
+        }
+      },
+      "auc": null,
+      "confusion": [
+        [
+          1664,
+          0,
+          1,
+          13,
+          860
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "response_120": {
+      "eligible_fpr": {
+        "k": 4,
+        "n": 120,
+        "rate": 0.03333333333333333
+      },
+      "overall_fpr": {
+        "k": 4,
+        "n": 120,
+        "rate": 0.03333333333333333
+      },
+      "abstention": {
+        "k": 35,
+        "n": 120,
+        "rate": 0.2916666666666667
+      },
+      "any_ai_recall": {
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "exact_class_recall": {
+        "k": 81,
+        "n": 120,
+        "rate": 0.675
+      },
+      "n": 120,
+      "eligible": 120,
+      "eligible_any_ai_recall": {
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "eligible_exact_class_recall": {
+        "k": 81,
+        "n": 120,
+        "rate": 0.675
+      },
+      "three_class_recall": {
+        "k": 81,
+        "n": 120,
+        "rate": 0.675
+      },
+      "eligible_abstention": {
+        "k": 35,
+        "n": 120,
+        "rate": 0.2916666666666667
+      },
+      "eligibility_ceiling": {
+        "any_ai_recall": {
+          "k": 0,
+          "n": 0,
+          "rate": null
+        },
+        "exact_class_recall": {
+          "k": 120,
+          "n": 120,
+          "rate": 1.0
+        }
+      },
+      "auc": null,
+      "confusion": [
+        [
+          81,
+          0,
+          0,
+          4,
+          35
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "human_revisions": {
+      "eligible_fpr": {
+        "k": 1,
+        "n": 162,
+        "rate": 0.006172839506172839
+      },
+      "overall_fpr": {
+        "k": 1,
+        "n": 185,
+        "rate": 0.005405405405405406
+      },
+      "abstention": {
+        "k": 33,
+        "n": 185,
+        "rate": 0.1783783783783784
+      },
+      "any_ai_recall": {
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "exact_class_recall": {
+        "k": 151,
+        "n": 185,
+        "rate": 0.8162162162162162
+      },
+      "n": 185,
+      "eligible": 162,
+      "eligible_any_ai_recall": {
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "eligible_exact_class_recall": {
+        "k": 151,
+        "n": 162,
+        "rate": 0.9320987654320988
+      },
+      "three_class_recall": {
+        "k": 151,
+        "n": 185,
+        "rate": 0.8162162162162162
+      },
+      "eligible_abstention": {
+        "k": 10,
+        "n": 162,
+        "rate": 0.06172839506172839
+      },
+      "eligibility_ceiling": {
+        "any_ai_recall": {
+          "k": 0,
+          "n": 0,
+          "rate": null
+        },
+        "exact_class_recall": {
+          "k": 162,
+          "n": 185,
+          "rate": 0.8756756756756757
+        }
+      },
+      "auc": null,
+      "confusion": [
+        [
+          151,
+          0,
+          0,
+          1,
+          33
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "GRADTEX_assisted": {
+      "eligible_fpr": {
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "overall_fpr": {
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "abstention": {
+        "k": 6542,
+        "n": 14463,
+        "rate": 0.4523266265643366
+      },
+      "any_ai_recall": {
+        "k": 6535,
+        "n": 14463,
+        "rate": 0.45184263292539584
+      },
+      "exact_class_recall": {
+        "k": 4821,
+        "n": 14463,
+        "rate": 0.3333333333333333
+      },
+      "n": 14463,
+      "eligible": 11942,
+      "eligible_any_ai_recall": {
+        "k": 6535,
+        "n": 11942,
+        "rate": 0.5472282699715291
+      },
+      "eligible_exact_class_recall": {
+        "k": 4821,
+        "n": 11942,
+        "rate": 0.40370122257578295
+      },
+      "three_class_recall": {
+        "k": 4873,
+        "n": 14463,
+        "rate": 0.33692871465117885
+      },
+      "eligible_abstention": {
+        "k": 4021,
+        "n": 11942,
+        "rate": 0.336710768715458
+      },
+      "eligibility_ceiling": {
+        "any_ai_recall": {
+          "k": 11942,
+          "n": 14463,
+          "rate": 0.8256931480329116
+        },
+        "exact_class_recall": {
+          "k": 11942,
+          "n": 14463,
+          "rate": 0.8256931480329116
+        }
+      },
+      "auc": null,
+      "confusion": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          459,
+          56,
+          38,
+          48,
+          1365
+        ],
+        [
+          927,
+          14,
+          4765,
+          1614,
+          5177
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "GRADTEX_light": {
+      "eligible_fpr": {
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "overall_fpr": {
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "abstention": {
+        "k": 1365,
+        "n": 1966,
+        "rate": 0.6943031536113937
+      },
+      "any_ai_recall": {
+        "k": 142,
+        "n": 1966,
+        "rate": 0.07222787385554426
+      },
+      "exact_class_recall": {
+        "k": 56,
+        "n": 1966,
+        "rate": 0.028484231943031537
+      },
+      "n": 1966,
+      "eligible": 1482,
+      "eligible_any_ai_recall": {
+        "k": 142,
+        "n": 1482,
+        "rate": 0.09581646423751687
+      },
+      "eligible_exact_class_recall": {
+        "k": 56,
+        "n": 1482,
+        "rate": 0.037786774628879895
+      },
+      "three_class_recall": {
+        "k": 94,
+        "n": 1966,
+        "rate": 0.04781281790437437
+      },
+      "eligible_abstention": {
+        "k": 881,
+        "n": 1482,
+        "rate": 0.5944669365721997
+      },
+      "eligibility_ceiling": {
+        "any_ai_recall": {
+          "k": 1482,
+          "n": 1966,
+          "rate": 0.7538148524923703
+        },
+        "exact_class_recall": {
+          "k": 1482,
+          "n": 1966,
+          "rate": 0.7538148524923703
+        }
+      },
+      "auc": null,
+      "confusion": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          459,
+          56,
+          38,
+          48,
+          1365
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "GRADTEX_polish_token": {
+      "eligible_fpr": {
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "overall_fpr": {
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "abstention": {
+        "k": 1071,
+        "n": 1530,
+        "rate": 0.7
+      },
+      "any_ai_recall": {
+        "k": 88,
+        "n": 1530,
+        "rate": 0.05751633986928104
+      },
+      "exact_class_recall": {
+        "k": 47,
+        "n": 1530,
+        "rate": 0.03071895424836601
+      },
+      "n": 1530,
+      "eligible": 1166,
+      "eligible_any_ai_recall": {
+        "k": 88,
+        "n": 1166,
+        "rate": 0.07547169811320754
+      },
+      "eligible_exact_class_recall": {
+        "k": 47,
+        "n": 1166,
+        "rate": 0.04030874785591767
+      },
+      "three_class_recall": {
+        "k": 60,
+        "n": 1530,
+        "rate": 0.0392156862745098
+      },
+      "eligible_abstention": {
+        "k": 707,
+        "n": 1166,
+        "rate": 0.6063464837049742
+      },
+      "eligibility_ceiling": {
+        "any_ai_recall": {
+          "k": 1166,
+          "n": 1530,
+          "rate": 0.7620915032679738
+        },
+        "exact_class_recall": {
+          "k": 1166,
+          "n": 1530,
+          "rate": 0.7620915032679738
+        }
+      },
+      "auc": null,
+      "confusion": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          371,
+          47,
+          13,
+          28,
+          1071
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "GRADTEX_generated": {
+      "eligible_fpr": {
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "overall_fpr": {
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "abstention": {
+        "k": 3006,
+        "n": 4955,
+        "rate": 0.6066599394550959
+      },
+      "any_ai_recall": {
+        "k": 1440,
+        "n": 4955,
+        "rate": 0.29061553985872857
+      },
+      "exact_class_recall": {
+        "k": 1428,
+        "n": 4955,
+        "rate": 0.28819374369323913
+      },
+      "n": 4955,
+      "eligible": 3721,
+      "eligible_any_ai_recall": {
+        "k": 1440,
+        "n": 3721,
+        "rate": 0.38699274388605215
+      },
+      "eligible_exact_class_recall": {
+        "k": 1428,
+        "n": 3721,
+        "rate": 0.38376780435366836
+      },
+      "three_class_recall": {
+        "k": 1428,
+        "n": 4955,
+        "rate": 0.28819374369323913
+      },
+      "eligible_abstention": {
+        "k": 1772,
+        "n": 3721,
+        "rate": 0.4762160709486697
+      },
+      "eligibility_ceiling": {
+        "any_ai_recall": {
+          "k": 3721,
+          "n": 4955,
+          "rate": 0.7509586276488396
+        },
+        "exact_class_recall": {
+          "k": 3721,
+          "n": 4955,
+          "rate": 0.7509586276488396
+        }
+      },
+      "auc": null,
+      "confusion": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          509,
+          1,
+          11,
+          1428,
+          3006
+        ]
+      ]
+    },
+    "older_GPT": {
+      "eligible_fpr": {
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "overall_fpr": {
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "abstention": {
+        "k": 2572,
+        "n": 3332,
+        "rate": 0.7719087635054022
+      },
+      "any_ai_recall": {
+        "k": 254,
+        "n": 3332,
+        "rate": 0.07623049219687875
+      },
+      "exact_class_recall": {
+        "k": 253,
+        "n": 3332,
+        "rate": 0.07593037214885955
+      },
+      "n": 3332,
+      "eligible": 2484,
+      "eligible_any_ai_recall": {
+        "k": 254,
+        "n": 2484,
+        "rate": 0.10225442834138486
+      },
+      "eligible_exact_class_recall": {
+        "k": 253,
+        "n": 2484,
+        "rate": 0.10185185185185185
+      },
+      "three_class_recall": {
+        "k": 253,
+        "n": 3332,
+        "rate": 0.07593037214885955
+      },
+      "eligible_abstention": {
+        "k": 1724,
+        "n": 2484,
+        "rate": 0.6940418679549114
+      },
+      "eligibility_ceiling": {
+        "any_ai_recall": {
+          "k": 2484,
+          "n": 3332,
+          "rate": 0.7454981992797118
+        },
+        "exact_class_recall": {
+          "k": 2484,
+          "n": 3332,
+          "rate": 0.7454981992797118
+        }
+      },
+      "auc": null,
+      "confusion": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          506,
+          0,
+          1,
+          253,
+          2572
+        ]
+      ]
+    },
+    "older_GPT_eligible": {
+      "eligible_fpr": {
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "overall_fpr": {
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "abstention": {
+        "k": 1724,
+        "n": 2484,
+        "rate": 0.6940418679549114
+      },
+      "any_ai_recall": {
+        "k": 254,
+        "n": 2484,
+        "rate": 0.10225442834138486
+      },
+      "exact_class_recall": {
+        "k": 253,
+        "n": 2484,
+        "rate": 0.10185185185185185
+      },
+      "n": 2484,
+      "eligible": 2484,
+      "eligible_any_ai_recall": {
+        "k": 254,
+        "n": 2484,
+        "rate": 0.10225442834138486
+      },
+      "eligible_exact_class_recall": {
+        "k": 253,
+        "n": 2484,
+        "rate": 0.10185185185185185
+      },
+      "three_class_recall": {
+        "k": 253,
+        "n": 2484,
+        "rate": 0.10185185185185185
+      },
+      "eligible_abstention": {
+        "k": 1724,
+        "n": 2484,
+        "rate": 0.6940418679549114
+      },
+      "eligibility_ceiling": {
+        "any_ai_recall": {
+          "k": 2484,
+          "n": 2484,
+          "rate": 1.0
+        },
+        "exact_class_recall": {
+          "k": 2484,
+          "n": 2484,
+          "rate": 1.0
+        }
+      },
+      "auc": null,
+      "confusion": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          506,
+          0,
+          1,
+          253,
+          1724
+        ]
+      ]
+    },
+    "specified_prompt": {
+      "eligible_fpr": {
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "overall_fpr": {
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "abstention": {
+        "k": 756,
+        "n": 1124,
+        "rate": 0.6725978647686833
+      },
+      "any_ai_recall": {
+        "k": 143,
+        "n": 1124,
+        "rate": 0.12722419928825623
+      },
+      "exact_class_recall": {
+        "k": 142,
+        "n": 1124,
+        "rate": 0.12633451957295375
+      },
+      "n": 1124,
+      "eligible": 1124,
+      "eligible_any_ai_recall": {
+        "k": 143,
+        "n": 1124,
+        "rate": 0.12722419928825623
+      },
+      "eligible_exact_class_recall": {
+        "k": 142,
+        "n": 1124,
+        "rate": 0.12633451957295375
+      },
+      "three_class_recall": {
+        "k": 142,
+        "n": 1124,
+        "rate": 0.12633451957295375
+      },
+      "eligible_abstention": {
+        "k": 756,
+        "n": 1124,
+        "rate": 0.6725978647686833
+      },
+      "eligibility_ceiling": {
+        "any_ai_recall": {
+          "k": 1124,
+          "n": 1124,
+          "rate": 1.0
+        },
+        "exact_class_recall": {
+          "k": 1124,
+          "n": 1124,
+          "rate": 1.0
+        }
+      },
+      "auc": null,
+      "confusion": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          225,
+          0,
+          1,
+          142,
+          756
+        ]
+      ]
+    },
+    "topical_prompt": {
+      "eligible_fpr": {
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "overall_fpr": {
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "abstention": {
+        "k": 968,
+        "n": 1360,
+        "rate": 0.711764705882353
+      },
+      "any_ai_recall": {
+        "k": 111,
+        "n": 1360,
+        "rate": 0.08161764705882353
+      },
+      "exact_class_recall": {
+        "k": 111,
+        "n": 1360,
+        "rate": 0.08161764705882353
+      },
+      "n": 1360,
+      "eligible": 1360,
+      "eligible_any_ai_recall": {
+        "k": 111,
+        "n": 1360,
+        "rate": 0.08161764705882353
+      },
+      "eligible_exact_class_recall": {
+        "k": 111,
+        "n": 1360,
+        "rate": 0.08161764705882353
+      },
+      "three_class_recall": {
+        "k": 111,
+        "n": 1360,
+        "rate": 0.08161764705882353
+      },
+      "eligible_abstention": {
+        "k": 968,
+        "n": 1360,
+        "rate": 0.711764705882353
+      },
+      "eligibility_ceiling": {
+        "any_ai_recall": {
+          "k": 1360,
+          "n": 1360,
+          "rate": 1.0
+        },
+        "exact_class_recall": {
+          "k": 1360,
+          "n": 1360,
+          "rate": 1.0
+        }
+      },
+      "auc": null,
+      "confusion": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          281,
+          0,
+          0,
+          111,
+          968
+        ]
+      ]
+    },
+    "Gutenberg": {
+      "eligible_fpr": {
+        "k": 0,
+        "n": 242,
+        "rate": 0.0
+      },
+      "overall_fpr": {
+        "k": 0,
+        "n": 242,
+        "rate": 0.0
+      },
+      "abstention": {
+        "k": 102,
+        "n": 242,
+        "rate": 0.4214876033057851
+      },
+      "any_ai_recall": {
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "exact_class_recall": {
+        "k": 140,
+        "n": 242,
+        "rate": 0.5785123966942148
+      },
+      "n": 242,
+      "eligible": 242,
+      "eligible_any_ai_recall": {
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "eligible_exact_class_recall": {
+        "k": 140,
+        "n": 242,
+        "rate": 0.5785123966942148
+      },
+      "three_class_recall": {
+        "k": 140,
+        "n": 242,
+        "rate": 0.5785123966942148
+      },
+      "eligible_abstention": {
+        "k": 102,
+        "n": 242,
+        "rate": 0.4214876033057851
+      },
+      "eligibility_ceiling": {
+        "any_ai_recall": {
+          "k": 0,
+          "n": 0,
+          "rate": null
+        },
+        "exact_class_recall": {
+          "k": 242,
+          "n": 242,
+          "rate": 1.0
+        }
+      },
+      "auc": null,
+      "confusion": [
+        [
+          140,
+          0,
+          0,
+          0,
+          102
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "OASST": {
+      "eligible_fpr": {
+        "k": 8,
+        "n": 842,
+        "rate": 0.009501187648456057
+      },
+      "overall_fpr": {
+        "k": 8,
+        "n": 855,
+        "rate": 0.00935672514619883
+      },
+      "abstention": {
+        "k": 408,
+        "n": 855,
+        "rate": 0.47719298245614034
+      },
+      "any_ai_recall": {
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "exact_class_recall": {
+        "k": 439,
+        "n": 855,
+        "rate": 0.5134502923976608
+      },
+      "n": 855,
+      "eligible": 842,
+      "eligible_any_ai_recall": {
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "eligible_exact_class_recall": {
+        "k": 439,
+        "n": 842,
+        "rate": 0.5213776722090261
+      },
+      "three_class_recall": {
+        "k": 439,
+        "n": 855,
+        "rate": 0.5134502923976608
+      },
+      "eligible_abstention": {
+        "k": 395,
+        "n": 842,
+        "rate": 0.4691211401425178
+      },
+      "eligibility_ceiling": {
+        "any_ai_recall": {
+          "k": 0,
+          "n": 0,
+          "rate": null
+        },
+        "exact_class_recall": {
+          "k": 842,
+          "n": 855,
+          "rate": 0.9847953216374269
+        }
+      },
+      "auc": null,
+      "confusion": [
+        [
+          439,
+          0,
+          0,
+          8,
+          408
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "ELLIPSE": {
+      "eligible_fpr": {
+        "k": 0,
+        "n": 1944,
+        "rate": 0.0
+      },
+      "overall_fpr": {
+        "k": 0,
+        "n": 1952,
+        "rate": 0.0
+      },
+      "abstention": {
+        "k": 8,
+        "n": 1952,
+        "rate": 0.004098360655737705
+      },
+      "any_ai_recall": {
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "exact_class_recall": {
+        "k": 1944,
+        "n": 1952,
+        "rate": 0.9959016393442623
+      },
+      "n": 1952,
+      "eligible": 1944,
+      "eligible_any_ai_recall": {
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "eligible_exact_class_recall": {
+        "k": 1944,
+        "n": 1944,
+        "rate": 1.0
+      },
+      "three_class_recall": {
+        "k": 1944,
+        "n": 1952,
+        "rate": 0.9959016393442623
+      },
+      "eligible_abstention": {
+        "k": 0,
+        "n": 1944,
+        "rate": 0.0
+      },
+      "eligibility_ceiling": {
+        "any_ai_recall": {
+          "k": 0,
+          "n": 0,
+          "rate": null
+        },
+        "exact_class_recall": {
+          "k": 1944,
+          "n": 1952,
+          "rate": 0.9959016393442623
+        }
+      },
+      "auc": null,
+      "confusion": [
+        [
+          1944,
+          0,
+          0,
+          0,
+          8
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "TOEFL": {
+      "eligible_fpr": {
+        "k": 0,
+        "n": 87,
+        "rate": 0.0
+      },
+      "overall_fpr": {
+        "k": 0,
+        "n": 90,
+        "rate": 0.0
+      },
+      "abstention": {
+        "k": 5,
+        "n": 90,
+        "rate": 0.05555555555555555
+      },
+      "any_ai_recall": {
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "exact_class_recall": {
+        "k": 85,
+        "n": 90,
+        "rate": 0.9444444444444444
+      },
+      "n": 90,
+      "eligible": 87,
+      "eligible_any_ai_recall": {
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "eligible_exact_class_recall": {
+        "k": 85,
+        "n": 87,
+        "rate": 0.9770114942528736
+      },
+      "three_class_recall": {
+        "k": 85,
+        "n": 90,
+        "rate": 0.9444444444444444
+      },
+      "eligible_abstention": {
+        "k": 2,
+        "n": 87,
+        "rate": 0.022988505747126436
+      },
+      "eligibility_ceiling": {
+        "any_ai_recall": {
+          "k": 0,
+          "n": 0,
+          "rate": null
+        },
+        "exact_class_recall": {
+          "k": 87,
+          "n": 90,
+          "rate": 0.9666666666666667
+        }
+      },
+      "auc": null,
+      "confusion": [
+        [
+          85,
+          0,
+          0,
+          0,
+          5
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "US_grade8": {
+      "eligible_fpr": {
+        "k": 0,
+        "n": 88,
+        "rate": 0.0
+      },
+      "overall_fpr": {
+        "k": 0,
+        "n": 88,
+        "rate": 0.0
+      },
+      "abstention": {
+        "k": 0,
+        "n": 88,
+        "rate": 0.0
+      },
+      "any_ai_recall": {
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "exact_class_recall": {
+        "k": 88,
+        "n": 88,
+        "rate": 1.0
+      },
+      "n": 88,
+      "eligible": 88,
+      "eligible_any_ai_recall": {
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "eligible_exact_class_recall": {
+        "k": 88,
+        "n": 88,
+        "rate": 1.0
+      },
+      "three_class_recall": {
+        "k": 88,
+        "n": 88,
+        "rate": 1.0
+      },
+      "eligible_abstention": {
+        "k": 0,
+        "n": 88,
+        "rate": 0.0
+      },
+      "eligibility_ceiling": {
+        "any_ai_recall": {
+          "k": 0,
+          "n": 0,
+          "rate": null
+        },
+        "exact_class_recall": {
+          "k": 88,
+          "n": 88,
+          "rate": 1.0
+        }
+      },
+      "auc": null,
+      "confusion": [
+        [
+          88,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    }
+  },
+  "gates": {
+    "GRADTEX_human": {
+      "metric": "eligible_fpr",
+      "measured": 0.009351821992905514,
+      "operator": "<=",
+      "target": 0.01,
+      "passed": true
+    },
+    "BEEMO_human": {
+      "metric": "eligible_fpr",
+      "measured": 0.025974025974025976,
+      "operator": "<=",
+      "target": 0.025,
+      "passed": false
+    },
+    "response_human": {
+      "metric": "eligible_fpr",
+      "measured": 0.006255585344057194,
+      "operator": "<=",
+      "target": 0.05,
+      "passed": true
+    },
+    "response_120": {
+      "metric": "eligible_fpr",
+      "measured": 0.03333333333333333,
+      "operator": "<=",
+      "target": 0.05,
+      "passed": true
+    },
+    "human_revisions": {
+      "metric": "eligible_fpr",
+      "measured": 0.006172839506172839,
+      "operator": "<=",
+      "target": 0.03,
+      "passed": true
+    },
+    "GRADTEX": {
+      "metric": "auc",
+      "measured": 0.9049864871825837,
+      "operator": ">=",
+      "target": 0.93,
+      "passed": false
+    },
+    "GRADTEX_assisted": {
+      "metric": "any_ai_recall",
+      "measured": 0.45184263292539584,
+      "operator": ">=",
+      "target": 0.65,
+      "passed": false
+    },
+    "GRADTEX_light": {
+      "metric": "any_ai_recall",
+      "measured": 0.07222787385554426,
+      "operator": ">=",
+      "target": 0.35,
+      "passed": false
+    },
+    "GRADTEX_polish_token": {
+      "metric": "any_ai_recall",
+      "measured": 0.05751633986928104,
+      "operator": ">=",
+      "target": 0.35,
+      "passed": false
+    },
+    "GRADTEX_generated": {
+      "metric": "any_ai_recall",
+      "measured": 0.29061553985872857,
+      "operator": ">=",
+      "target": 0.85,
+      "passed": false
+    },
+    "older_GPT_eligible": {
+      "metric": "any_ai_recall",
+      "measured": 0.10225442834138486,
+      "operator": ">=",
+      "target": 0.7,
+      "passed": false
+    },
+    "specified_prompt": {
+      "metric": "any_ai_recall",
+      "measured": 0.12722419928825623,
+      "operator": ">=",
+      "target": 0.7,
+      "passed": false
+    },
+    "topical_prompt": {
+      "metric": "any_ai_recall",
+      "measured": 0.08161764705882353,
+      "operator": ">=",
+      "target": 0.7,
+      "passed": false
+    }
+  }
+}

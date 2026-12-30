@@ -1,0 +1,20 @@
+[
+  {
+    "id": "H01",
+    "seconds": 48.737,
+    "ratio": 0.9770493584317181,
+    "baseline_unchanged": true
+  },
+  {
+    "id": "L01",
+    "seconds": 3.211,
+    "ratio": 0.8749327240641513,
+    "baseline_unchanged": true
+  },
+  {
+    "id": "G01",
+    "seconds": 18.004,
+    "ratio": 0.9328931673416865,
+    "baseline_unchanged": true
+  }
+]

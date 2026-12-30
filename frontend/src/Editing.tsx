@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { diffWordsWithSpace } from 'diff'
 import {
   ArrowRight, Check, CircleCheck, ClipboardCopy, FileText, Focus, LoaderCircle,
@@ -8,17 +8,31 @@ import {
   api, count, errorText, signalPct, splice, stream, standalone, type Config, type Notify,
   type Options, type Profile, type Report, type Span, type Style, type Suggestion,
 } from './api'
-import { compare, numbers, preservationIssues, targets, type ComparisonScore } from './local/editingEvidence'
+import { compare, flaggedLines, numbers, preservationIssues, revisionIssues, targets, type ComparisonScore } from './local/editingEvidence'
+import { focusedRules } from './local/editing'
+import { getPaired, subscribePaired } from './local/paired'
 import { Busy, Disclosure, Empty, IconButton, Setting, Toggle } from './ui'
 import './editing.css'
 
 type Edits = { replace: (span: Span, value: string) => void; profile?: Profile; text: string }
-type Measured = ComparisonScore | string
+type Measured = (ComparisonScore & { issues?: string[] }) | string
+const blockedEdit = (result?: Measured) => typeof result === 'string' || Boolean(result?.issues?.length)
 type HumanizeProps = Edits & {
   suggestions: Suggestion[]; pending: boolean; options: Options; change: (v: Options) => void
   highlight: (span: Span | null) => void; error: string; context: string
   selection: Span | null; clearSelection: () => void; config: Config; report: Report | null
   replaceSelection: (span: Span, value: string) => void
+}
+
+// Remount the editing state on a detector or calibration change. Aborting
+// old requests also prevents a late reply from overwriting the new preview.
+function useEditingDetector(report: Report | null) {
+  const { ready, enabled, busy, choice } = useSyncExternalStore(subscribePaired, getPaired)
+  const paired = standalone && ready && enabled && !busy
+  const key = paired ? 'paired-' + choice : busy ? 'installing' : 'instant'
+  const compatible = report?.paired ? paired && report.paired.choice === choice :
+    !paired || report?.engines[0]?.score == null
+  return { key, paired, report: compatible ? report : null }
 }
 
 function Delta({ result, rewrite = false }: { result?: Measured; rewrite?: boolean }) {
@@ -30,9 +44,10 @@ function Delta({ result, rewrite = false }: { result?: Measured; rewrite?: boole
   return <div className="edit-delta" data-testid={rewrite ? 'rewrite-delta' : 'edit-delta'}
     data-before={result.before} data-after={result.after} data-change={difference}
     title={'Before ' + (result.before * 100).toFixed(4) + '%, after ' + (result.after * 100).toFixed(4) + '%. The change is in percentage points.'}>
-    <span>{result.calibrated ? 'AI involvement' : 'AI involvement · estimate'}</span>
+    <span>{result.signalOnly ? 'Raw signal · involvement unavailable' : result.review ? 'Strict review score' : result.calibrated ? 'AI involvement' : 'AI involvement · estimate'}</span>
     <b>{signalPct(result.before, 2)}</b><ArrowRight aria-label="after" /><b>{signalPct(result.after, 2)}</b>
     <strong>{label}</strong>
+    {!!result.issues?.length && <p role="alert" className="small error-text">Edit blocked. {result.issues.join(' ')}</p>}
   </div>
 }
 
@@ -49,15 +64,27 @@ function useMeasurements(props: HumanizeProps, show: number, dismissed: string[]
     const controller = new AbortController(), { signal } = controller
     setError('')
     setBaseline(report)
-    if (!report && text.trim() && !pending && suggestions.length) {
+    if (!report && text.trim() && !pending) {
       scan(text, signal).then(value => { if (!signal.aborted) setBaseline(value) })
         .catch(err => { if (!signal.aborted) setError(errorText(err)) })
     }
     return () => controller.abort()
   }, [report, text, pending, scan, suggestions])
-  const ranked = useMemo(() => baseline && !pending ? targets(text, baseline, suggestions, scope) : [],
-    [text, baseline, pending, suggestions, scope])
-  const flagged = ranked.filter(s => s.flagged).length
+  const ranked = useMemo(() => {
+    if (!baseline || pending) return []
+    const extra = scope || config.provider !== 'rules' ? [] :
+      focusedRules(flaggedLines(text, baseline), props.options, profile?.whitelist)
+    const unique = new Set<string>()
+    return targets(text, baseline, [...extra, ...suggestions], scope).filter(({ key }) => {
+      if (unique.has(key)) return false
+      unique.add(key)
+      return true
+    })
+  }, [text, baseline, pending, suggestions, scope, config.provider, props.options, profile])
+  // A flagged tip without a proposed replacement should not hide all the
+  // actionable copyedits on other lines.
+  const flagged = ranked.some(s => s.flagged && s.edit.replacement !== null)
+    ? ranked.filter(s => s.flagged).length : 0
   const visible = useMemo(() => ranked.filter(s => (s.flagged || extra || !flagged) && !dismissed.includes(s.key)),
     [ranked, extra, dismissed, flagged])
   // One baseline per text/profile. Share it across all visible candidates.
@@ -69,13 +96,15 @@ function useMeasurements(props: HumanizeProps, show: number, dismissed: string[]
     if (!baseline || pending) return
     const before = baseline
     const jobs = visible.slice(0, show).filter(({ edit, key }) => edit.replacement !== null && !cache.has(key))
-    const batch = config.engines.length || text.length > 6000 ? 1 : 2
+    const batch = before.paired || config.engines.length || text.length > 6000 ? 1 : 2
     async function measure() {
       for (let i = 0; i < jobs.length && !signal.aborted; i += batch) {
         await Promise.all(jobs.slice(i, i + batch).map(async ({ edit, key }) => {
           try {
-            const after = await scan(splice(text, edit, edit.replacement!), signal)
-            if (!signal.aborted) cache.set(key, compare(before, after))
+            const next = splice(text, edit, edit.replacement!)
+            const issues = preservationIssues(text, next, profile?.whitelist)
+            const after = await scan(next, signal)
+            if (!signal.aborted) cache.set(key, { ...compare(before, after), issues })
           } catch (err) { if (!signal.aborted) cache.set(key, 'Preview unavailable. ' + errorText(err)) }
         }))
         if (!signal.aborted) setResults(new Map(cache))
@@ -83,44 +112,52 @@ function useMeasurements(props: HumanizeProps, show: number, dismissed: string[]
     }
     const start = setTimeout(measure, 30)
     return () => { clearTimeout(start); controller.abort() }
-  }, [baseline, pending, scan, config.engines, cache, visible, show, text])
+  }, [baseline, pending, scan, config.engines, cache, visible, show, text, profile])
   // Prefer an edit with a measured drop among equally relevant suggestions.
   // Keep the order stable while the visible batch is being measured.
   const batch=visible.slice(0,show)
-  const ready=batch.every(s=>s.edit.replacement===null || results.has(s.key))
+  const incremental = Boolean(baseline?.paired || config.engines.length)
+  const ready=incremental || batch.every(s=>s.edit.replacement===null || results.has(s.key))
   const reduced=(key:string)=>{
     const m=results.get(key)
     return Number(m && typeof m!=='string' && m.before-m.after>=.0001 || false)
   }
-  if(ready) batch.sort((a,b)=>Number(b.flagged)-Number(a.flagged) || reduced(b.key)-reduced(a.key))
-  return { baseline, visible:batch.concat(visible.slice(show)), results, error, flagged, all: ranked.length, ready }
+  // Neural previews arrive one at a time. Keep a measured edit in place
+  // while later scans complete so the button cannot shift under the cursor.
+  if(ready && !incremental) batch.sort((a,b)=>Number(blockedEdit(results.get(a.key)))-Number(blockedEdit(results.get(b.key)))
+    || Number(b.flagged)-Number(a.flagged) || reduced(b.key)-reduced(a.key))
+  return { baseline, visible:batch.concat(visible.slice(show)), results, error, flagged, all: ranked.length, ready, incremental }
 }
 
-type Applied = { before: string; after: string; document: string; original: string; start: number; scope: string; baseline: Report }
+type Reviewed = { before: string; after: string; scores: ComparisonScore; issues: string[] }
+type Applied = Reviewed & { document: string; original: string; start: number; scope: string }
 
-function SelectionAction({ selection, text, clearSelection, replaceSelection, config, profile, context, options, report }: HumanizeProps) {
+function SelectionAction({ selection, text, clearSelection, replace, replaceSelection, config, profile, context, options, report }: HumanizeProps) {
   const [applied, setApplied] = useState<Applied>()
+  const [preview, setPreview] = useState<Reviewed>()
   const [error, setError] = useState('')
   const [running, setRunning] = useState(false)
   const controller = useRef<AbortController | null>(null)
-  const start = selection?.start, end = selection?.end
+  // Never submit a whole manuscript just because someone opened Humanize.
+  const focus = !selection && report && config.provider !== 'rules' ? flaggedLines(text, report)[0] : undefined
+  const span = selection ?? focus
+  const start = span?.start, end = span?.end
   const scope = JSON.stringify([context, profile?.id, profile?.version, config.engines])
-  const input = selection && selection.end <= text.length && selection.start >= 0
-    ? text.slice(selection.start, selection.end) : ''
+  const input = span && span.end <= text.length && span.start >= 0 ? text.slice(span.start, span.end) : ''
   const active = applied?.document === text && applied.start === start && input === applied.after && scope === applied.scope
     ? applied : null
   useEffect(() => {
-    setError(''); setRunning(false)
+    setError(''); setRunning(false); setPreview(undefined)
     return () => controller.current?.abort()
   }, [text, start, end, scope, config, options])
-  if (!selection || !input.trim()) return null
+  if (!span || !input.trim()) return null
   const cancel = () => { controller.current?.abort(); setRunning(false) }
   async function humanize() {
-    if (!selection || !input.trim() || running || text.slice(selection.start, selection.end) !== input) return
+    if (!span || !input.trim() || running || text.slice(span.start, span.end) !== input) return
     controller.current?.abort()
     const job = new AbortController()
     controller.current = job
-    setRunning(true); setError('')
+    setRunning(true); setError(''); setPreview(undefined)
     try {
       const { model, port, provider } = config
       let result = ''
@@ -129,60 +166,78 @@ function SelectionAction({ selection, text, clearSelection, replaceSelection, co
         ...(standalone && provider === 'rules' ? { humanize: true, options } : {}),
         style: options.contractions ? 'conversational' : 'concise', phrase: count(input) < 7,
       }, job.signal, ev => { if (ev.type === 'token') result += ev.text })
-      if (job.signal.aborted) return
+      job.signal.throwIfAborted()
       result = result.trim().replace(/\r\n?/g, '\n')
-      if (!result || result === input.trim()) throw Error('No safe change found. Try selecting a complete sentence or choose another local model.')
-      const issues = preservationIssues(input, result)
-      if (issues.length) throw Error(issues.join(' ') + ' Original kept. Review the rewrite in Paraphrase.')
-      if (/^\s*(?:here(?:’s|'s| is) (?:a|the|your) (?:rewrite|revised)|rewritten text:|<think>|\x60\x60\x60)/i.test(result)) {
-        throw Error('The provider added commentary. Review it in Paraphrase before replacing.')
-      }
+      if (!result || result === input.trim()) throw Error('No safe change found. Try a complete sentence or another local model.')
       const replacement = input.slice(0, input.indexOf(input.trim())) + result + input.slice(input.trimEnd().length)
-      const next = splice(text, selection, replacement)
+      const next = splice(text, span, replacement)
       if (Array.from(next).length > 60000) throw Error('This edit exceeds the scan limit. Select a shorter passage.')
-      const article = text.slice(Math.max(0, selection.start - 20), selection.start).match(/\ban?\s+$/i)
+      const issues = revisionIssues(text, span, replacement, profile?.whitelist)
+      const article = text.slice(Math.max(0, span.start - 20), span.start).match(/\ban?\s+$/i)
       if (article && /^[aeiou]/i.test(input.trim()) !== /^[aeiou]/i.test(result)) {
-        throw Error('Include the preceding article in your selection so the wording stays grammatical.')
+        issues.push('Include the preceding article so the wording stays grammatical.')
       }
-      const baseline = report ?? await api<Report>('analyze',
-        { text, profile_id: profile?.id ?? null, context, save: false, engines: config.engines }, job.signal)
-      if (job.signal.aborted) return
-      setApplied({ before: input, after: replacement, document: next, original: text, start: selection.start, scope, baseline })
+      const scan = (value: string) => api<Report>('analyze',
+        { text: value, profile_id: profile?.id ?? null, context, save: false, engines: config.engines }, job.signal)
+      const baseline = report ?? await scan(text)
+      const revised = await scan(next)
+      job.signal.throwIfAborted()
+      const review = { before: input, after: replacement, scores: compare(baseline, revised), issues }
+      if (!selection || issues.length) { setPreview(review); return }
+      setApplied({ ...review, document: next, original: text, start: selection.start, scope })
       replaceSelection(selection, replacement)
     } catch (err) { if (!job.signal.aborted) setError(errorText(err)) }
     finally { if (!job.signal.aborted) setRunning(false) }
   }
   return <div className="selection-edit" data-testid="humanize-scope">
     <div className="section-head">
-      <b>Selection · {count(input)} words</b>
-      <button className="text-btn" onClick={clearSelection}>Use all</button>
+      <b>{focus ? 'Flagged line ' + (focus.index + 1) : 'Selection'} · {count(input)} words</b>
+      {selection && <button className="text-btn" onClick={clearSelection}>Use all</button>}
     </div>
     <blockquote>{input}</blockquote>
-    <div className="small muted">Only your selection will change. {providerLabel[config.provider]} · {options.contractions ? 'Conversational' : 'Concise'}</div>
+    <div className="small muted">{focus
+      ? 'Highest word-weighted line signal. Preview a revision before applying.'
+      : 'Only your selection will change.'} {providerLabel[config.provider]} · {options.contractions ? 'Conversational' : 'Concise'}</div>
     {running ? <button className="btn secondary w-full" onClick={cancel}><Square />Stop rewrite</button> :
-      <button data-testid="humanize-selection" className="btn primary w-full" onClick={humanize}><WandSparkles />Humanize selection</button>}
-    {active && <div role="status" className="small">
+      <button data-testid={focus ? 'humanize-line' : 'humanize-selection'} className="btn primary w-full" onClick={humanize}>
+        <WandSparkles />{focus ? 'Preview line revision' : 'Humanize selection'}
+      </button>}
+    {preview && <div>
+      <Comparison before={preview.before} after={preview.after} finished />
+      <Delta result={preview.scores} rewrite />
+      <PreservationCheck input={input} output={preview.after} issues={preview.issues} />
+      {focus && !preview.issues.length && <button className="btn primary" onClick={() => replace(focus, preview.after)}>
+        <Check />Apply to line {focus.index + 1}
+      </button>}
+    </div>}
+    {active && selection && !preview && <div role="status" className="small">
       <div className="section-head">
-        <span>Selection replaced{report ? ' and re-scanned' : ' · re-scanning'}</span>
+        <span>Selection replaced and re-scanned</span>
         <button className="text-btn" onClick={() => {
           if (splice(text, selection, active.before) === active.original) {
             setApplied(undefined); replaceSelection(selection, active.before)
           }
         }}>Undo edit</button>
       </div>
-      {report && <Delta result={compare(active.baseline, report)} rewrite />}
-      <details><summary>Compare versions</summary><Comparison before={active.before} after={input} finished /></details>
+      <Delta result={active.scores} rewrite />
+      <Comparison before={active.before} after={input} finished />
     </div>}
     {error && <p role="alert" className="notice error">{error}</p>}
   </div>
 }
 
 export function Humanize(props: HumanizeProps) {
+  const detector = useEditingDetector(props.report)
+  return <HumanizePanel key={detector.key} {...props} report={detector.report}
+    pageSize={detector.paired || props.config.engines.length ? 3 : 12} />
+}
+
+function HumanizePanel(props: HumanizeProps & { pageSize: number }) {
   const { suggestions, pending, options, change, replace, highlight, profile, text, error, selection, replaceSelection } = props
   const [dismissed, setDismissed] = useState<string[]>([])
-  const [show, setShow] = useState(12)
+  const [show, setShow] = useState(props.pageSize)
   const [extra, setExtra] = useState(false)
-  useEffect(() => { setDismissed([]); setShow(12); setExtra(false) }, [suggestions, selection?.start, selection?.end])
+  useEffect(() => { setDismissed([]); setShow(props.pageSize); setExtra(false) }, [suggestions, props.pageSize, selection?.start, selection?.end])
   const measured = useMeasurements(props, show, dismissed, extra)
   const { visible, results, flagged, all } = measured
   const failure = error || measured.error
@@ -203,8 +258,8 @@ export function Humanize(props: HumanizeProps) {
   return <div className="humanize">
     <div className="section">
       <div className="section-head"><h3>Humanize</h3><span className="muted small">{visible.length} suggestions</span></div>
-      <SelectionAction {...props} />
-      <p className="small muted">{flagged ? 'Flagged lines first.' : 'Review clarity, structure and rhythm.'} Each preview measures one change in the full document. Edits that reduce the estimate appear first within each group. Changes are in percentage points (pp).</p>
+      <SelectionAction {...props} report={measured.baseline} />
+      <p className="small muted">{flagged ? 'Flagged lines first.' : 'Review clarity, structure and rhythm.'} Each preview measures one change in the full document. {measured.incremental ? 'Neural previews appear as each scan finishes.' : 'Edits that reduce the estimate appear first within each group.'} Changes are in percentage points (pp).</p>
       {profile && <p className="small accent mt-2">Using voice and terms from {profile.name}.</p>}
     </div>
     <Disclosure title="Editing preferences" icon={SlidersHorizontal}>
@@ -217,7 +272,7 @@ export function Humanize(props: HumanizeProps) {
       </select></Setting>
     </Disclosure>
     {failure ? <p className="notice error">{failure}</p> :
-      pending || (!measured.baseline && suggestions.length > 0) ? <Busy label="Checking wording and line signals" /> :
+      pending || (!measured.baseline && text.trim()) ? <Busy label="Checking wording and line signals" /> :
       !text.trim() ? <Empty icon={FileText} title="Add some writing"><p>Type, paste or import a document for editing advice.</p></Empty> :
       !visible.length ? <Empty icon={CircleCheck} title="No more suggestions"><p>{selection ? 'No other edits fit entirely inside this selection.' : 'These editing checks found nothing else to review.'}</p></Empty> :
         visible.slice(0, show).map(({ edit: s, line, reason, key, flagged }) =>
@@ -239,12 +294,12 @@ export function Humanize(props: HumanizeProps) {
             </div>
             {s.replacement !== null && <Delta result={measured.ready ? results.get(key) : undefined} />}
             <div className="flex flex-wrap items-center gap-3">
-              {s.replacement !== null && <button className="btn primary small" disabled={text.slice(s.start, s.end) !== s.original}
+              {s.replacement !== null && !blockedEdit(results.get(key)) && <button className="btn primary small" disabled={!measured.ready || !results.has(key) || text.slice(s.start, s.end) !== s.original}
                 onClick={() => apply(s)}><Check />Apply</button>}
               <button className="text-btn" onClick={() => highlight(s)}><Focus />Locate</button>
             </div>
           </section>)}
-    {show < visible.length && <button className="btn secondary m-4" onClick={() => setShow(show + 12)}>Show more suggestions</button>}
+    {show < visible.length && <button className="btn secondary m-4" onClick={() => setShow(show + props.pageSize)}>Show more suggestions</button>}
     {flagged > 0 && flagged < all && <button className="text-btn m-4" onClick={() => setExtra(!extra)}>
       {extra ? 'Hide other copyedits' : 'Show ' + (all - flagged) + ' other copyedits'}</button>}
   </div>
@@ -257,10 +312,9 @@ const styles: Record<Style, string> = {
   academic: 'Careful claims in a formal scholarly register.',
   conversational: 'A more relaxed, spoken cadence with contractions.',
 }
-export const providerLabel = { ollama: 'Ollama', llamacpp: 'llama.cpp', rules: 'Rules', browser: 'Browser AI' }
+export const providerLabel = { ollama: 'Ollama', llamacpp: 'llama.cpp', rules: 'Fast Offline Rules (Basic)' }
 
-function PreservationCheck({ input, output }: { input: string; output: string }) {
-  const issues = preservationIssues(input, output)
+function PreservationCheck({ input, output, issues }: { input: string; output: string; issues: string[] }) {
   if (!issues.length) return null
   const changedNumbers=issues.some(s=>s.startsWith('Numbers '))
   return <div role="alert" className="notice error number-warning">
@@ -270,6 +324,7 @@ function PreservationCheck({ input, output }: { input: string; output: string })
       <p><b>Rewrite</b> {numbers(output).join(' · ') || 'None'}</p>
     </>}
     {issues.map(s => <p key={s}>{s}</p>)}
+    <p>Blocked. The original is unchanged.</p>
   </div>
 }
 
@@ -284,11 +339,18 @@ function Comparison({ before, after, finished }: { before: string; after: string
   </div>
 }
 
-export function Paraphrase({ text, replace, profile, selection, clearSelection, config, settings, notify,
-  context, report, useRules }: Edits & {
+type ParaphraseProps = Edits & {
   selection: Span | null; clearSelection: () => void; config: Config; settings: () => void
   notify: Notify; context: string; report: Report | null; useRules: () => void
-}) {
+}
+
+export function Paraphrase(props: ParaphraseProps) {
+  const detector = useEditingDetector(props.report)
+  return <ParaphrasePanel key={detector.key} {...props} report={detector.report} />
+}
+
+function ParaphrasePanel({ text, replace, profile, selection, clearSelection, config, settings, notify,
+  context, report, useRules }: ParaphraseProps) {
   const [style, setStyle] = useState<Style>('concise')
   const [output, setOutput] = useState('')
   const [pending, setPending] = useState(false)
@@ -300,6 +362,9 @@ export function Paraphrase({ text, replace, profile, selection, clearSelection, 
   const span = selection ?? { start: 0, end: text.length }
   const input = text.slice(span.start, span.end)
   const { provider, model, port, engines } = config
+  const issues = useMemo(() => finished ? revisionIssues(text, span, output, profile?.whitelist) : [],
+    [finished, text, span.start, span.end, output, profile])
+  const blocked = !scores || comparing || !finished || issues.length > 0
 
   useEffect(() => {
     setError(''); setOutput(''); setScores(undefined); setPending(false); setComparing(false); setFinished(false)
@@ -310,6 +375,7 @@ export function Paraphrase({ text, replace, profile, selection, clearSelection, 
     abort.current?.abort()
     setPending(false); setComparing(false)
     if (!finished) setOutput('')
+    else setError('Check cancelled. Re-roll to verify a new candidate before replacing or copying.')
   }
 
   async function generate() {
@@ -326,6 +392,8 @@ export function Paraphrase({ text, replace, profile, selection, clearSelection, 
       })
       if (signal.aborted) return
       if (!candidate.trim()) throw new Error('The local provider returned no text.')
+      candidate = candidate.replace(/\r\n?/g, '\n')
+      setOutput(candidate)
       setFinished(true)
     } catch (err) {
       if (!signal.aborted) { setError(errorText(err)); setOutput('') }
@@ -360,8 +428,8 @@ export function Paraphrase({ text, replace, profile, selection, clearSelection, 
       </div>
       <p className="muted small">{styles[style]}</p>
       {provider === 'rules' ? <p className="notice">Offline rules adjust openings, clauses and wording. {standalone && !selection && text.length<=6000 && 'If needed, SpyGlass compares narrower revisions. '}Check the meaning even if the score falls. Some passages stay unchanged.</p>
-        : provider === 'browser' ? <p className="small muted mt-2">On-device rewrite using your browser’s built-in model.</p>
-          : <p className="small muted mt-2">{model} · Local port {port}</p>}
+        : <p className="small muted mt-2">{model} · Local port {port}
+          {standalone && ' · Sentences containing numbers, negations and qualifications may stay unchanged to protect the facts.'}</p>}
       {profile && <p className="small accent mt-2">Using {profile.name} voice references.</p>}
       {!output && !pending && <button className="btn primary w-full mt-4" disabled={!input.trim()} onClick={generate}>
         <WandSparkles />Paraphrase {selection ? 'selection' : 'text'}
@@ -371,7 +439,7 @@ export function Paraphrase({ text, replace, profile, selection, clearSelection, 
         <p>{error}</p>
         {!finished && <div className="flex items-center gap-3 mt-2">
           <button className="text-btn" onClick={settings}>Open settings</button>
-          {provider !== 'rules' && <button className="text-btn" onClick={useRules}>Use limited rules</button>}
+          {provider !== 'rules' && <button className="text-btn" onClick={useRules}>Use Fast Offline Rules (Basic)</button>}
         </div>}
       </div>}
     </section>
@@ -384,12 +452,12 @@ export function Paraphrase({ text, replace, profile, selection, clearSelection, 
       {comparing && <div className="scope"><LoaderCircle className="animate-spin" />Re-scanning rewrite
         <button className="text-btn ml-auto" onClick={cancel}>Stop</button></div>}
       {scores && <><p className="small muted mb-2">Full document · change in percentage points</p><Delta result={scores} rewrite /></>}
-      {finished && <><PreservationCheck input={input} output={output} />
+      {finished && <><PreservationCheck input={input} output={output} issues={issues} />
         <p className="small muted my-3">{input === output ? 'No changes were made.' :
         'Check names, numbers, citations and meaning before accepting.'}</p>
         <div className="flex gap-2">
-          <button className="btn primary" disabled={input === output} onClick={() => replace(span, output)}><Replace />Replace</button>
-          <button className="btn secondary" onClick={() => navigator.clipboard.writeText(output)
+          <button className="btn primary" disabled={blocked || input === output} onClick={() => replace(span, output)}><Replace />Replace</button>
+          <button className="btn secondary" disabled={blocked} onClick={() => navigator.clipboard.writeText(output)
             .then(() => notify('Rewrite copied.')).catch(() => notify('Clipboard access unavailable.', true))}><ClipboardCopy />Copy</button>
         </div></>}
     </section> : !pending && !error && <Empty icon={Sparkles} title="Review before replacing">

@@ -57,8 +57,9 @@ def _one(text, models, device):
     return deviation / math.sqrt(variance), observed_loss / cross_loss if cross_loss else None, tokens
 
 
-def metrics(texts, pair=False):
-    keys = ("smol-base", "smol-instruct") if pair else ("smol-base",)
+def metrics(texts, pair=False, *, large=False):
+    prefix = "smol-large-" if large else "smol-"
+    keys = (prefix+"base", prefix+"instruct") if pair else (prefix+"base",)
     with resident(*keys) as (device, models):
         if pair and models[0][1].get_vocab() != models[1][1].get_vocab():
             raise ValueError("Binoculars requires identical token-to-ID mappings.")

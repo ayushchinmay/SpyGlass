@@ -1,0 +1,1845 @@
+{
+  "schema": 1,
+  "version": "3.0",
+  "manifest": "2fbe17fa8f7a1aec9a0a32e0153be5edcd41c733c91ab7893e831d0eb9d2b754",
+  "pairedManifest": "0e878bd4e0d0dd729c66e9f36bd7b90e01c83fce636a7731bb62297e95480a00",
+  "run": "pilot",
+  "serviceWorker": "1542ac082f0844a4605002929859010165b81fdf9b4e43125ffccd443799c9a1",
+  "detector": "d0a341b8f7b401e5d42e1e09f58f4ef8d6e051e737d316b0535b783801586141",
+  "tests": "48c22cb510fbce7bb2a59cd4f47e2aac622c76b1b30276945ce21654b04b1a16",
+  "offline": true,
+  "provider": "rules",
+  "width": 390,
+  "selectionEditAndUndo": true,
+  "scale": "Strict review score, percent",
+  "summary": {
+    "metrics": {
+      "all": {
+        "eligibleFPR": {
+          "k": 0,
+          "n": 10,
+          "rate": 0
+        },
+        "overallFPR": {
+          "k": 0,
+          "n": 10,
+          "rate": 0
+        },
+        "abstention": {
+          "k": 0,
+          "n": 30,
+          "rate": 0
+        },
+        "anyAIRecall": {
+          "k": 17,
+          "n": 20,
+          "rate": 0.85
+        },
+        "exactClassRecall": {
+          "k": 23,
+          "n": 30,
+          "rate": 0.7666666666666667
+        }
+      },
+      "human": {
+        "eligibleFPR": {
+          "k": 0,
+          "n": 10,
+          "rate": 0
+        },
+        "overallFPR": {
+          "k": 0,
+          "n": 10,
+          "rate": 0
+        },
+        "abstention": {
+          "k": 0,
+          "n": 10,
+          "rate": 0
+        },
+        "anyAIRecall": {
+          "k": 0,
+          "n": 0,
+          "rate": null
+        },
+        "exactClassRecall": {
+          "k": 10,
+          "n": 10,
+          "rate": 1
+        }
+      },
+      "light": {
+        "eligibleFPR": {
+          "k": 0,
+          "n": 0,
+          "rate": null
+        },
+        "overallFPR": {
+          "k": 0,
+          "n": 0,
+          "rate": null
+        },
+        "abstention": {
+          "k": 0,
+          "n": 5,
+          "rate": 0
+        },
+        "anyAIRecall": {
+          "k": 4,
+          "n": 5,
+          "rate": 0.8
+        },
+        "exactClassRecall": {
+          "k": 3,
+          "n": 5,
+          "rate": 0.6
+        }
+      },
+      "moderate": {
+        "eligibleFPR": {
+          "k": 0,
+          "n": 0,
+          "rate": null
+        },
+        "overallFPR": {
+          "k": 0,
+          "n": 0,
+          "rate": null
+        },
+        "abstention": {
+          "k": 0,
+          "n": 5,
+          "rate": 0
+        },
+        "anyAIRecall": {
+          "k": 3,
+          "n": 5,
+          "rate": 0.6
+        },
+        "exactClassRecall": {
+          "k": 1,
+          "n": 5,
+          "rate": 0.2
+        }
+      },
+      "generated": {
+        "eligibleFPR": {
+          "k": 0,
+          "n": 0,
+          "rate": null
+        },
+        "overallFPR": {
+          "k": 0,
+          "n": 0,
+          "rate": null
+        },
+        "abstention": {
+          "k": 0,
+          "n": 10,
+          "rate": 0
+        },
+        "anyAIRecall": {
+          "k": 10,
+          "n": 10,
+          "rate": 1
+        },
+        "exactClassRecall": {
+          "k": 9,
+          "n": 10,
+          "rate": 0.9
+        }
+      }
+    },
+    "humanCorrect": 10,
+    "humanAsGenerated": 0,
+    "humanFlagged": 0,
+    "polishedBelow25": 2,
+    "lightFlagged": 4,
+    "moderateFlagged": 3,
+    "moderateInRange": 2,
+    "moderateLocalized": 5,
+    "generatedCorrect": 10,
+    "generatedMeanPct": 95.2143,
+    "byEdit": {
+      "Creative": {
+        "attempted": 10,
+        "measured": 10,
+        "changed": 10,
+        "reduced": 6,
+        "flagged": 0,
+        "meanChangePP": -0.4265
+      },
+      "Concise": {
+        "attempted": 10,
+        "measured": 10,
+        "changed": 10,
+        "reduced": 7,
+        "flagged": 0,
+        "meanChangePP": -0.4175
+      },
+      "Technical": {
+        "attempted": 10,
+        "measured": 10,
+        "changed": 10,
+        "reduced": 7,
+        "flagged": 0,
+        "meanChangePP": -1.1936
+      },
+      "Academic": {
+        "attempted": 10,
+        "measured": 10,
+        "changed": 10,
+        "reduced": 6,
+        "flagged": 0,
+        "meanChangePP": -0.3897
+      },
+      "Conversational": {
+        "attempted": 10,
+        "measured": 10,
+        "changed": 10,
+        "reduced": 9,
+        "flagged": 0,
+        "meanChangePP": -1.165
+      },
+      "Humanize": {
+        "attempted": 10,
+        "measured": 10,
+        "changed": 10,
+        "reduced": 6,
+        "flagged": 0,
+        "meanChangePP": 0.0266
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "H01",
+      "label": "human",
+      "polished": true,
+      "verdict": "Human Written",
+      "headline": 24.3516,
+      "anyAI": 24.3516,
+      "intensity": 0.030102833614767142,
+      "disagreement": 38.2,
+      "lines": 11,
+      "highlighted": 9,
+      "bands": {
+        "human": 2,
+        "light": 6,
+        "moderate": 3,
+        "generated": 0,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {}
+    },
+    {
+      "id": "H02",
+      "label": "human",
+      "polished": true,
+      "verdict": "Human Written",
+      "headline": 2.7551,
+      "anyAI": 2.7551,
+      "intensity": 0.015518977487195967,
+      "disagreement": 45.1,
+      "lines": 29,
+      "highlighted": 0,
+      "bands": {
+        "human": 29,
+        "light": 0,
+        "moderate": 0,
+        "generated": 0,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {}
+    },
+    {
+      "id": "H03",
+      "label": "human",
+      "polished": false,
+      "verdict": "Human Written",
+      "headline": 2.9683,
+      "anyAI": 2.9683,
+      "intensity": 0.002301656829231329,
+      "disagreement": 11.2,
+      "lines": 12,
+      "highlighted": 0,
+      "bands": {
+        "human": 12,
+        "light": 0,
+        "moderate": 0,
+        "generated": 0,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {}
+    },
+    {
+      "id": "H04",
+      "label": "human",
+      "polished": false,
+      "verdict": "Human Written",
+      "headline": 0.8906,
+      "anyAI": 0.8906,
+      "intensity": 0.0035032649944085194,
+      "disagreement": 50.8,
+      "lines": 5,
+      "highlighted": 0,
+      "bands": {
+        "human": 5,
+        "light": 0,
+        "moderate": 0,
+        "generated": 0,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {}
+    },
+    {
+      "id": "H05",
+      "label": "human",
+      "polished": false,
+      "verdict": "Human Written",
+      "headline": 0.0672,
+      "anyAI": 0.0672,
+      "intensity": 0.0000900212337371149,
+      "disagreement": 5.5,
+      "lines": 13,
+      "highlighted": 0,
+      "bands": {
+        "human": 13,
+        "light": 0,
+        "moderate": 0,
+        "generated": 0,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {}
+    },
+    {
+      "id": "H06",
+      "label": "human",
+      "polished": false,
+      "verdict": "Human Written",
+      "headline": 0.2808,
+      "anyAI": 0.2808,
+      "intensity": 0.001804335119979398,
+      "disagreement": 0.1,
+      "lines": 23,
+      "highlighted": 0,
+      "bands": {
+        "human": 22,
+        "light": 0,
+        "moderate": 0,
+        "generated": 0,
+        "uncertain": 1,
+        "excluded": 0
+      },
+      "logOdds": {}
+    },
+    {
+      "id": "H07",
+      "label": "human",
+      "polished": false,
+      "verdict": "Human Written",
+      "headline": 10.1928,
+      "anyAI": 10.1928,
+      "intensity": 0.032715630489662355,
+      "disagreement": 9.3,
+      "lines": 16,
+      "highlighted": 0,
+      "bands": {
+        "human": 16,
+        "light": 0,
+        "moderate": 0,
+        "generated": 0,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {}
+    },
+    {
+      "id": "H08",
+      "label": "human",
+      "polished": false,
+      "verdict": "Human Written",
+      "headline": 10.583,
+      "anyAI": 10.583,
+      "intensity": 0.011395336154070072,
+      "disagreement": 0.5,
+      "lines": 13,
+      "highlighted": 0,
+      "bands": {
+        "human": 13,
+        "light": 0,
+        "moderate": 0,
+        "generated": 0,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {}
+    },
+    {
+      "id": "H09",
+      "label": "human",
+      "polished": false,
+      "verdict": "Human Written",
+      "headline": 0.1719,
+      "anyAI": 0.1719,
+      "intensity": 0.00044721628077277114,
+      "disagreement": 5.9,
+      "lines": 20,
+      "highlighted": 0,
+      "bands": {
+        "human": 20,
+        "light": 0,
+        "moderate": 0,
+        "generated": 0,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {}
+    },
+    {
+      "id": "H10",
+      "label": "human",
+      "polished": false,
+      "verdict": "Human Written",
+      "headline": 6.5973,
+      "anyAI": 6.5973,
+      "intensity": 0.05234544461457585,
+      "disagreement": 23,
+      "lines": 5,
+      "highlighted": 0,
+      "bands": {
+        "human": 5,
+        "light": 0,
+        "moderate": 0,
+        "generated": 0,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {}
+    },
+    {
+      "id": "L01",
+      "label": "light",
+      "polished": false,
+      "verdict": "Moderately AI-Assisted",
+      "headline": 95.5915,
+      "anyAI": 95.5915,
+      "intensity": 0.16440600349414217,
+      "disagreement": 0.8,
+      "lines": 5,
+      "highlighted": 5,
+      "bands": {
+        "human": 0,
+        "light": 0,
+        "moderate": 5,
+        "generated": 0,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {}
+    },
+    {
+      "id": "L02",
+      "label": "light",
+      "polished": false,
+      "verdict": "Human Written",
+      "headline": 15.8066,
+      "anyAI": 15.8066,
+      "intensity": 0.01843151125722783,
+      "disagreement": 2.9,
+      "lines": 9,
+      "highlighted": 0,
+      "bands": {
+        "human": 9,
+        "light": 0,
+        "moderate": 0,
+        "generated": 0,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {}
+    },
+    {
+      "id": "L03",
+      "label": "light",
+      "polished": false,
+      "verdict": "Lightly AI-Assisted",
+      "headline": 50.8251,
+      "anyAI": 50.8251,
+      "intensity": 0.029220541904493417,
+      "disagreement": 30.8,
+      "lines": 23,
+      "highlighted": 23,
+      "bands": {
+        "human": 0,
+        "light": 23,
+        "moderate": 0,
+        "generated": 0,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {}
+    },
+    {
+      "id": "L04",
+      "label": "light",
+      "polished": false,
+      "verdict": "Lightly AI-Assisted",
+      "headline": 63.5136,
+      "anyAI": 63.5136,
+      "intensity": 0.04019350052202,
+      "disagreement": 15.5,
+      "lines": 30,
+      "highlighted": 30,
+      "bands": {
+        "human": 0,
+        "light": 13,
+        "moderate": 17,
+        "generated": 0,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {}
+    },
+    {
+      "id": "L05",
+      "label": "light",
+      "polished": false,
+      "verdict": "Lightly AI-Assisted",
+      "headline": 48.8933,
+      "anyAI": 48.8933,
+      "intensity": 0.26655920156771545,
+      "disagreement": 11.9,
+      "lines": 16,
+      "highlighted": 14,
+      "bands": {
+        "human": 2,
+        "light": 9,
+        "moderate": 5,
+        "generated": 0,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {}
+    },
+    {
+      "id": "M01",
+      "label": "moderate",
+      "polished": false,
+      "verdict": "Lightly AI-Assisted",
+      "headline": 42.1687,
+      "anyAI": 42.1687,
+      "intensity": 0.2992683882798026,
+      "disagreement": 20.1,
+      "lines": 18,
+      "highlighted": 7,
+      "bands": {
+        "human": 11,
+        "light": 0,
+        "moderate": 0,
+        "generated": 7,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {},
+      "localization": {
+        "generatedLines": 7,
+        "hits": 7,
+        "falseAlerts": 0,
+        "humanMean": 2,
+        "generatedMean": 99
+      }
+    },
+    {
+      "id": "M02",
+      "label": "moderate",
+      "polished": false,
+      "verdict": "Lightly AI-Assisted",
+      "headline": 48.6182,
+      "anyAI": 48.6182,
+      "intensity": 0.3069990702028899,
+      "disagreement": 34.6,
+      "lines": 8,
+      "highlighted": 4,
+      "bands": {
+        "human": 4,
+        "light": 0,
+        "moderate": 0,
+        "generated": 4,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {},
+      "localization": {
+        "generatedLines": 4,
+        "hits": 4,
+        "falseAlerts": 0,
+        "humanMean": 10,
+        "generatedMean": 99
+      }
+    },
+    {
+      "id": "M03",
+      "label": "moderate",
+      "polished": false,
+      "verdict": "Human Written",
+      "headline": 21.5668,
+      "anyAI": 21.5668,
+      "intensity": 0.12771839374206742,
+      "disagreement": 43.6,
+      "lines": 20,
+      "highlighted": 6,
+      "bands": {
+        "human": 14,
+        "light": 0,
+        "moderate": 0,
+        "generated": 6,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {},
+      "localization": {
+        "generatedLines": 6,
+        "hits": 6,
+        "falseAlerts": 0,
+        "humanMean": 26,
+        "generatedMean": 97
+      }
+    },
+    {
+      "id": "M04",
+      "label": "moderate",
+      "polished": false,
+      "verdict": "Human Written",
+      "headline": 22.8727,
+      "anyAI": 22.8727,
+      "intensity": 0.15409399444600702,
+      "disagreement": 64.1,
+      "lines": 12,
+      "highlighted": 6,
+      "bands": {
+        "human": 6,
+        "light": 0,
+        "moderate": 0,
+        "generated": 6,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {},
+      "localization": {
+        "generatedLines": 6,
+        "hits": 6,
+        "falseAlerts": 0,
+        "humanMean": 7,
+        "generatedMean": 99
+      }
+    },
+    {
+      "id": "M05",
+      "label": "moderate",
+      "polished": false,
+      "verdict": "Moderately AI-Assisted",
+      "headline": 78.0048,
+      "anyAI": 78.0048,
+      "intensity": 0.11954737651983562,
+      "disagreement": 24.6,
+      "lines": 13,
+      "highlighted": 13,
+      "bands": {
+        "human": 0,
+        "light": 0,
+        "moderate": 13,
+        "generated": 0,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {},
+      "localization": {
+        "generatedLines": 7,
+        "hits": 7,
+        "falseAlerts": 6,
+        "humanMean": 65,
+        "generatedMean": 85
+      }
+    },
+    {
+      "id": "G01",
+      "label": "generated",
+      "polished": false,
+      "verdict": "AI-Generated",
+      "headline": 98.7015,
+      "anyAI": 98.7015,
+      "intensity": 0.9765642788315595,
+      "disagreement": 4.9,
+      "lines": 12,
+      "highlighted": 12,
+      "bands": {
+        "human": 0,
+        "light": 0,
+        "moderate": 0,
+        "generated": 12,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {}
+    },
+    {
+      "id": "G02",
+      "label": "generated",
+      "polished": false,
+      "verdict": "AI-Generated",
+      "headline": 98.8186,
+      "anyAI": 98.8186,
+      "intensity": 0.9843591217080918,
+      "disagreement": 0.8,
+      "lines": 11,
+      "highlighted": 11,
+      "bands": {
+        "human": 0,
+        "light": 0,
+        "moderate": 0,
+        "generated": 11,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {}
+    },
+    {
+      "id": "G03",
+      "label": "generated",
+      "polished": false,
+      "verdict": "AI-Generated",
+      "headline": 98.5096,
+      "anyAI": 98.5096,
+      "intensity": 0.9578897523922582,
+      "disagreement": 0.4,
+      "lines": 10,
+      "highlighted": 10,
+      "bands": {
+        "human": 0,
+        "light": 0,
+        "moderate": 0,
+        "generated": 10,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {}
+    },
+    {
+      "id": "G04",
+      "label": "generated",
+      "polished": false,
+      "verdict": "AI-Generated",
+      "headline": 91.1801,
+      "anyAI": 91.1801,
+      "intensity": 0.9041287243853922,
+      "disagreement": 6.3,
+      "lines": 9,
+      "highlighted": 9,
+      "bands": {
+        "human": 0,
+        "light": 0,
+        "moderate": 0,
+        "generated": 9,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {}
+    },
+    {
+      "id": "G05",
+      "label": "generated",
+      "polished": false,
+      "verdict": "AI-Generated",
+      "headline": 97.3001,
+      "anyAI": 97.3001,
+      "intensity": 0.9540688351847066,
+      "disagreement": 2.7,
+      "lines": 13,
+      "highlighted": 13,
+      "bands": {
+        "human": 0,
+        "light": 0,
+        "moderate": 0,
+        "generated": 13,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {}
+    },
+    {
+      "id": "G06",
+      "label": "generated",
+      "polished": false,
+      "verdict": "Moderately AI-Assisted",
+      "headline": 84.3799,
+      "anyAI": 84.3799,
+      "intensity": 0.43450386717015954,
+      "disagreement": 14.3,
+      "lines": 19,
+      "highlighted": 19,
+      "bands": {
+        "human": 0,
+        "light": 8,
+        "moderate": 0,
+        "generated": 11,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {}
+    },
+    {
+      "id": "G07",
+      "label": "generated",
+      "polished": false,
+      "verdict": "AI-Generated",
+      "headline": 98.7721,
+      "anyAI": 98.7721,
+      "intensity": 0.9755503770514974,
+      "disagreement": 1.2,
+      "lines": 13,
+      "highlighted": 13,
+      "bands": {
+        "human": 0,
+        "light": 0,
+        "moderate": 0,
+        "generated": 13,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {}
+    },
+    {
+      "id": "G08",
+      "label": "generated",
+      "polished": false,
+      "verdict": "AI-Generated",
+      "headline": 98.6897,
+      "anyAI": 98.6897,
+      "intensity": 0.9685630154738809,
+      "disagreement": 1.3,
+      "lines": 15,
+      "highlighted": 15,
+      "bands": {
+        "human": 0,
+        "light": 0,
+        "moderate": 0,
+        "generated": 15,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {}
+    },
+    {
+      "id": "G09",
+      "label": "generated",
+      "polished": false,
+      "verdict": "AI-Generated",
+      "headline": 95.8941,
+      "anyAI": 95.8941,
+      "intensity": 0.737137879172327,
+      "disagreement": 51.1,
+      "lines": 12,
+      "highlighted": 12,
+      "bands": {
+        "human": 0,
+        "light": 0,
+        "moderate": 0,
+        "generated": 12,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {}
+    },
+    {
+      "id": "G10",
+      "label": "generated",
+      "polished": false,
+      "verdict": "AI-Generated",
+      "headline": 89.8976,
+      "anyAI": 89.8976,
+      "intensity": 0.7445415176464972,
+      "disagreement": 18.7,
+      "lines": 12,
+      "highlighted": 12,
+      "bands": {
+        "human": 0,
+        "light": 0,
+        "moderate": 0,
+        "generated": 12,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {}
+    }
+  ],
+  "rewrites": [
+    {
+      "id": "G01",
+      "edit": "Creative",
+      "changed": true,
+      "before": 98.7015,
+      "after": 98.7698,
+      "delta": 0.0683,
+      "issues": []
+    },
+    {
+      "id": "G01",
+      "edit": "Concise",
+      "changed": true,
+      "before": 98.7015,
+      "after": 98.6666,
+      "delta": -0.0349,
+      "issues": []
+    },
+    {
+      "id": "G01",
+      "edit": "Technical",
+      "changed": true,
+      "before": 98.7015,
+      "after": 98.6694,
+      "delta": -0.0321,
+      "issues": []
+    },
+    {
+      "id": "G01",
+      "edit": "Academic",
+      "changed": true,
+      "before": 98.7015,
+      "after": 98.7152,
+      "delta": 0.0137,
+      "issues": []
+    },
+    {
+      "id": "G01",
+      "edit": "Conversational",
+      "changed": true,
+      "before": 98.7015,
+      "after": 98.5765,
+      "delta": -0.125,
+      "issues": []
+    },
+    {
+      "id": "G01",
+      "edit": "Humanize",
+      "changed": true,
+      "before": 98.7015,
+      "after": 98.5958,
+      "delta": -0.1057,
+      "issues": []
+    },
+    {
+      "id": "G02",
+      "edit": "Creative",
+      "changed": true,
+      "before": 98.8186,
+      "after": 98.8195,
+      "delta": 0.0009,
+      "issues": []
+    },
+    {
+      "id": "G02",
+      "edit": "Concise",
+      "changed": true,
+      "before": 98.8186,
+      "after": 98.8267,
+      "delta": 0.0081,
+      "issues": []
+    },
+    {
+      "id": "G02",
+      "edit": "Technical",
+      "changed": true,
+      "before": 98.8186,
+      "after": 98.8213,
+      "delta": 0.0027,
+      "issues": []
+    },
+    {
+      "id": "G02",
+      "edit": "Academic",
+      "changed": true,
+      "before": 98.8186,
+      "after": 98.8267,
+      "delta": 0.0081,
+      "issues": []
+    },
+    {
+      "id": "G02",
+      "edit": "Conversational",
+      "changed": true,
+      "before": 98.8186,
+      "after": 98.8261,
+      "delta": 0.0075,
+      "issues": []
+    },
+    {
+      "id": "G02",
+      "edit": "Humanize",
+      "changed": true,
+      "before": 98.8186,
+      "after": 98.8267,
+      "delta": 0.0081,
+      "issues": []
+    },
+    {
+      "id": "G03",
+      "edit": "Creative",
+      "changed": true,
+      "before": 98.5096,
+      "after": 98.3214,
+      "delta": -0.1882,
+      "issues": []
+    },
+    {
+      "id": "G03",
+      "edit": "Concise",
+      "changed": true,
+      "before": 98.5096,
+      "after": 98.6963,
+      "delta": 0.1867,
+      "issues": []
+    },
+    {
+      "id": "G03",
+      "edit": "Technical",
+      "changed": true,
+      "before": 98.5096,
+      "after": 98.5405,
+      "delta": 0.0309,
+      "issues": []
+    },
+    {
+      "id": "G03",
+      "edit": "Academic",
+      "changed": true,
+      "before": 98.5096,
+      "after": 98.5815,
+      "delta": 0.0719,
+      "issues": []
+    },
+    {
+      "id": "G03",
+      "edit": "Conversational",
+      "changed": true,
+      "before": 98.5096,
+      "after": 98.3275,
+      "delta": -0.1821,
+      "issues": []
+    },
+    {
+      "id": "G03",
+      "edit": "Humanize",
+      "changed": true,
+      "before": 98.5096,
+      "after": 98.782,
+      "delta": 0.2724,
+      "issues": []
+    },
+    {
+      "id": "G04",
+      "edit": "Creative",
+      "changed": true,
+      "before": 91.1801,
+      "after": 92.2897,
+      "delta": 1.1096,
+      "issues": []
+    },
+    {
+      "id": "G04",
+      "edit": "Concise",
+      "changed": true,
+      "before": 91.1801,
+      "after": 93.1095,
+      "delta": 1.9293,
+      "issues": []
+    },
+    {
+      "id": "G04",
+      "edit": "Technical",
+      "changed": true,
+      "before": 91.1801,
+      "after": 93.4449,
+      "delta": 2.2648,
+      "issues": []
+    },
+    {
+      "id": "G04",
+      "edit": "Academic",
+      "changed": true,
+      "before": 91.1801,
+      "after": 93.4449,
+      "delta": 2.2648,
+      "issues": []
+    },
+    {
+      "id": "G04",
+      "edit": "Conversational",
+      "changed": true,
+      "before": 91.1801,
+      "after": 90.6832,
+      "delta": -0.4969,
+      "issues": []
+    },
+    {
+      "id": "G04",
+      "edit": "Humanize",
+      "changed": true,
+      "before": 91.1801,
+      "after": 93.1095,
+      "delta": 1.9294,
+      "issues": []
+    },
+    {
+      "id": "G05",
+      "edit": "Creative",
+      "changed": true,
+      "before": 97.3001,
+      "after": 97.0762,
+      "delta": -0.2239,
+      "issues": []
+    },
+    {
+      "id": "G05",
+      "edit": "Concise",
+      "changed": true,
+      "before": 97.3001,
+      "after": 97.1432,
+      "delta": -0.157,
+      "issues": []
+    },
+    {
+      "id": "G05",
+      "edit": "Technical",
+      "changed": true,
+      "before": 97.3001,
+      "after": 97.1432,
+      "delta": -0.157,
+      "issues": []
+    },
+    {
+      "id": "G05",
+      "edit": "Academic",
+      "changed": true,
+      "before": 97.3001,
+      "after": 97.0624,
+      "delta": -0.2377,
+      "issues": []
+    },
+    {
+      "id": "G05",
+      "edit": "Conversational",
+      "changed": true,
+      "before": 97.3001,
+      "after": 97.1072,
+      "delta": -0.193,
+      "issues": []
+    },
+    {
+      "id": "G05",
+      "edit": "Humanize",
+      "changed": true,
+      "before": 97.3001,
+      "after": 97.2204,
+      "delta": -0.0797,
+      "issues": []
+    },
+    {
+      "id": "G06",
+      "edit": "Creative",
+      "changed": true,
+      "before": 84.3799,
+      "after": 84.6721,
+      "delta": 0.2922,
+      "issues": []
+    },
+    {
+      "id": "G06",
+      "edit": "Concise",
+      "changed": true,
+      "before": 84.3799,
+      "after": 84.1891,
+      "delta": -0.1908,
+      "issues": []
+    },
+    {
+      "id": "G06",
+      "edit": "Technical",
+      "changed": true,
+      "before": 84.3799,
+      "after": 84.0247,
+      "delta": -0.3552,
+      "issues": []
+    },
+    {
+      "id": "G06",
+      "edit": "Academic",
+      "changed": true,
+      "before": 84.3799,
+      "after": 84.2927,
+      "delta": -0.0872,
+      "issues": []
+    },
+    {
+      "id": "G06",
+      "edit": "Conversational",
+      "changed": true,
+      "before": 84.3799,
+      "after": 84.3555,
+      "delta": -0.0244,
+      "issues": []
+    },
+    {
+      "id": "G06",
+      "edit": "Humanize",
+      "changed": true,
+      "before": 84.3799,
+      "after": 84.7338,
+      "delta": 0.3539,
+      "issues": []
+    },
+    {
+      "id": "G07",
+      "edit": "Creative",
+      "changed": true,
+      "before": 98.7721,
+      "after": 98.6972,
+      "delta": -0.0749,
+      "issues": []
+    },
+    {
+      "id": "G07",
+      "edit": "Concise",
+      "changed": true,
+      "before": 98.7721,
+      "after": 98.6972,
+      "delta": -0.0749,
+      "issues": []
+    },
+    {
+      "id": "G07",
+      "edit": "Technical",
+      "changed": true,
+      "before": 98.7721,
+      "after": 98.6972,
+      "delta": -0.0749,
+      "issues": []
+    },
+    {
+      "id": "G07",
+      "edit": "Academic",
+      "changed": true,
+      "before": 98.7721,
+      "after": 98.6972,
+      "delta": -0.0749,
+      "issues": []
+    },
+    {
+      "id": "G07",
+      "edit": "Conversational",
+      "changed": true,
+      "before": 98.7721,
+      "after": 98.6972,
+      "delta": -0.0749,
+      "issues": []
+    },
+    {
+      "id": "G07",
+      "edit": "Humanize",
+      "changed": true,
+      "before": 98.7721,
+      "after": 98.6972,
+      "delta": -0.0749,
+      "issues": []
+    },
+    {
+      "id": "G08",
+      "edit": "Creative",
+      "changed": true,
+      "before": 98.6897,
+      "after": 98.631,
+      "delta": -0.0588,
+      "issues": []
+    },
+    {
+      "id": "G08",
+      "edit": "Concise",
+      "changed": true,
+      "before": 98.6897,
+      "after": 98.6696,
+      "delta": -0.0202,
+      "issues": []
+    },
+    {
+      "id": "G08",
+      "edit": "Technical",
+      "changed": true,
+      "before": 98.6897,
+      "after": 98.6401,
+      "delta": -0.0496,
+      "issues": []
+    },
+    {
+      "id": "G08",
+      "edit": "Academic",
+      "changed": true,
+      "before": 98.6897,
+      "after": 98.6556,
+      "delta": -0.0341,
+      "issues": []
+    },
+    {
+      "id": "G08",
+      "edit": "Conversational",
+      "changed": true,
+      "before": 98.6897,
+      "after": 98.6696,
+      "delta": -0.0202,
+      "issues": []
+    },
+    {
+      "id": "G08",
+      "edit": "Humanize",
+      "changed": true,
+      "before": 98.6897,
+      "after": 98.6401,
+      "delta": -0.0496,
+      "issues": []
+    },
+    {
+      "id": "G09",
+      "edit": "Creative",
+      "changed": true,
+      "before": 95.8941,
+      "after": 95.8763,
+      "delta": -0.0178,
+      "issues": []
+    },
+    {
+      "id": "G09",
+      "edit": "Concise",
+      "changed": true,
+      "before": 95.8941,
+      "after": 95.2452,
+      "delta": -0.6489,
+      "issues": []
+    },
+    {
+      "id": "G09",
+      "edit": "Technical",
+      "changed": true,
+      "before": 95.8941,
+      "after": 95.8763,
+      "delta": -0.0178,
+      "issues": []
+    },
+    {
+      "id": "G09",
+      "edit": "Academic",
+      "changed": true,
+      "before": 95.8941,
+      "after": 95.2452,
+      "delta": -0.6489,
+      "issues": []
+    },
+    {
+      "id": "G09",
+      "edit": "Conversational",
+      "changed": true,
+      "before": 95.8941,
+      "after": 94.2575,
+      "delta": -1.6366,
+      "issues": []
+    },
+    {
+      "id": "G09",
+      "edit": "Humanize",
+      "changed": true,
+      "before": 95.8941,
+      "after": 94.1815,
+      "delta": -1.7126,
+      "issues": []
+    },
+    {
+      "id": "G10",
+      "edit": "Creative",
+      "changed": true,
+      "before": 89.8976,
+      "after": 84.725,
+      "delta": -5.1726,
+      "issues": []
+    },
+    {
+      "id": "G10",
+      "edit": "Concise",
+      "changed": true,
+      "before": 89.8976,
+      "after": 84.725,
+      "delta": -5.1726,
+      "issues": []
+    },
+    {
+      "id": "G10",
+      "edit": "Technical",
+      "changed": true,
+      "before": 89.8976,
+      "after": 76.3502,
+      "delta": -13.5474,
+      "issues": []
+    },
+    {
+      "id": "G10",
+      "edit": "Academic",
+      "changed": true,
+      "before": 89.8976,
+      "after": 84.725,
+      "delta": -5.1726,
+      "issues": []
+    },
+    {
+      "id": "G10",
+      "edit": "Conversational",
+      "changed": true,
+      "before": 89.8976,
+      "after": 80.9933,
+      "delta": -8.9043,
+      "issues": []
+    },
+    {
+      "id": "G10",
+      "edit": "Humanize",
+      "changed": true,
+      "before": 89.8976,
+      "after": 89.6225,
+      "delta": -0.2751,
+      "issues": []
+    }
+  ],
+  "probes": [
+    {
+      "id": "S01",
+      "label": "generated",
+      "polished": false,
+      "verdict": "Human Written",
+      "headline": 2.4827,
+      "anyAI": 2.4827,
+      "intensity": 0.006786275009403437,
+      "disagreement": 6.1,
+      "lines": 10,
+      "highlighted": 0,
+      "bands": {
+        "human": 10,
+        "light": 0,
+        "moderate": 0,
+        "generated": 0,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {}
+    },
+    {
+      "id": "S02",
+      "label": "generated",
+      "polished": false,
+      "verdict": "Lightly AI-Assisted",
+      "headline": 49.5159,
+      "anyAI": 49.5159,
+      "intensity": 0.11113900669472158,
+      "disagreement": 9.6,
+      "lines": 9,
+      "highlighted": 4,
+      "bands": {
+        "human": 5,
+        "light": 0,
+        "moderate": 4,
+        "generated": 0,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {}
+    },
+    {
+      "id": "S03",
+      "label": "generated",
+      "polished": false,
+      "verdict": "AI-Generated",
+      "headline": 96.4393,
+      "anyAI": 96.4393,
+      "intensity": 0.812338545592974,
+      "disagreement": 8,
+      "lines": 8,
+      "highlighted": 8,
+      "bands": {
+        "human": 0,
+        "light": 0,
+        "moderate": 0,
+        "generated": 8,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {}
+    },
+    {
+      "id": "S04",
+      "label": "generated",
+      "polished": false,
+      "verdict": "Inconclusive",
+      "headline": 0.1953,
+      "anyAI": 0.1953,
+      "intensity": 0.000548770447111193,
+      "disagreement": 8.8,
+      "lines": 4,
+      "highlighted": 0,
+      "bands": {
+        "human": 4,
+        "light": 0,
+        "moderate": 0,
+        "generated": 0,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {}
+    },
+    {
+      "id": "C01",
+      "label": "generated",
+      "polished": false,
+      "verdict": "Lightly AI-Assisted",
+      "headline": 41.6107,
+      "anyAI": 41.6107,
+      "intensity": 0.12599067278892673,
+      "disagreement": 25.2,
+      "lines": 7,
+      "highlighted": 7,
+      "bands": {
+        "human": 0,
+        "light": 7,
+        "moderate": 0,
+        "generated": 0,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {}
+    },
+    {
+      "id": "C02",
+      "label": "generated",
+      "polished": false,
+      "verdict": "Moderately AI-Assisted",
+      "headline": 74.9618,
+      "anyAI": 74.9618,
+      "intensity": 0.16950770252568684,
+      "disagreement": 14.9,
+      "lines": 10,
+      "highlighted": 10,
+      "bands": {
+        "human": 0,
+        "light": 0,
+        "moderate": 10,
+        "generated": 0,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {}
+    },
+    {
+      "id": "C03",
+      "label": "generated",
+      "polished": false,
+      "verdict": "Lightly AI-Assisted",
+      "headline": 54.7748,
+      "anyAI": 54.7748,
+      "intensity": 0.2560555134268887,
+      "disagreement": 1.8,
+      "lines": 7,
+      "highlighted": 7,
+      "bands": {
+        "human": 0,
+        "light": 3,
+        "moderate": 4,
+        "generated": 0,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {}
+    },
+    {
+      "id": "C04",
+      "label": "generated",
+      "polished": false,
+      "verdict": "AI-Generated",
+      "headline": 93.4695,
+      "anyAI": 93.4695,
+      "intensity": 0.5279268202827844,
+      "disagreement": 2.8,
+      "lines": 6,
+      "highlighted": 6,
+      "bands": {
+        "human": 0,
+        "light": 0,
+        "moderate": 0,
+        "generated": 6,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {}
+    },
+    {
+      "id": "C05",
+      "label": "generated",
+      "polished": false,
+      "verdict": "AI-Generated",
+      "headline": 99.0681,
+      "anyAI": 99.0681,
+      "intensity": 0.8131606997106958,
+      "disagreement": 20.1,
+      "lines": 7,
+      "highlighted": 7,
+      "bands": {
+        "human": 0,
+        "light": 0,
+        "moderate": 0,
+        "generated": 7,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {}
+    },
+    {
+      "id": "C06",
+      "label": "generated",
+      "polished": false,
+      "verdict": "AI-Generated",
+      "headline": 91.1413,
+      "anyAI": 91.1413,
+      "intensity": 0.6639698511888905,
+      "disagreement": 3.3,
+      "lines": 12,
+      "highlighted": 12,
+      "bands": {
+        "human": 0,
+        "light": 4,
+        "moderate": 3,
+        "generated": 5,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {}
+    },
+    {
+      "id": "C07",
+      "label": "generated",
+      "polished": false,
+      "verdict": "AI-Generated",
+      "headline": 97.6552,
+      "anyAI": 97.6552,
+      "intensity": 0.7657339401547837,
+      "disagreement": 15,
+      "lines": 7,
+      "highlighted": 7,
+      "bands": {
+        "human": 0,
+        "light": 0,
+        "moderate": 0,
+        "generated": 7,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {}
+    },
+    {
+      "id": "C08",
+      "label": "generated",
+      "polished": false,
+      "verdict": "AI-Generated",
+      "headline": 92.0927,
+      "anyAI": 92.0927,
+      "intensity": 0.6118858085737553,
+      "disagreement": 49.9,
+      "lines": 9,
+      "highlighted": 9,
+      "bands": {
+        "human": 0,
+        "light": 0,
+        "moderate": 0,
+        "generated": 9,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {}
+    },
+    {
+      "id": "C09",
+      "label": "generated",
+      "polished": false,
+      "verdict": "AI-Generated",
+      "headline": 81.4088,
+      "anyAI": 81.4088,
+      "intensity": 0.5304541107007689,
+      "disagreement": 14.8,
+      "lines": 7,
+      "highlighted": 7,
+      "bands": {
+        "human": 0,
+        "light": 0,
+        "moderate": 0,
+        "generated": 7,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {}
+    },
+    {
+      "id": "C10",
+      "label": "generated",
+      "polished": false,
+      "verdict": "Moderately AI-Assisted",
+      "headline": 66.8898,
+      "anyAI": 66.8898,
+      "intensity": 0.22667597503317205,
+      "disagreement": 10.5,
+      "lines": 9,
+      "highlighted": 9,
+      "bands": {
+        "human": 0,
+        "light": 0,
+        "moderate": 9,
+        "generated": 0,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {}
+    },
+    {
+      "id": "C11",
+      "label": "generated",
+      "polished": false,
+      "verdict": "AI-Generated",
+      "headline": 97.527,
+      "anyAI": 97.527,
+      "intensity": 0.6924372651429349,
+      "disagreement": 1.7,
+      "lines": 11,
+      "highlighted": 11,
+      "bands": {
+        "human": 0,
+        "light": 0,
+        "moderate": 0,
+        "generated": 11,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {}
+    },
+    {
+      "id": "C12",
+      "label": "generated",
+      "polished": false,
+      "verdict": "Moderately AI-Assisted",
+      "headline": 72.2282,
+      "anyAI": 72.2282,
+      "intensity": 0.282626241386051,
+      "disagreement": 45.2,
+      "lines": 9,
+      "highlighted": 9,
+      "bands": {
+        "human": 0,
+        "light": 0,
+        "moderate": 9,
+        "generated": 0,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {}
+    },
+    {
+      "id": "C13",
+      "label": "generated",
+      "polished": false,
+      "verdict": "Lightly AI-Assisted",
+      "headline": 56.2684,
+      "anyAI": 56.2684,
+      "intensity": 0.15790819375504486,
+      "disagreement": 4.1,
+      "lines": 7,
+      "highlighted": 7,
+      "bands": {
+        "human": 0,
+        "light": 7,
+        "moderate": 0,
+        "generated": 0,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {}
+    },
+    {
+      "id": "C14",
+      "label": "generated",
+      "polished": false,
+      "verdict": "Moderately AI-Assisted",
+      "headline": 93.3064,
+      "anyAI": 93.3064,
+      "intensity": 0.49497510589227794,
+      "disagreement": 2.3,
+      "lines": 8,
+      "highlighted": 8,
+      "bands": {
+        "human": 0,
+        "light": 0,
+        "moderate": 8,
+        "generated": 0,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {}
+    },
+    {
+      "id": "C15",
+      "label": "generated",
+      "polished": false,
+      "verdict": "Moderately AI-Assisted",
+      "headline": 82.3315,
+      "anyAI": 82.3315,
+      "intensity": 0.2960726010745909,
+      "disagreement": 11.9,
+      "lines": 7,
+      "highlighted": 7,
+      "bands": {
+        "human": 0,
+        "light": 0,
+        "moderate": 7,
+        "generated": 0,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {}
+    },
+    {
+      "id": "C16",
+      "label": "generated",
+      "polished": false,
+      "verdict": "Moderately AI-Assisted",
+      "headline": 93.5391,
+      "anyAI": 93.5391,
+      "intensity": 0.21792649227428573,
+      "disagreement": 19.6,
+      "lines": 7,
+      "highlighted": 7,
+      "bands": {
+        "human": 0,
+        "light": 0,
+        "moderate": 7,
+        "generated": 0,
+        "uncertain": 0,
+        "excluded": 0
+      },
+      "logOdds": {}
+    }
+  ]
+}

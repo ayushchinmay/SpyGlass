@@ -1,6 +1,6 @@
 import { test, expect, type Page, type Locator } from '../../frontend/node_modules/@playwright/test'
-import { avg, fixtures, legacy, measured, persist, round, site, styles,
-  type Detection, type Fixture, type Revision } from './corpus'
+import { avg, fixtures, legacy, paired, pairedManifest, modelFiles, measured, persist, round, site, styles,
+  casualFixtures, strictFixtures, type Detection, type Fixture, type Revision } from './corpus'
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const editor = (page: Page) => page.getByLabel('Document text', { exact: true })
@@ -31,6 +31,9 @@ async function readScores(page: Page, item: Fixture): Promise<Detection> {
       displayed:parse(get('.score-gauge strong')?.textContent),
       exact:parse(ring?.getAttribute('data-score')),
       binary:parse(get('.score-area')?.getAttribute('data-binary')),
+      extent:parse(get('.score-area')?.getAttribute('data-extent')),
+      mode:get('.score-area')?.getAttribute('data-mode'),
+      probabilities:Array.from(el.querySelectorAll('.class-probs meter'),m => (m as HTMLMeterElement).value),
       intensity:parse(metrics[0]?.textContent), disagreement:parse(metrics[1]?.textContent),
       engines:Array.from(el.querySelectorAll('.engine-row summary'), node => ({
         name:node.querySelector('.engine-name')?.textContent || '',
@@ -50,6 +53,20 @@ async function readScores(page: Page, item: Fixture): Promise<Detection> {
   }))
   const headline = legacy ? card.displayed : round(card.exact * 100)
   const anyAI = legacy ? card.displayed : round(card.binary * 100)
+  if (paired) {
+    await expect(button(page,'Analysis model settings')).toContainText('SG-3.0 Neural')
+    await expect(page.getByRole('group',{name:'Writing register'})).toBeVisible()
+    expect(card.probabilities).toHaveLength(4)
+    expect(card.probabilities.reduce((s,p)=>s+p,0)).toBeCloseTo(1,6)
+    expect(1-card.probabilities[0]).toBeCloseTo(card.binary,6)
+    expect(Math.abs(card.intensity - anyAI)).toBeLessThanOrEqual(1)
+    expect(card.mode).toBe('strict')
+    expect(card.exact).toBeCloseTo(Math.max(card.extent,card.binary),7)
+    if(card.binary>=.35) expect(card.verdict).not.toBe('Human Written')
+    if(card.binary>=.65 || card.extent>=.50)
+      expect(['Moderately AI-Assisted','AI-Generated']).toContain(card.verdict)
+    card.intensity=card.extent
+  }
   expect(['Human Written','Lightly AI-Assisted','Moderately AI-Assisted','AI-Generated','Inconclusive']).toContain(card.verdict)
   for (const value of [headline, anyAI, card.disagreement, card.displayed, card.intensity * 100]) {
     expect(value).toBeGreaterThanOrEqual(0)
@@ -60,7 +77,7 @@ async function readScores(page: Page, item: Fixture): Promise<Detection> {
   expect(card.scores.length).toEqual(spans.length)
   const logOdds = Object.fromEntries(card.engines.filter(row => Number.isFinite(row.contribution))
     .map(row => [row.name,row.contribution]))
-  for (const name of ['Word patterns','Character patterns','Sentence structure']) expect(logOdds).toHaveProperty(name)
+  if (!paired) for (const name of ['Word patterns','Character patterns','Sentence structure']) expect(logOdds).toHaveProperty(name)
   const bands = { human:0, light:0, moderate:0, generated:0, uncertain:0, excluded:0 }
   const mapping = {sage:'human',gold:'light',orange:'moderate',coral:'generated',neutral:'uncertain',excluded:'excluded'} as const
   const generated:number[] = [], human:number[] = []
@@ -175,6 +192,7 @@ async function runStyles(page:Page, row:Fixture, score:number, out:Revision[]) {
 async function topEdit(page:Page, row:Fixture, score:number, out:Revision[]) {
   await page.locator('.tabs button').filter({hasText:/^Humanize$/}).click()
   await page.locator('.suggestion').or(page.getByText('No more suggestions',{exact:true})).first().waitFor()
+  if (paired) await page.locator('.suggestion .delta-pending').first().waitFor({state:'hidden'})
   const apply = page.locator('.suggestion').filter({has:button(page,'Apply')}).first()
   if (!await apply.count()) return // Missing coverage is reported and fails the quality gate.
   let preview:number|undefined
@@ -226,11 +244,51 @@ test('@functional offline writing and detector matrix', async ({page,context}) =
     await page.goto(server.url)
     await button(page,'Offline ready').waitFor({timeout:30000})
     await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller))
+    if (paired) {
+      expect(page.viewportSize()?.width).toBe(Number(test.info().project.name))
+      await button(page,'Analysis model settings').click()
+      await page.getByLabel('SG-3.0 model files').setInputFiles(modelFiles)
+      await page.getByText(/Verified for offline use/).first().waitFor({timeout:120000})
+      await expect(page.locator('input[name=detector][value=paired]')).toBeChecked()
+    }
     await context.setOffline(true)
+    // Chromium can report navigator.onLine=true for loopback pages. Also stop
+    // the static origin and drop open sockets before reloading from cache.
+    if (paired) server.close()
     await page.reload()
+    if (paired) {
+      const installed = await page.evaluate(async () => {
+        const root = new URL('.', document.baseURI).href
+        const scope = localStorage.getItem('spyglass-paired:' + root + ':active')
+        if (!scope) throw Error('No active neural model after offline reload')
+        const cache = await caches.open(scope)
+        const metadata = await cache.match(new URL('paired-local/manifest.json',root).href)
+        if (!metadata) throw Error('Missing offline model manifest')
+        const digest = await crypto.subtle.digest('SHA-256',await metadata.arrayBuffer())
+        return Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')
+      })
+      expect(installed).toBe(pairedManifest)
+    }
     await page.locator('.score-area').waitFor()
+    const probes:Detection[]=[]
+    if(paired){
+      for(const item of [...strictFixtures(),...casualFixtures()]){
+        await paste(page,item.text)
+        const result=await readScores(page,item)
+        probes.push(result)
+        console.log(test.info().project.name,item.id,result.verdict,result.headline)
+        if(item.id==='S04'){
+          await paste(page,item.text.split('\n')[0])
+          const clean=await readScores(page,item)
+          expect(clean.anyAI).toBe(result.anyAI)
+          expect(clean.headline).toBe(result.headline)
+          expect(clean.verdict).toBe(result.verdict)
+        }
+      }
+    }
     for (const item of fixtures) {
       await test.step(item.id,async () => {
+        const start = Date.now()
         await paste(page,item.text)
         const baseline = await readScores(page,item)
         cases.push(baseline)
@@ -238,16 +296,33 @@ test('@functional offline writing and detector matrix', async ({page,context}) =
           await runStyles(page,item,baseline.headline,rewrites)
           await topEdit(page,item,baseline.headline,rewrites)
         }
+        if (paired) console.log(test.info().project.name,item.id,baseline.verdict,Date.now()-start,'ms')
       })
     }
     if (!legacy) await directEdit(page)
+    if (paired) {
+      await paste(page, 'The library will open on Friday after the painters finish the stairs.')
+      await expect(page.locator('.score-area h2')).toHaveText('Inconclusive')
+    }
     expect(errors).toEqual([])
     expect(cases).toHaveLength(30)
     expect(rewrites.filter(r => r.edit !== 'Humanize')).toHaveLength(50)
-    persist(cases,rewrites)
+    persist(cases,rewrites,probes)
   } finally { server.close() }
 })
 
+if(paired){
+  test('@quality Strict detects the four reported AI examples',()=>{
+    const rows=measured().probes.filter(r=>r.id.startsWith('S'))
+    expect(rows.map(r=>r.id)).toEqual(['S01','S02','S03','S04'])
+    for(const r of rows) expect.soft(['Lightly AI-Assisted','Moderately AI-Assisted','AI-Generated'],r.id).toContain(r.verdict)
+  })
+  test('@quality at least 75% of new casual AI samples receive alerts',()=>{
+    const rows=measured().probes.filter(r=>r.id.startsWith('C'))
+    expect(rows).toHaveLength(16)
+    expect(rows.filter(r=>!['Human Written','Inconclusive'].includes(r.verdict)).length/rows.length).toBeGreaterThanOrEqual(.75)
+  })
+}
 test('@quality human verdicts and polished narrative scores', () => {
   const {cases,summary} = measured()
   expect.soft(summary.humanCorrect).toBeGreaterThanOrEqual(9)

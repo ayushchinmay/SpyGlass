@@ -12,6 +12,11 @@ export type Engine = {
   detail: string; raw?: number | null
 }
 export type Report = {
+  sensitivity?: import('./local/pairedCore').Mode
+  provisional?:boolean
+  extent?:number
+  instantBase?:{band:Band; involvement:number|null; confidence:Tier}
+  paired?: import('./local/pairedCore').Paired
   involvement?: number | null; span_fraction?: number | null
   id: string; score: number; intensity: number; band: Band; confidence: Tier; calibrated: boolean
   words: number; lines: Line[]; engines: Engine[]; warnings: string[]; elapsed_ms: number
@@ -43,7 +48,7 @@ export type Synonyms = {
 }
 export type Style = 'creative' | 'concise' | 'technical' | 'academic' | 'conversational'
 export const standalone = import.meta.env.VITE_STANDALONE === 'true'
-export type Provider = 'ollama' | 'llamacpp' | 'rules' | 'browser'
+export type Provider = 'ollama' | 'llamacpp' | 'rules'
 export type Config = { provider: Provider; model: string; port: number; engines: string[]; history: boolean }
 export type Doc = { title: string; text: string; example?: boolean }
 export type Notify = (message: string, error?: boolean) => void

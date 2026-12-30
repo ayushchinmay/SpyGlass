@@ -1,4 +1,4 @@
-import type { Options, Style, Suggestion } from '../api'
+import type { Options, Style, Suggestion, Line } from '../api'
 import { plain, styles, contractions, regional, type Glossary } from './editingLexicon'
 import { discourse, reviseStructure } from './editingStructure'
 export { lookup } from './editingDictionary'
@@ -299,4 +299,20 @@ export function humanizeSelection(text: string, voice: Voice, options: Options) 
       output = output.slice(0, edit.start) + edit.replacement + output.slice(edit.end)
   }
   return output
+}
+
+/** Offer sentence edits where the active report places the most evidence.
+ * Recheck against the full document separately, including quotes that cross
+ * a line boundary. Never send background requests to a rewrite provider. */
+export function focusedRules(lines: Line[], options: Options, whitelist: string[] = []) {
+  const edits: Suggestion[] = []
+  for (const line of lines.slice(0, 4)) {
+    if (line.words < 6 || line.text.length > 1200) continue
+    const replacement = humanizeSelection(line.text, { ...defaultVoice, whitelist }, options)
+    if (line.text !== replacement) edits.push({
+      start: line.start, end: line.end, original: line.text, replacement,
+      category: 'Sentence edit', reason: 'Review the wording and rhythm of this flagged sentence together.',
+    })
+  }
+  return edits
 }

@@ -27,7 +27,7 @@ export function Drawer({ title, icon: Icon, close, children }: {
     el.showModal()
     return () => el.close()
   }, [])
-  return <dialog ref={dialog} aria-label={title} onCancel={close} className="drawer"
+  return <dialog ref={dialog} aria-label={title} onCancel={e => { e.stopPropagation(); close() }} className="drawer"
     onMouseDown={e => { if (e.target === dialog.current && e.clientX < e.currentTarget.getBoundingClientRect().left) close() }}>
     <div className="drawer-head"><Icon /><h2>{title}</h2><IconButton label="Close" icon={X} onClick={close} /></div>
     <div className="drawer-body">{children}</div>

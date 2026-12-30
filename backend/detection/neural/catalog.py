@@ -14,6 +14,12 @@ class Snapshot:
 
 
 SNAPSHOTS = {
+    "smol-large-base": Snapshot(
+        "HuggingFaceTB/SmolLM2-1.7B", "effd688a12921b4cc83e3312b6feb579f70f9c71",
+        3422777952, "1193528982f4ac0c0b707ce36fd7dc03a0ef6f3e1a432deb886dce2e90c300c0", 4.5),
+    "smol-large-instruct": Snapshot(
+        "HuggingFaceTB/SmolLM2-1.7B-Instruct", "31b70e2e869a7173562077fd711b654946d38674",
+        3422777952, "f55217be716b6a997b97b9d8d7eb6fad02e00858f5010ec24f64603c3a98a0e8", 4.5),
     "desklib": Snapshot(
         "desklib/ai-text-detector-v1.01", "5fdea974cd4287c61674951ec78803aa274e2fb7",
         1736100972, "c024a1704c65f5a4bffeda58745c58fc0ed67d6ca07b158b068a257238815265", 3.5),
@@ -49,8 +55,10 @@ ENGINES = {
                        "CC BY-NC-SA 4.0", ("editlens",)),
     "fastdetect": Engine("Fast-DetectGPT", "SmolLM2 · conditional probability curvature and token ranks",
                          "Apache-2.0", ("smol-base",)),
-    "binoculars": Engine("Binoculars", "SmolLM2 · next-token loss ratio and token ranks",
+    "binoculars": Engine("Binoculars", "SmolLM2 135M · next-token loss ratio and token ranks",
                          "Apache-2.0", ("smol-base", "smol-instruct")),
+    "binoculars17": Engine("Binoculars 1.7B", "SmolLM2 base + instruct · zero-shot loss ratio and curvature",
+                           "Apache-2.0", ("smol-large-base", "smol-large-instruct")),
     "style": Engine("StyleDistance", "Compare style with verified human references", "MIT", ("style",)),
     "luar": Engine("LUAR-CRUD", "Compare multi-passage writing style", "Apache-2.0", ("luar",)),
     "modernbert": Engine("ModernBERT", "Requires your own fine-tuned binary classifier",

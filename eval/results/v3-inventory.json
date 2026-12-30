@@ -1,0 +1,120 @@
+{
+  "packages": 40,
+  "binaries": {
+    "assets/ort-wasm-simd-threaded.asyncify-AkdHdxrx.wasm": {
+      "bytes": 28747738,
+      "notice": "THIRD_PARTY_NOTICES.txt",
+      "sha256": "ca319e9539cd0f1e291cf56074760121eaf39650f5dbf84b6e52c07f4b2944ec"
+    },
+    "dictionary/english-v1.bin": {
+      "bytes": 6494950,
+      "notice": "dictionary/NOTICES.txt",
+      "sha256": "509707531c352c03dbfa45cc5d78b9d22fdfb264cb2d88e3ebd284d6b6562f82"
+    },
+    "model/spyglass.bin": {
+      "bytes": 6685632,
+      "notice": "model/NOTICE.txt",
+      "sha256": "d0a341b8f7b401e5d42e1e09f58f4ef8d6e051e737d316b0535b783801586141"
+    },
+    "optional-models/maa.bin": {
+      "bytes": 2632160,
+      "notice": "optional-models/MODEL_LICENSE.txt",
+      "sha256": "852e711b4fe2d054c8f80e546976dd58ce0ef3dcc2f81924662f6184abfe0b1e"
+    }
+  },
+  "fitting_sources": {
+    "GRADTEX": "elisabeth-pl-pl/GRADTEX",
+    "BEEMO": "toloka/beemo",
+    "Re3": "Re3-Sci",
+    "MAABench": "ming9999/maabench",
+    "UltraFeedback": "openbmb/UltraFeedback",
+    "OASST": "OpenAssistant/oasst1",
+    "SciDet": "SpeedAI-Lab/SciDet-Bench",
+    "Ghostbuster": "polsci/ghostbuster-essay-cleaned",
+    "LocalQwen": "Qwen/Qwen3.5-4B"
+  },
+  "article_versions": {
+    "http://creativecommons.org/licenses/by/3.0/": 196,
+    "http://creativecommons.org/licenses/by/4.0/": 1143
+  },
+  "research_only": {
+    "3A": {
+      "version": "SG-3.0-ONNX",
+      "files": {
+        "model.onnx": {
+          "size": 119349950,
+          "sha256": "9e8bdfd8174547edf38d5448a33f4be14fedc9c6c57f704fdfe773fbc0127369"
+        },
+        "tokenizer.json": {
+          "size": 8656624,
+          "sha256": "5124ef2ead1a10a717703bc436de7f353da76d6340e4587719b42b1693707964"
+        },
+        "tokenizer_config.json": {
+          "size": 231,
+          "sha256": "6159e78c75c810d5f5edb090fe560f1a55b5c84e4fffb67c810e8437dd117ab5"
+        },
+        "calibration.json": {
+          "size": 633,
+          "sha256": "2cc463ed77b24e7772c802ea84a3d904b99a8ceb8f4043905bffc4964bba91e2"
+        }
+      },
+      "revision": "4b419818330868dff6a60ad3e6b1c730f8b8c0c6",
+      "license": "CC BY-NC 4.0",
+      "distribution": "Local research only"
+    },
+    "3B": {
+      "version": "SG-3.0-ONNX",
+      "files": {
+        "model.onnx": {
+          "size": 119349950,
+          "sha256": "459680ba3c4fe227c89da7cae91c8bbc9a5cb85ddcf3efb385cbf7c197267876"
+        },
+        "tokenizer.json": {
+          "size": 8656624,
+          "sha256": "5124ef2ead1a10a717703bc436de7f353da76d6340e4587719b42b1693707964"
+        },
+        "tokenizer_config.json": {
+          "size": 231,
+          "sha256": "6159e78c75c810d5f5edb090fe560f1a55b5c84e4fffb67c810e8437dd117ab5"
+        },
+        "calibration.json": {
+          "size": 634,
+          "sha256": "eb932fb78564fc9bc6b97ee4bd3f4cb0e55908d3f8e1708cbe3bf9c9a53dcdd0"
+        }
+      },
+      "revision": "4b419818330868dff6a60ad3e6b1c730f8b8c0c6",
+      "license": "CC BY-NC 4.0",
+      "distribution": "Local research only",
+      "localization": "paragraph-v1"
+    },
+    "3C": {
+      "version": "SG-3.0-ONNX",
+      "files": {
+        "model.onnx": {
+          "size": 119349950,
+          "sha256": "c3db22c20ef0cc3bc44acf7cdf1eccb1d3393aef2419e95d5452a74cb845e40a"
+        },
+        "tokenizer.json": {
+          "size": 8656624,
+          "sha256": "5124ef2ead1a10a717703bc436de7f353da76d6340e4587719b42b1693707964"
+        },
+        "tokenizer_config.json": {
+          "size": 231,
+          "sha256": "6159e78c75c810d5f5edb090fe560f1a55b5c84e4fffb67c810e8437dd117ab5"
+        },
+        "calibration.json": {
+          "size": 634,
+          "sha256": "bcd94fa8c72049568ebd4c13d17c2e88805704a4593e72c5421b992093865825"
+        }
+      },
+      "revision": "4b419818330868dff6a60ad3e6b1c730f8b8c0c6",
+      "license": "CC BY-NC 4.0",
+      "distribution": "Local research only",
+      "localization": "paragraph-v1",
+      "preprocessing": "clean-v1"
+    }
+  },
+  "unknown_assets": [],
+  "publication_authorized": false,
+  "limitations": "Build inventory only. No license clearance or redistribution permission is implied."
+}

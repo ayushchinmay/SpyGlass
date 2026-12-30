@@ -25,6 +25,7 @@ Histogram and human baseline are fractions of sentences for 1–9,10–19,20–2
 
 * GET /api/thesaurus?q=word%20or%20phrase returns {query,groups:[{pos,tone,words:[{word,overused:boolean}]}],source:string}.
 * POST /api/humanize/suggest {text,profile_id?,options?:{contractions?:boolean,casual?:boolean,region?:"US"|"UK"|"keep",relaxed?:boolean}} returns {suggestions:[{start,end,original,replacement:string|null,reason,category}]}. Null is writing advice. Empty string deletes.
+* POST /api/models/test {provider:"ollama"|"llamacpp",model:string,port:number} checks loopback metadata only via /api/show or /props and returns {context:number}. This endpoint rejects extra fields, including manuscript text.
 * POST /api/paraphrase/stream {text,profile_id?,style:"creative"|"concise"|"technical"|"academic"|"conversational",provider?:"ollama"|"llamacpp"|"rules",model?:string,port?:number,phrase?:boolean} streams {type:"token",text} then {type:"done",provider} or {type:"error",message}. Default ollama qwen3.5:4b port 11434, llama.cpp 8080. Rules explicitly labeled limited. Rescan candidate with save false.
 * POST /api/import multipart field file returns {text,title}. TXT, MD, DOCX, PDF.
 

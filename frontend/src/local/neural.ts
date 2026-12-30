@@ -125,11 +125,11 @@ export async function enhance(report: Report, signal?: AbortSignal) {
   signal?.throwIfAborted()
   const original = report.lines.filter(line => !line.excluded && line.words)
   if (original.reduce((n, line) => n + line.words, 0) < 80 || report.engines[0]?.score == null) {
-    report.warnings.push('The neural diagnostic needs at least 80 original words of supported English prose.')
+    report.warnings.push('The Desklib second opinion needs at least 80 original words of supported English prose.')
     return
   }
   if (pending) {
-    report.warnings.push('The optional neural detector was busy. Only the statistical model ran.')
+    report.warnings.push('Desklib was busy. The scan completed without its second opinion.')
     return
   }
   const start = performance.now()
@@ -150,7 +150,7 @@ export async function enhance(report: Report, signal?: AbortSignal) {
     report.engines.push({
       id: 'desklib', name: 'Desklib DeBERTa', score: r.score, raw: r.score, weight: 0, contribution: 0,
       detail: 'Experimental binary classifier · ' + r.device + ' · ' + scopeText +
-        '. Frequent false positives on human prose. This uncalibrated score has no effect on involvement, highlights or verdict.',
+        '. Human responses to prompts are especially prone to false alerts. This uncalibrated score has no effect on involvement, highlights or verdict.',
     })
   } catch (error) {
     signal?.throwIfAborted()

@@ -6,7 +6,7 @@ export type Installed = Record<Desktop, string[]>
 export const ports = { ollama: 11434, llamacpp: 8080 } as const
 const hosts = { ollama: 'http://localhost:11434', llamacpp: 'http://localhost:8080' }
 const names = { ollama: 'Ollama', llamacpp: 'llama.cpp' }
-const unsupported = 'Use a trusted, offline local server with cloud features disabled. If the browser blocks access, use Rules.'
+const unsupported = 'Check local network permission and CORS in Settings or choose Fast Offline Rules (Basic).'
 const discoveryTimeout = 4500
 
 export function desktop(provider: string): provider is Desktop {
@@ -60,7 +60,8 @@ async function list(provider: Desktop, signal: AbortSignal): Promise<string[]> {
   const result = new Set<string>()
   for (const row of records) {
     const name = ollama ? row?.name ?? row?.model : row?.id
-    if (!localName(name) || row?.remote_host || row?.remote_model) continue
+    if (!localName(name) || row?.remote_host || row?.remote_model ||
+        /(?:^|[\/_.:-])(?:embedding|embed|embeddings|rerank|reranker)(?:$|[\/_.:-])/i.test(name)) continue
     result.add(name)
     if (result.size >= 512) break
   }
@@ -80,6 +81,10 @@ export async function discover(signal: AbortSignal): Promise<Installed> {
 
 export async function verifyDesktop(config: Pick<Config, 'model' | 'port'>, provider: Desktop, signal: AbortSignal) {
   const { model, port } = config
+  if (!standalone) {
+    const result = await api<{ context: number }>('models/test', { provider, model, port }, signal)
+    return result.context
+  }
   if (!localName(model) || port !== ports[provider] || !(await list(provider, signal)).includes(model))
     throw Error('Choose an installed local model in Settings. No writing was sent.')
   if (provider === 'ollama') {
@@ -88,6 +93,8 @@ export async function verifyDesktop(config: Pick<Config, 'model' | 'port'>, prov
     if (!info || info.remote_host || info.remote_model || !['gguf','safetensors'].includes(format)
         || !info.model_info || typeof info.model_info !== 'object' || !Object.keys(info.model_info).length)
       throw Error('Ollama did not confirm local weights. No writing was sent.')
+    if (Array.isArray(info.capabilities) && !info.capabilities.includes('completion'))
+      throw Error('Select a text generation model. No writing was sent.')
     return 4096
   }
   const props = await metadata(provider, '/props', signal)

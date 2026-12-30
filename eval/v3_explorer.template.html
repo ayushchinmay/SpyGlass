@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>SpyGlass · Reliability explorer</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:28px 4vw 48px;max-width:1240px;background:#f5f5ef;color:#192e2e;font:15px/1.5 system-ui,sans-serif}
+header,nav,.row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}header{font-size:20px;font-weight:750}
+.tag{font-size:12px;background:#ffeac8;color:#744019;padding:6px 13px;border-radius:30px}
+h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.045em;line-height:1.08;margin:38px 0 10px}h2{font-size:20px;letter-spacing:-.03em;margin:0}
+p{margin:.45em 0 1em;color:#506360;max-width:84ch}nav{justify-content:start;margin:24px 0;align-items:end}
+label{font-size:13px;font-weight:640;min-width:152px}select{display:block;max-width:100%;width:100%;padding:10px;background:white;color:inherit;border:1px solid #c9d7d1;border-radius:9px;font:inherit;margin-top:5px}
+label:last-child{flex:1;min-width:min(100%,285px)}main{display:grid;gap:14px}section{border:1px solid #dfe4dc;background:#fffefa;border-radius:16px;padding:clamp(16px,2.5vw,28px);min-width:0}
+.stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));margin:18px 0}
+.stat{background:#f3f5f0;border-radius:10px;padding:16px;font-size:13px}.stat b{display:block;font-size:29px;letter-spacing:-.04em}
+small{font-size:12px;color:#526862}strong{color:#006b5c}.scroll{overflow:auto}table{min-width:700px;width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:right;font-size:14px}
+th,td{padding:11px 8px;border-bottom:1px solid #e4eae5}th{font-size:12px;color:#526862}th:first-child{text-align:left}td{min-width:88px}i{display:block;border-radius:4px;background:#168377;height:6px;max-width:100%;margin:5px 0 0 auto}
+.wrong{background:#c65a2f}.selected{background:#eaf5ee}footer{margin-top:24px;color:#506360}a{color:#006a5a}
+</style></head>
+<body><header>SpyGlass <span class="tag">Private research · Release on hold</span></header>
+<h1>Where does the detector miss?</h1>
+<p>Compare the same writing under three settings. Inspect missed AI writing, false alerts on human prose and the share of decisions the model left open. Each result comes from a local FP32 model.</p>
+<nav aria-label="Compare results">
+<label>Model<select id="model"><option>3A</option><option>3B</option><option selected>3C</option></select></label>
+<label>Sensitivity<select id="mode"><option value="strict">Strict</option><option value="balanced">Balanced</option><option value="conservative">Conservative</option></select></label>
+<label>Writing sample<select id="group"></select></label></nav>
+<main aria-live="polite">
+<section><div class="row"><h2 id="title"></h2><small id="counts"></small></div><div class="stats" id="stats"></div>
+<p id="gate"></p><small>Eligible results use supported English with at least 80 assessed words. A dash means the sample has no relevant examples. The rate of false alerts uses only human inputs. Recall uses only known AI-involved inputs.</small></section>
+<section><h2>How sensitivity changes the result</h2><p>All-input rates include short texts. Exact counts the correct label across every reference class in this sample.</p>
+<div class="scroll"><table><thead><tr><th>Mode</th><th>Eligible<br>human FPR</th><th>All human<br>FPR</th><th>Abstain<br>all</th><th>Any AI<br>eligible</th><th>Any AI<br>all</th><th>Exact<br>eligible</th><th>Exact<br>all</th></tr></thead><tbody id="summary"></tbody></table></div></section>
+<section><h2>Where the verdicts went</h2><p>Read each row from left to right. Bars show the fraction of that reference class assigned to each verdict. Teal marks the correct class. Counts include ineligible texts.</p>
+<div class="scroll"><table><thead><tr><th>Actual writing</th><th>Human</th><th>Light</th><th>Moderate</th><th>Generated</th><th>Inconclusive</th></tr></thead><tbody id="confusion"></tbody></table></div></section>
+</main><footer>3A is the initial model. 3B emphasizes edit depth. 3C adds informal edits, casual generation and older GPT examples. These models reuse benchmark data for comparisons. Results cannot establish authorship. See the <a href="V3_AUDIT.md">research audit</a> for the limits.</footer>
+<script>
+const all=/*aggregate*/{}
+const el=id=>document.getElementById(id)
+const group=el('group'),mode=el('mode'),model=el('model')
+const names=['Human','Light','Moderate','Generated']
+const labels={strict:'Strict',balanced:'Balanced',conservative:'Conservative'}
+const percent=r=>r&&r.n?(r.rate*100).toFixed(2)+'%':'—'
+const num=n=>n.toLocaleString('en-US')
+const fields=['eligible_fpr','overall_fpr','abstention','eligible_any_ai_recall','any_ai_recall','eligible_exact_class_recall','exact_class_recall']
+function show(){
+ const source=all[model.value],r=source[mode.value].matrix[group.value],g=source[mode.value].checks[group.value]
+ el('title').textContent=group.value.replaceAll('_',' ')
+ el('counts').textContent=num(r.eligible)+' eligible · '+num(r.n)+' total'
+ el('stats').innerHTML=[['Human false alerts',r.eligible_fpr],['Any AI detected',r.eligible_any_ai_recall],['Exact classification',r.eligible_exact_class_recall],['Abstained',r.eligible_abstention]].map(([label,x])=>'<div class="stat">'+label+'<b>'+percent(x)+'</b><small>'+(x&&x.n?num(x.k)+' of '+num(x.n)+' eligible':'No relevant cases')+'</small></div>').join('')
+ el('gate').textContent=(g?'Check '+g.status.toUpperCase()+' · '+g.metric.replaceAll('_',' ')+' '+g.operator+' '+(g.metric.includes('auc')?g.target:(100*g.target).toFixed(1)+'%')+'. ':'')+(r.auc!=null?'ROC-AUC '+r.auc.toFixed(4)+' after sensitivity adjustment and '+r.raw_auc.toFixed(4)+' before.':'')
+ el('summary').innerHTML=Object.keys(labels).map(k=>'<tr class="'+(mode.value===k?'selected':'')+'"><th>'+labels[k]+'</th>'+fields.map(f=>'<td>'+percent(source[k].matrix[group.value][f])+'</td>').join('')+'</tr>').join('')
+ el('confusion').innerHTML=r.confusion.map((row,i)=>{const total=row.reduce((a,b)=>a+b,0); return '<tr><th>'+names[i]+' · '+num(total)+'</th>'+row.map((n,j)=>'<td>'+num(n)+'<i class="'+(i===j?'':'wrong')+'" style="width:'+(total?100*n/total:0)+'%"></i></td>').join('')+'</tr>'}).join('')
+}
+function choices(){
+ const selected=group.value
+ group.replaceChildren(...Object.keys(all[model.value].strict.matrix).map(k=>new Option(k.replaceAll('_',' '),k)))
+ group.value=all[model.value].strict.matrix[selected]?selected:'GRADTEX'
+ show()
+}
+mode.onchange=group.onchange=show;model.onchange=choices;choices()
+</script></body></html>

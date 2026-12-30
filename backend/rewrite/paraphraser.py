@@ -156,6 +156,9 @@ def _messages(text: str, style: str, phrase: bool, voice: dict) -> list[dict]:
     def take(field, count, length):
         return [str(item)[:length] for item in voice.get(field, [])[:count]]
 
+    if voice.get("traits"):
+        # Only computed statistics go into instructions. User prose stays in JSON.
+        system += " Author targets. " + ". ".join(take("traits", 3, 90)) + ". Use profile.examples for tone only."
     data = {
         "profile": {
             "domain": str(voice.get("notes", ""))[:240],
@@ -181,6 +184,8 @@ async def _verify_local(client: httpx.AsyncClient, ollama: bool, model: str) -> 
                 or not info.get("model_info") or not isinstance(info.get("details"), dict)
                 or str(info["details"].get("format", "")).lower() not in {"gguf", "safetensors"}):
             raise ValueError("Ollama did not confirm local model weights. No prose was sent.")
+        if isinstance(info.get("capabilities"), list) and "completion" not in info["capabilities"]:
+            raise ValueError("Select a text generation model. No writing was sent.")
         return 4096
     r = await client.get("/props")
     r.raise_for_status()
@@ -190,6 +195,33 @@ async def _verify_local(client: httpx.AsyncClient, ollama: bool, model: str) -> 
         raise ValueError("llama.cpp must serve a local model file in single-model mode.")
     settings = props.get("default_generation_settings", {})
     return min(8192, int(settings.get("n_ctx", 4096)))
+
+
+def _local_settings(provider: str, model: str | None, port: int | None):
+    ollama = provider == "ollama"
+    if port is None:
+        port = 11434 if ollama else 8080
+    if type(port) is not int or not 1024 <= port <= 65535:
+        raise ValueError("Choose a local port from 1024 to 65535.")
+    model = (model or ("qwen3.5:4b" if ollama else "local")).strip()
+    if (not re.fullmatch(r"[\w.-]+(?:/[\w.-]+){0,2}(?::[\w.+-]+)?", model, re.ASCII)
+            or ".." in model or "cloud" in model.lower() or len(model) > 160):
+        raise ValueError("Choose a local model name. URLs and cloud models are disabled.")
+    return ollama, model, port
+
+
+async def check_connection(provider: str, model: str, port: int) -> int:
+    """Metadata preflight only. Never submit the open document or load a model."""
+    ollama, model, port = _local_settings(provider, model, port)
+    try:
+        async with httpx.AsyncClient(base_url=f"http://127.0.0.1:{port}", trust_env=False,
+                                     follow_redirects=False, timeout=4) as client:
+            context = await _verify_local(client, ollama, model)
+            if context < 2048:
+                raise ValueError("Use a local context window of at least 2048 tokens.")
+            return context
+    except (httpx.HTTPError, TypeError, AttributeError, json.JSONDecodeError) as exc:
+        raise ValueError("Server unavailable or invalid model metadata. Check the local port and model.") from exc
 
 
 def _chunks(text: str, limit: int):
@@ -282,15 +314,7 @@ async def paraphrase(text: str, style: str, provider: str = "ollama", model: str
     if provider == "rules":
         yield _rule_rewrite(text, style, voice)
         return
-    ollama = provider == "ollama"
-    if port is None:
-        port = 11434 if ollama else 8080
-    if type(port) is not int or not 1024 <= port <= 65535:
-        raise ValueError("Choose a local port from 1024 to 65535.")
-    model = (model or ("qwen3.5:4b" if ollama else "local")).strip()
-    if (not re.fullmatch(r"[\w.-]+(?:/[\w.-]+){0,2}(?::[\w.+-]+)?", model, re.ASCII)
-            or ".." in model or "cloud" in model.lower() or len(model) > 160):
-        raise ValueError("Choose a local model name. URLs and cloud models are disabled.")
+    ollama, model, port = _local_settings(provider, model, port)
     try:
         async with httpx.AsyncClient(base_url=f"http://127.0.0.1:{port}", trust_env=False,
                                      follow_redirects=False, timeout=httpx.Timeout(180, connect=3)) as client:

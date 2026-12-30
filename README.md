@@ -4,6 +4,18 @@
 
 SpyGlass is an offline writing studio for English prose. Paste a draft, see which sentences drew the detector's attention, inspect the evidence and try a revision. The default tools run in the browser. There is no account, API key or inference server to set up.
 
+## Local 3.0 research build
+
+**Publication is on hold.** The public links above point to 2.3. This working tree adds a paired-edit transformer, three sensitivity settings, a register control and protected selection edits. Read the [release audit](docs/V3_AUDIT.md), [earlier comparison](docs/V3_RESULTS.md), [three-mode results](eval/results/v3-modes-3c.md) and [small external comparison](docs/V3_COMPARISON.md) before interpreting a score.
+
+1. Use the existing local build or install the locked packages with `npm --prefix frontend ci` and build with `npm --prefix frontend run build:pages`.
+2. Double-click [SpyGlass Local.cmd](SpyGlass%20Local.cmd) on Windows or run `python scripts/preview_v3.py` with Python 3.10 or newer. This serves only the static browser build on your computer at [127.0.0.1:8730](http://127.0.0.1:8730/). Close the console to stop. The app can reload offline once cached.
+3. **Strict** is the default sensitivity. A quick statistical scan works immediately. For local researchers with an authorized export, open **Settings → Import SG-3.0 files** and select all five files under `data/sg30/strict/export`. Neural becomes the primary detector in that browser. Switch back or remove it in Settings. The research weights and corpora are excluded from Git.
+4. Read **Review score** as a flag for closer review. In Strict it shows the higher of two values, the signal for any AI involvement and the adjusted editing intensity. A score of 70% does not mean 70% of the words were written by AI. Use **Engine breakdown** to see the underlying measurements. Switch between Strict, Balanced and Conservative without running the model again.
+5. Select a phrase or a paragraph and choose **Humanize** to edit that selection. Undo restores it. For local neural editing, connect an already installed Ollama or llama.cpp model in Settings. Otherwise the five styles use basic offline rules. Review the highlighted changes and check the meaning yourself.
+
+See the [plan and data gaps](docs/V3_PLAN.md), [training and scoring steps](scripts/sg3-research.md), [browser test protocol](tests/e2e/README.md) and [research license notice](frontend/public/model/SG3-RESEARCH.txt). The rest of this README describes the 2.3 public preview.
+
 **SG-2.3 is an experimental preview.** Human writing can trigger alerts, and edited or generated text often goes undetected. A score cannot prove authorship. Avoid using it to grade, accuse, hire or discipline people. The [source](LICENSE) is MIT. The bundled [detector](frontend/public/model/NOTICE.txt) and optional [model family classifier](MODEL_LICENSE) have separate noncommercial terms.
 
 [![SpyGlass editor with highlighted paragraphs, AI involvement, confidence and a clickable sentence heatmap](docs/dashboard.png)](https://ayushchinmay.github.io/SpyGlass/)
@@ -73,7 +85,7 @@ Lower false alerts came with **more missed AI writing**. On the fixed 30-passage
 
 ## Editing models and privacy
 
-The zero-download rules engine can simplify transitions, vary sentence rhythm, repair inconsistent spelling and suggest more direct verbs. **Settings** also supports a local Ollama or llama.cpp server and a compatible browser's built-in model. The optional Desklib detector downloads about 562 MB including its runtime. It provides an independent second opinion. Its high false alert rate in our test keeps it out of the verdict.
+The zero-download rules engine can simplify transitions, vary sentence rhythm, repair inconsistent spelling and suggest more direct verbs. This source build offers **Fast Offline Rules (Basic)** and [optional local Ollama or llama.cpp connections](docs/EDITING.md). It includes no neural rewrite weights. The optional Desklib detector downloads about 562 MB including its runtime. It provides an independent second opinion. Its high false alert rate in our test keeps it out of the verdict.
 
 The standard Pages app analyzes drafts locally. The host receives ordinary file requests. Optional downloads contact their providers during setup. Desktop generation sends selected text and any permitted profile context to the configured loopback service. Only use a trusted offline model server. Browser storage can be cleared or evicted. Keep independent copies of important drafts. See [editing and privacy](docs/EDITING.md).
 

@@ -634,5 +634,69 @@
     ],
     "words": 186,
     "sha256": "0bcc9488808963fd058a6dd2d3b1a62d8bdb8ef66d0792e3a33dd5600bcad11b"
+  },
+  {
+    "id": "S01",
+    "label": "generated",
+    "description": "Informal first-person training notes",
+    "polished": false,
+    "inputs": [
+      {
+        "source": "User-supplied screenshot transcription",
+        "url": "local-only"
+      }
+    ],
+    "words": 216,
+    "sha256": "0026ae645acf2cf5862a6fb38cc11a3f44691d494e85ec407030c0e7a240b756",
+    "suite": "strict",
+    "characters": 1115
+  },
+  {
+    "id": "S02",
+    "label": "generated",
+    "description": "Style-prompted informal training notes",
+    "polished": false,
+    "inputs": [
+      {
+        "source": "User-supplied screenshot transcription",
+        "url": "local-only"
+      }
+    ],
+    "words": 203,
+    "sha256": "397cf85be3f6e3c3c2c4239d41b5536a6ba5cf7bbac22b28824374f382964024",
+    "suite": "strict",
+    "characters": 1154
+  },
+  {
+    "id": "S03",
+    "label": "generated",
+    "description": "Technical commentary with contrast pairs",
+    "polished": false,
+    "inputs": [
+      {
+        "source": "User-supplied screenshot transcription",
+        "url": "local-only"
+      }
+    ],
+    "words": 209,
+    "sha256": "55f9c4766bb1364ee5d809b0cbdd3743878292131b4ec0f4b3baedd404f34953",
+    "suite": "strict",
+    "characters": 1303
+  },
+  {
+    "id": "S04",
+    "label": "generated",
+    "description": "Plain ChatGPT introduction with source URL",
+    "polished": false,
+    "inputs": [
+      {
+        "source": "User-supplied screenshot transcription",
+        "url": "local-only"
+      }
+    ],
+    "words": 85,
+    "sha256": "a0f6f75bf0305da7cc4b8f764627a9e574b21db03d1522b156ce3fb5c3bf49b6",
+    "suite": "strict",
+    "characters": 490
   }
 ]

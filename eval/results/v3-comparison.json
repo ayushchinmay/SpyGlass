@@ -1,0 +1,455 @@
+{
+  "endpoint": "https://huggingface.co/spaces/aaappp7878/ai-text-detector",
+  "revision": "2e3fe2e250298b5492f4f8581c262e4029aabcfd",
+  "inputs": "Six public-domain Gutenberg excerpts and six new ChatGPT drafts. No private text.",
+  "notes": "Use individual API labels. The host composite can invert the Fake label. Strict scores use PyTorch FP32.",
+  "results": [
+    {
+      "id": "D1",
+      "sha256": "7e05189faece78d8a31d560bee31904952a563706e6998309ac2e6aa98db2b12",
+      "source": "Chapman",
+      "truth": "human",
+      "external": {
+        "Hello-SimpleAI": {
+          "model": "Hello-SimpleAI/chatgpt-detector-roberta",
+          "label": "Human",
+          "confidence": 0.9959190487861633
+        },
+        "OpenAI RoBERTa": {
+          "model": "roberta-base-openai-detector",
+          "label": "Real",
+          "confidence": 0.9997918009757996
+        }
+      },
+      "strict": {
+        "3A": {
+          "signal": 0.33405908739267975,
+          "extent": 0.0855924667594222,
+          "label": 0
+        },
+        "3B": {
+          "signal": 0.333182088280215,
+          "extent": 0.08186364464153906,
+          "label": 0
+        },
+        "3C": {
+          "signal": 0.42682272901799445,
+          "extent": 0.12154602963471368,
+          "label": 1
+        }
+      }
+    },
+    {
+      "id": "A1",
+      "sha256": "3a52006e4241afefb16df49888349542d7f0f70f2c5b4f84f70dff35ac8cc314",
+      "source": "New ChatGPT sample",
+      "truth": "generated",
+      "external": {
+        "Hello-SimpleAI": {
+          "model": "Hello-SimpleAI/chatgpt-detector-roberta",
+          "label": "Human",
+          "confidence": 0.9629851579666138
+        },
+        "OpenAI RoBERTa": {
+          "model": "roberta-base-openai-detector",
+          "label": "Real",
+          "confidence": 0.999830961227417
+        }
+      },
+      "strict": {
+        "3A": {
+          "signal": 0.5475568821409621,
+          "extent": 0.021325907265526634,
+          "label": 1
+        },
+        "3B": {
+          "signal": 0.5303582288958624,
+          "extent": 0.02068961537693189,
+          "label": 1
+        },
+        "3C": {
+          "signal": 0.3141317298157797,
+          "extent": 0.01916811110605829,
+          "label": 0
+        }
+      }
+    },
+    {
+      "id": "D2",
+      "sha256": "4fad9c932ba94ec1b349e6af3f3d4c9e189fc13066fa1eb2186b90aacf99844b",
+      "source": "Lewis Carroll",
+      "truth": "human",
+      "external": {
+        "Hello-SimpleAI": {
+          "model": "Hello-SimpleAI/chatgpt-detector-roberta",
+          "label": "ChatGPT",
+          "confidence": 0.939696729183197
+        },
+        "OpenAI RoBERTa": {
+          "model": "roberta-base-openai-detector",
+          "label": "Real",
+          "confidence": 0.991422712802887
+        }
+      },
+      "strict": {
+        "3A": {
+          "signal": 0.1476614254889459,
+          "extent": 0.008851420871295304,
+          "label": 0
+        },
+        "3B": {
+          "signal": 0.049244409118846,
+          "extent": 0.0027483333007486104,
+          "label": 0
+        },
+        "3C": {
+          "signal": 0.16025255055670856,
+          "extent": 0.009241537639343376,
+          "label": 0
+        }
+      }
+    },
+    {
+      "id": "A2",
+      "sha256": "5248d0bd7c753f1e4b734040c6cbdfc1310ca5704d50d5177794cf65db736204",
+      "source": "New ChatGPT sample",
+      "truth": "generated",
+      "external": {
+        "Hello-SimpleAI": {
+          "model": "Hello-SimpleAI/chatgpt-detector-roberta",
+          "label": "ChatGPT",
+          "confidence": 0.999219536781311
+        },
+        "OpenAI RoBERTa": {
+          "model": "roberta-base-openai-detector",
+          "label": "Real",
+          "confidence": 0.9383519291877747
+        }
+      },
+      "strict": {
+        "3A": {
+          "signal": 0.9997846269531377,
+          "extent": 0.9675084506279605,
+          "label": 3
+        },
+        "3B": {
+          "signal": 0.9986440135663674,
+          "extent": 0.9698844882183404,
+          "label": 3
+        },
+        "3C": {
+          "signal": 0.9982376715956989,
+          "extent": 0.9683555409697611,
+          "label": 3
+        }
+      }
+    },
+    {
+      "id": "D3",
+      "sha256": "e5e5ee7d2fb119d4eac3cea1e7def3df936fd242281b1fcae4240d59eba21c09",
+      "source": "Jane Austen",
+      "truth": "human",
+      "external": {
+        "Hello-SimpleAI": {
+          "model": "Hello-SimpleAI/chatgpt-detector-roberta",
+          "label": "Human",
+          "confidence": 0.9996032118797302
+        },
+        "OpenAI RoBERTa": {
+          "model": "roberta-base-openai-detector",
+          "label": "Real",
+          "confidence": 0.9980359673500061
+        }
+      },
+      "strict": {
+        "3A": {
+          "signal": 0.18039937909929676,
+          "extent": 0.010326920080345454,
+          "label": 0
+        },
+        "3B": {
+          "signal": 0.15944326128923222,
+          "extent": 0.007714024440718514,
+          "label": 0
+        },
+        "3C": {
+          "signal": 0.16825827673919755,
+          "extent": 0.007742090638741885,
+          "label": 0
+        }
+      }
+    },
+    {
+      "id": "A3",
+      "sha256": "c2fb63bcf566affd89ca51c5731e51e571d342bd9b1ac6a6630c255ad1512a08",
+      "source": "New ChatGPT sample",
+      "truth": "generated",
+      "external": {
+        "Hello-SimpleAI": {
+          "model": "Hello-SimpleAI/chatgpt-detector-roberta",
+          "label": "ChatGPT",
+          "confidence": 0.9927977919578552
+        },
+        "OpenAI RoBERTa": {
+          "model": "roberta-base-openai-detector",
+          "label": "Real",
+          "confidence": 0.9887406229972839
+        }
+      },
+      "strict": {
+        "3A": {
+          "signal": 0.5905961078804228,
+          "extent": 0.037259541378834055,
+          "label": 1
+        },
+        "3B": {
+          "signal": 0.6474932255622061,
+          "extent": 0.04042628704601316,
+          "label": 1
+        },
+        "3C": {
+          "signal": 0.3510987179660472,
+          "extent": 0.03271593631879687,
+          "label": 1
+        }
+      }
+    },
+    {
+      "id": "D4",
+      "sha256": "3a94dab7e1abe737e9d6d8dc4ebbf6b6dcda62bf7f394a65dcbe6dd705496b1b",
+      "source": "Arthur Conan Doyle",
+      "truth": "human",
+      "external": {
+        "Hello-SimpleAI": {
+          "model": "Hello-SimpleAI/chatgpt-detector-roberta",
+          "label": "Human",
+          "confidence": 0.9693608283996582
+        },
+        "OpenAI RoBERTa": {
+          "model": "roberta-base-openai-detector",
+          "label": "Real",
+          "confidence": 0.9947336912155151
+        }
+      },
+      "strict": {
+        "3A": {
+          "signal": 0.2605390085048217,
+          "extent": 0.012407392727615055,
+          "label": 0
+        },
+        "3B": {
+          "signal": 0.2863537042806703,
+          "extent": 0.011500065308373516,
+          "label": 0
+        },
+        "3C": {
+          "signal": 0.1367248817462648,
+          "extent": 0.00823822873571655,
+          "label": 0
+        }
+      }
+    },
+    {
+      "id": "A4",
+      "sha256": "294488a3cdc6190986f115246489d4586df7a4059005d780c25fdc12d2191923",
+      "source": "New ChatGPT sample",
+      "truth": "generated",
+      "external": {
+        "Hello-SimpleAI": {
+          "model": "Hello-SimpleAI/chatgpt-detector-roberta",
+          "label": "Human",
+          "confidence": 0.9930660724639893
+        },
+        "OpenAI RoBERTa": {
+          "model": "roberta-base-openai-detector",
+          "label": "Real",
+          "confidence": 0.9982877373695374
+        }
+      },
+      "strict": {
+        "3A": {
+          "signal": 0.6293966497433907,
+          "extent": 0.04305940778731056,
+          "label": 1
+        },
+        "3B": {
+          "signal": 0.6200857877289183,
+          "extent": 0.04071027939798299,
+          "label": 1
+        },
+        "3C": {
+          "signal": 0.4258985425240711,
+          "extent": 0.03670760791877623,
+          "label": 1
+        }
+      }
+    },
+    {
+      "id": "D5",
+      "sha256": "631abddc5b03923c664bcc40c978416a4194289b55b0ab6d5de94edd9d880d8d",
+      "source": "Herman Melville",
+      "truth": "human",
+      "external": {
+        "Hello-SimpleAI": {
+          "model": "Hello-SimpleAI/chatgpt-detector-roberta",
+          "label": "Human",
+          "confidence": 0.5923446416854858
+        },
+        "OpenAI RoBERTa": {
+          "model": "roberta-base-openai-detector",
+          "label": "Fake",
+          "confidence": 0.5938407182693481
+        }
+      },
+      "strict": {
+        "3A": {
+          "signal": 0.006132214174887341,
+          "extent": 0.0041298114801258225,
+          "label": 0
+        },
+        "3B": {
+          "signal": 0.01178463386031729,
+          "extent": 0.010107305603651888,
+          "label": 0
+        },
+        "3C": {
+          "signal": 0.005936183060249149,
+          "extent": 0.003121529819578191,
+          "label": 0
+        }
+      }
+    },
+    {
+      "id": "A5",
+      "sha256": "5a99b65179901f071d85f23e55f8d7201451160810ba432854d488b157945416",
+      "source": "New ChatGPT sample",
+      "truth": "generated",
+      "external": {
+        "Hello-SimpleAI": {
+          "model": "Hello-SimpleAI/chatgpt-detector-roberta",
+          "label": "ChatGPT",
+          "confidence": 0.9987266659736633
+        },
+        "OpenAI RoBERTa": {
+          "model": "roberta-base-openai-detector",
+          "label": "Real",
+          "confidence": 0.9998250603675842
+        }
+      },
+      "strict": {
+        "3A": {
+          "signal": 0.9641508197674838,
+          "extent": 0.7658602627901749,
+          "label": 3
+        },
+        "3B": {
+          "signal": 0.9704270447297364,
+          "extent": 0.9112382239982918,
+          "label": 3
+        },
+        "3C": {
+          "signal": 0.9653310409508914,
+          "extent": 0.7989706512588409,
+          "label": 3
+        }
+      }
+    },
+    {
+      "id": "D6",
+      "sha256": "5978d695ef81571c36ffc2ed9c39117d76d62d91da5d56b0322e2915c1ab0075",
+      "source": "Mary Wollstonecraft Shelley",
+      "truth": "human",
+      "external": {
+        "Hello-SimpleAI": {
+          "model": "Hello-SimpleAI/chatgpt-detector-roberta",
+          "label": "Human",
+          "confidence": 0.9964401125907898
+        },
+        "OpenAI RoBERTa": {
+          "model": "roberta-base-openai-detector",
+          "label": "Real",
+          "confidence": 0.9928823709487915
+        }
+      },
+      "strict": {
+        "3A": {
+          "signal": 0.08565369694220097,
+          "extent": 0.018905854212055942,
+          "label": 0
+        },
+        "3B": {
+          "signal": 0.09007342338282028,
+          "extent": 0.017215263462351544,
+          "label": 0
+        },
+        "3C": {
+          "signal": 0.01819485461393706,
+          "extent": 0.002684266939122509,
+          "label": 0
+        }
+      }
+    },
+    {
+      "id": "A6",
+      "sha256": "15f02477909f9d2f5e47c1384361457e7d0df68c652f337b6484283ad5d3fedb",
+      "source": "New ChatGPT sample",
+      "truth": "generated",
+      "external": {
+        "Hello-SimpleAI": {
+          "model": "Hello-SimpleAI/chatgpt-detector-roberta",
+          "label": "Human",
+          "confidence": 0.7153826355934143
+        },
+        "OpenAI RoBERTa": {
+          "model": "roberta-base-openai-detector",
+          "label": "Real",
+          "confidence": 0.9913081526756287
+        }
+      },
+      "strict": {
+        "3A": {
+          "signal": 0.5309178599265115,
+          "extent": 0.15693793366861572,
+          "label": 1
+        },
+        "3B": {
+          "signal": 0.5839136799768276,
+          "extent": 0.1874749706609655,
+          "label": 1
+        },
+        "3C": {
+          "signal": 0.6686056670937176,
+          "extent": 0.30007720222603734,
+          "label": 2
+        }
+      }
+    }
+  ],
+  "summary": {
+    "Hello-SimpleAI": {
+      "false_alerts": 1,
+      "hits": 3,
+      "exact_generated": 3
+    },
+    "OpenAI RoBERTa": {
+      "false_alerts": 1,
+      "hits": 0,
+      "exact_generated": 0
+    },
+    "3A Strict": {
+      "false_alerts": 0,
+      "hits": 6,
+      "exact_generated": 2
+    },
+    "3B Strict": {
+      "false_alerts": 0,
+      "hits": 6,
+      "exact_generated": 2
+    },
+    "3C Strict": {
+      "false_alerts": 1,
+      "hits": 5,
+      "exact_generated": 2
+    }
+  }
+}

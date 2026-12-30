@@ -1,0 +1,166 @@
+{
+  "parts": {
+    "style": {
+      "rows": 306,
+      "sha256": "1c4d1296249c71e676353e6e53a4b0c998b3674de81a19b40e3e1db3a9828a9f",
+      "source": {
+        "GRADTEX": 226,
+        "LocalQwen": 80
+      },
+      "classes": {
+        "0": 113,
+        "2": 113,
+        "3": 80
+      },
+      "scenario": {
+        "paired_original": 113,
+        "rewrite_style_informal": 113,
+        "style_instructed": 80
+      },
+      "short60_79": {
+        "0": 11,
+        "2": 4,
+        "3": 7
+      }
+    },
+    "shortcal": {
+      "rows": 480,
+      "sha256": "844c3a51eae7cf34136a928b3207d57e82c96caf07949140e0dd5c9d353bf4f4",
+      "source": {
+        "GRADTEX": 480
+      },
+      "classes": {
+        "0": 240,
+        "3": 80,
+        "1": 80,
+        "2": 80
+      },
+      "scenario": {
+        "paired_original": 240,
+        "generate_topic": 80,
+        "polish_token": 80,
+        "rewrite_style_informal": 80
+      },
+      "short60_79": {
+        "0": 240,
+        "3": 80,
+        "1": 80,
+        "2": 80
+      }
+    },
+    "extra": {
+      "rows": 10040,
+      "sha256": "063ac31c643309a08d04745d36ad5531d472111bdd88a028f188d9563d9a77af",
+      "source": {
+        "GRADTEX": 8336,
+        "UltraFeedback": 592,
+        "MAABench": 1000,
+        "LocalQwen": 112
+      },
+      "classes": {
+        "0": 4168,
+        "2": 1441,
+        "1": 1257,
+        "3": 3174
+      },
+      "scenario": {
+        "paired_original": 4168,
+        "rewrite_style_emotional": 218,
+        "sentence_proxy": 444,
+        "generate_topic": 1470,
+        "polish_token": 813,
+        "rewrite_style_informal": 1223,
+        "ultrachat": 592,
+        "comment": 1000,
+        "style_instructed": 112
+      },
+      "short60_79": {
+        "0": 231,
+        "1": 65,
+        "2": 16,
+        "3": 140
+      }
+    },
+    "train": {
+      "rows": 37754,
+      "sha256": "bd2b653192e555ea15595569d72b1f7b82c5dc1ade2741b6f90673e31588e686",
+      "source": {
+        "BEEMO": 1859,
+        "GRADTEX": 26416,
+        "Ghostbuster": 1137,
+        "SciDet": 2336,
+        "OASST": 1473,
+        "Re3": 789,
+        "UltraFeedback": 1432,
+        "MAABench": 2200,
+        "LocalQwen": 112
+      },
+      "classes": {
+        "3": 9828,
+        "2": 5830,
+        "0": 17544,
+        "1": 4552
+      },
+      "scenario": {
+        "model_output": 384,
+        "human_edits": 364,
+        "human_output": 1111,
+        "paired_original": 13208,
+        "rewrite_style_emotional": 788,
+        "polish_token": 4108,
+        "generate_topic": 3190,
+        "paraphrase": 582,
+        "rewrite_style_figurative": 584,
+        "rewrite_style_persuasive": 579,
+        "complete_ending": 559,
+        "rewrite_style_informal": 1796,
+        "complete_beginning": 578,
+        "human": 963,
+        "generated": 758,
+        "notes": 584,
+        "topic": 1168,
+        "contributor": 1473,
+        "human_revision": 789,
+        "ultrachat": 1432,
+        "academic": 300,
+        "comment": 1300,
+        "news": 300,
+        "wiki": 300,
+        "sentence_proxy": 444,
+        "style_instructed": 112
+      },
+      "short60_79": {
+        "3": 346,
+        "0": 1244,
+        "2": 374,
+        "1": 360
+      }
+    }
+  },
+  "added_exclusions": {
+    "frozen": 182
+  },
+  "original_sha256": {
+    "test": "e7c6c0e1d989468359c5a317914446f08fcb86bcab94e8e0957f0d16ff6570b5",
+    "cal": "334539a9b02af2619aa6f05482c132ad09002572beff7eb1218e6732f097a850",
+    "fit": "102df061abdcfdd9468e714f4b8fdfba58205422cad1375c3c497811537892ea",
+    "train": "e95a0ae2c6f1e853a06cd6b8edf8c7a1b47ee9c95fe6b24fe7e434435c5cde61"
+  },
+  "fresh_intersections": {
+    "style-shortcal": 0,
+    "style-extra": 0,
+    "shortcal-extra": 0
+  },
+  "clustering": {
+    "vectors": 139999,
+    "candidates": 10831,
+    "candidate_edges": 1264,
+    "excluded_components": 0,
+    "cosine": 0.85,
+    "max_df": 0.02
+  },
+  "full_writer_and_prompt_identity_verified": false,
+  "checkpoint": "5b4e78c21ad7724bb9a6f89a5be50429beb2c0b09306d6007fb665de0059b9e3",
+  "generation_plan": "24074bcdbe84d0032234e6d6740a3fa880bc1b187d9850e6b609e5e3449205ba",
+  "local_digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"
+}

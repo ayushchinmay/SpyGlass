@@ -1,0 +1,135 @@
+{
+  "instant": {
+    "S01": {
+      "score": 0.08626494744916766,
+      "extent": 0.029220480313691975,
+      "verdict": "Human Written",
+      "ring": 0.08626494744916766
+    },
+    "S02": {
+      "score": 0.39907694269082505,
+      "extent": 0.05122299649690449,
+      "verdict": "Lightly AI-Assisted",
+      "ring": 0.39907694269082505
+    },
+    "S03": {
+      "score": 0.8846945502499213,
+      "extent": 0.6422753341243898,
+      "verdict": "Moderately AI-Assisted",
+      "ring": 0.8846945502499213
+    },
+    "S04": {
+      "score": 0.09040364557613789,
+      "extent": 0.03586930143559203,
+      "verdict": "Inconclusive",
+      "ring": 0.09040364557613789
+    },
+    "S05": {
+      "score": 0.09040364557613789,
+      "extent": 0.03586930143559203,
+      "verdict": "Inconclusive",
+      "ring": 0.09040364557613789
+    }
+  },
+  "paired": [
+    {
+      "score": 0.4266622066057919,
+      "extent": 0.12233293985616456,
+      "verdict": "Lightly AI-Assisted",
+      "ring": 0.4266622066057919,
+      "id": "D1",
+      "same_verdict": true
+    },
+    {
+      "score": 0.315697136651913,
+      "extent": 0.01926419433519594,
+      "verdict": "Human Written",
+      "ring": 0.315697136651913,
+      "id": "A1",
+      "same_verdict": true
+    },
+    {
+      "score": 0.16110691329093318,
+      "extent": 0.00925102319242762,
+      "verdict": "Human Written",
+      "ring": 0.16110691329093318,
+      "id": "D2",
+      "same_verdict": true
+    },
+    {
+      "score": 0.9982303037612668,
+      "extent": 0.9685123717469944,
+      "verdict": "AI-Generated",
+      "ring": 0.9982303037612668,
+      "id": "A2",
+      "same_verdict": true
+    },
+    {
+      "score": 0.1696983905979369,
+      "extent": 0.007822212652828139,
+      "verdict": "Human Written",
+      "ring": 0.1696983905979369,
+      "id": "D3",
+      "same_verdict": true
+    },
+    {
+      "score": 0.3528889400685048,
+      "extent": 0.03273984039323427,
+      "verdict": "Lightly AI-Assisted",
+      "ring": 0.3528889400685048,
+      "id": "A3",
+      "same_verdict": true
+    },
+    {
+      "score": 0.13744598811328346,
+      "extent": 0.00826000333798242,
+      "verdict": "Human Written",
+      "ring": 0.13744598811328346,
+      "id": "D4",
+      "same_verdict": true
+    },
+    {
+      "score": 0.42754314375087765,
+      "extent": 0.03681957844766755,
+      "verdict": "Lightly AI-Assisted",
+      "ring": 0.42754314375087765,
+      "id": "A4",
+      "same_verdict": true
+    },
+    {
+      "score": 0.005953807634627495,
+      "extent": 0.0031299253516179747,
+      "verdict": "Human Written",
+      "ring": 0.005953807634627495,
+      "id": "D5",
+      "same_verdict": true
+    },
+    {
+      "score": 0.9647543327510331,
+      "extent": 0.7984687619945628,
+      "verdict": "AI-Generated",
+      "ring": 0.9647543327510331,
+      "id": "A5",
+      "same_verdict": true
+    },
+    {
+      "score": 0.01835671740257927,
+      "extent": 0.0027092378688877623,
+      "verdict": "Human Written",
+      "ring": 0.01835671740257927,
+      "id": "D6",
+      "same_verdict": true
+    },
+    {
+      "score": 0.6679172549317554,
+      "extent": 0.3000508632982241,
+      "verdict": "Moderately AI-Assisted",
+      "ring": 0.6679172549317554,
+      "id": "A6",
+      "same_verdict": true
+    }
+  ],
+  "offline": true,
+  "controls": "URL, source line and email",
+  "matched": 12
+}

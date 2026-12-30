@@ -1,6 +1,7 @@
 """Run the actual quantized WASM worker on the UI corpus with local, pinned assets."""
 
 import json
+import sys
 from qa_pages import WEB, Handler, SITE, site, sync_playwright
 
 DATA = WEB.parent / "data/sg22"
@@ -18,8 +19,10 @@ RUN = """async ({root,runtime,url,text})=>new Promise((resolve,reject)=>{
 
 
 def main():
-    samples = json.loads((DATA / "fixtures.json").read_text(encoding="utf8"))
-    assert len(samples) == 30
+    screens = "--screens" in sys.argv
+    path = DATA.parent / "sg30/screens.json" if screens else DATA / "fixtures.json"
+    samples = json.loads(path.read_text(encoding="utf8"))
+    assert len(samples) == (5 if screens else 30)
     results = []
     # Stream from a local test-only path instead of passing 532 MB through
     # the Playwright protocol. The installer still verifies every SHA-256.
@@ -72,7 +75,7 @@ def main():
             results.append(dict(id=row["id"], **result))
             print(row["id"], round(result["score"], 4), result["device"], flush=True)
         browser.close()
-    (WEB.parent / "eval/results/neural-v2.3.json").write_text(
+    (WEB.parent / "eval/results" / ("v3-desklib-screens.json" if screens else "neural-v2.3.json")).write_text(
         json.dumps(results, indent=2) + "\n", encoding="utf8"
     )
 

@@ -122,7 +122,9 @@ def voice(state,profile,text):
     if samples:
         features=np.array(state["refs"])
         mu=features.mean(axis=0)
-        traits=[f"Average {mu[3]:.1f} words per sentence, SD {mu[4]:.1f}",
+        variance=max(0.,float(np.mean(features[:,3]**2+features[:,4]**2)-mu[3]**2))
+        traits=[f"Average {mu[3]:.1f} words per sentence",
+                f"Sentence length variance {variance:.1f} words² (SD {math.sqrt(variance):.1f} words)",
                 f"About {mu[8]*100:.1f} contractions per 100 words",
                 f"About {mu[11]:.1f} commas or semicolons per sentence"]
         common=Counter()

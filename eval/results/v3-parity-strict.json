@@ -1,0 +1,74 @@
+{
+  "n": 540,
+  "paragraph_cases": 76,
+  "per_register_and_level": 45,
+  "manifest_sha256": "8fdaa2fcda1821b76a05b703ffc6b8058dcac7b700e2f2b4cda88b48bd21cd1d",
+  "fp32_sha256": "0668f0885e303a1d0c78f0b288ce4c0540779c56e313f6b503fc96014c552683",
+  "test_sha256": "e7c6c0e1d989468359c5a317914446f08fcb86bcab94e8e0957f0d16ff6570b5",
+  "backend": {
+    "WASM": 540
+  },
+  "median_ms": 1472.7999999970198,
+  "register_changes": 0,
+  "score": {
+    "mean_pp": 0.049262640812799595,
+    "max_pp": 0.44274446341641127,
+    "passed": true
+  },
+  "intensity": {
+    "mean_pp": 0.06832171722736186,
+    "max_pp": 0.470152471109081,
+    "passed": true
+  },
+  "strict": {
+    "adjusted_signal": {
+      "mean_pp": 0.03623284181728599,
+      "max_pp": 0.3467820399001065,
+      "passed": true
+    },
+    "adjusted_extent": {
+      "mean_pp": 0.030984583823290914,
+      "max_pp": 0.34531739219958446,
+      "passed": true
+    },
+    "ring": {
+      "mean_pp": 0.036294101632278884,
+      "max_pp": 0.3467820399001065,
+      "passed": true
+    }
+  },
+  "balanced": {
+    "adjusted_signal": {
+      "mean_pp": 0.027973188930474794,
+      "max_pp": 0.35134212472837656,
+      "passed": true
+    },
+    "adjusted_extent": {
+      "mean_pp": 0.022695162548200747,
+      "max_pp": 0.4081609074326642,
+      "passed": true
+    },
+    "ring": {
+      "mean_pp": 0.022695162548200747,
+      "max_pp": 0.4081609074326642,
+      "passed": true
+    }
+  },
+  "conservative": {
+    "adjusted_signal": {
+      "mean_pp": 0.02671451293377023,
+      "max_pp": 0.35134212472837656,
+      "passed": true
+    },
+    "adjusted_extent": {
+      "mean_pp": 0.01671036701905286,
+      "max_pp": 0.3290017713442617,
+      "passed": true
+    },
+    "ring": {
+      "mean_pp": 0.01671036701905286,
+      "max_pp": 0.3290017713442617,
+      "passed": true
+    }
+  }
+}

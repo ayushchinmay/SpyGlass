@@ -217,7 +217,8 @@ if __name__ == "__main__":
         with MANIFEST.open("x", encoding="utf8", newline="\n") as f:
             json.dump(manifest, f, indent=2, ensure_ascii=False)
             f.write("\n")
-    if json.loads(MANIFEST.read_text(encoding="utf8")) != manifest:
+    public = [r for r in json.loads(MANIFEST.read_text(encoding="utf8")) if r.get("suite") != "strict"]
+    if public != manifest:
         raise SystemExit("Corpus hash or provenance changed. Check inputs against the frozen manifest.")
     (PRIVATE / "fixtures.json").write_text(json.dumps(fixtures, ensure_ascii=False), encoding="utf8")
     print("Materialized 30 frozen cases. Manifest SHA-256", digest(json.dumps(manifest, sort_keys=True)))

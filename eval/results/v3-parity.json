@@ -1,0 +1,22 @@
+{
+  "n": 540,
+  "per_register_and_level": 45,
+  "manifest_sha256": "94da2bf7c0ac58d640f01439874451385767716ccb8aa6739b555300855d6b82",
+  "fp32_sha256": "fb0cb4a1a68718feb08ff11ca9a325b6503cb80d1ca67ef6b282c9b250a1fdb5",
+  "test_sha256": "e7c6c0e1d989468359c5a317914446f08fcb86bcab94e8e0957f0d16ff6570b5",
+  "backend": {
+    "WASM": 540
+  },
+  "median_ms": 830.1999999880791,
+  "register_changes": 1,
+  "score": {
+    "mean_pp": 0.056594121396146176,
+    "max_pp": 1.844082630503574,
+    "passed": true
+  },
+  "intensity": {
+    "mean_pp": 0.0793293427188745,
+    "max_pp": 0.4507599534391393,
+    "passed": true
+  }
+}

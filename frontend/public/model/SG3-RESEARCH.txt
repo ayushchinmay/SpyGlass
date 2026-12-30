@@ -1,0 +1,85 @@
+SpyGlass SG-3.0-ONNX research notice
+Copyright (c) 2026 SpyGlass contributors
+
+Scope
+
+This document describes the local research protocol. It contains no trained
+weights, third-party checkpoints, raw documents or permission to redistribute
+unreviewed artifacts. The source code remains under its separate MIT license.
+Release of the SG-3.0 model is on hold pending evaluation and license review.
+
+The contributors designate the proposed trained model for noncommercial use
+under Creative Commons Attribution-NonCommercial 4.0 International. Keep the
+source acknowledgments, license links and notices of changes. Additional
+terms on upstream material still apply. No endorsement is implied.
+https://creativecommons.org/licenses/by-nc/4.0/legalcode.en
+
+The model plan uses three prediction tasks on a Microsoft DeBERTa-v3-xsmall
+backbone. It pairs edited texts with original drafts, assigns coarse intensity
+targets and calibrates predictions separately by writing register. Deployment
+uses quantized weights with floating-point activations. A locally supplied
+manifest checks file integrity only. Import all five files from a trusted
+source. An installed model may be removed from Settings.
+https://huggingface.co/microsoft/deberta-v3-xsmall (MIT)
+
+Training sources
+
+* The Strict trial adds 112 locally generated drafts from Qwen3.5-4B
+  (Qwen Team, Apache 2.0) and reserves another 80 for evaluation. It also
+  expands the GRADTEX, UltraFeedback and MAABench training groups below.
+  No Qwen weights are included in the application or SpyGlass model.
+  https://huggingface.co/Qwen/Qwen3.5-4B
+
+* GRADTEX by elisabeth-pl-pl, CC BY 4.0. Derived from MAGE by Li et al.,
+  Apache 2.0. Group source drafts with their edited and generated variants.
+  https://huggingface.co/datasets/elisabeth-pl-pl/GRADTEX
+  https://huggingface.co/datasets/yaful/MAGE
+
+* BEEMO by Artemova et al., Toloka and collaborators. Group by prompt
+  family. Human answers from Hugging Face H4 No Robots, CC BY-NC 4.0.
+  Restrict generation and expert revision training data to Zephyr-7B-beta
+  (MIT), Mistral-7B-Instruct-v0.1 and Mixtral-8x7B-Instruct-v0.1
+  (Apache 2.0). The BEEMO card explains terms by field.
+  https://huggingface.co/datasets/toloka/beemo
+  https://huggingface.co/datasets/HuggingFaceH4/no_robots
+  https://huggingface.co/HuggingFaceH4/zephyr-7b-beta
+  https://huggingface.co/mistralai/Mistral-7B-Instruct-v0.1
+  https://huggingface.co/mistralai/Mixtral-8x7B-Instruct-v0.1
+
+* Re3-Sci v1 by Qian Ruan, Ilia Kuznetsov and Iryna Gurevych, 2024,
+  CC BY-NC 4.0. Include modified paragraphs from papers with named
+  contributors and Creative Commons Attribution 3.0 or 4.0 on both
+  versions. The local preparation records paper DOI and article license.
+  https://tudatalib.ulb.tu-darmstadt.de/items/0efbf7de-67b2-4581-9736-ab86994f941c
+
+* UltraFeedback by Cui et al., MIT. Select GPT-3.5 Turbo and GPT-4 answers
+  from the UltraChat subset. Group matching instructions together.
+  https://huggingface.co/datasets/openbmb/UltraFeedback
+
+* MAABench by Minseok Ko, Hyunseok Lee, Woomin Song, Beomjun Kim,
+  Jinwoo Shin and Kunwoong Kim (KAIST), CC BY-NC 4.0. Select training seeds
+  from the in-distribution split for GPT, Claude, Gemini, Mistral and Llama.
+  https://huggingface.co/datasets/ming9999/maabench
+
+* OpenAssistant Conversations by Kopf et al., Apache 2.0. Group reviewed
+  English replies by participant and conversation.
+  https://huggingface.co/datasets/OpenAssistant/oasst1
+
+* SciDet-Bench by SpeedAI-Lab, MIT. Group by paper.
+  https://huggingface.co/datasets/SpeedAI-Lab/SciDet-Bench
+
+* Ghostbuster essays by Verma, Fleisig, Tomlin and Klein, cleaned edition
+  by polsci, CC BY 3.0. Group by essay and prompt.
+  https://huggingface.co/datasets/polsci/ghostbuster-essay-cleaned
+
+Cross-split isolation is limited by source metadata. GRADTEX lacks original
+prompt strings and stable writer IDs. BEEMO lacks globally linkable author
+and editor IDs. Similarity screening can miss paraphrases. Keep the named
+authors in the external classic literature audit separate from fitting.
+An inferred label cannot establish authorship or misconduct.
+
+Further source terms
+  https://creativecommons.org/licenses/by/3.0/
+  https://creativecommons.org/licenses/by/4.0/
+  https://www.apache.org/licenses/LICENSE-2.0
+  https://opensource.org/license/mit

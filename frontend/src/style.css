@@ -324,9 +324,9 @@ textarea.manuscript::selection { background: color-mix(in srgb, var(--accent) 25
 .engine-row p { margin-top: 4px; }
 .breakdown > p { margin-top: 6px; }
 .disclosure { padding-block: 0; }
-.disclosure summary { font-weight: 600; display: flex; gap: 10px; align-items: center; font-size: 14px; min-height: 53px; }
-.disclosure summary:hover { color: var(--accent); }
-.disclosure summary svg { color: var(--muted); }
+.disclosure > summary { font-weight: 600; display: flex; gap: 10px; align-items: center; font-size: 14px; min-height: 53px; }
+.disclosure > summary:hover { color: var(--accent); }
+.disclosure > summary svg { color: var(--muted); }
 .collapse-icon { margin-left: auto; transition: transform .16s; }
 .disclosure[open] .collapse-icon { transform: rotate(180deg); }
 .disclosure-body { padding-bottom: 18px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; font-size: 13px; }

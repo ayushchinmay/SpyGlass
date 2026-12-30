@@ -31,7 +31,7 @@ const proxy = { '/api': { target: 'http://127.0.0.1:8715', changeOrigin: false }
 const rollupOptions = {
   output: {
     banner: ({ name }: { name: string }) => {
-      const changes = name.startsWith('neural.worker') ? 'Modified Transformers.js for browser-only DeBERTa tokenization.'
+      const changes = /^(neural|paired)\.worker/.test(name) ? 'Modified Transformers.js for browser-only DeBERTa tokenization.'
         : 'Bundled and minified browser code.'
       return '/*! SpyGlass build. ' + changes + ' See ../THIRD_PARTY_NOTICES.txt */'
     },

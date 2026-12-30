@@ -1,0 +1,25 @@
+{
+  "version": "SG-3.0-policy-v1",
+  "manifestSha256": "94da2bf7c0ac58d640f01439874451385767716ccb8aa6739b555300855d6b82",
+  "modelSha256": "9e8bdfd8174547edf38d5448a33f4be14fedc9c6c57f704fdfe773fbc0127369",
+  "calibrationSha256": "2cc463ed77b24e7772c802ea84a3d904b99a8ceb8f4043905bffc4964bba91e2",
+  "calibrationRowsSha256": "334539a9b02af2619aa6f05482c132ad09002572beff7eb1218e6732f097a850",
+  "calibrationPredictionsSha256": "614561720f482f1095f5f176030079fb53cc14b7c4015d8c772cf257ea22e47f",
+  "modes": {
+    "strict": {
+      "narrative_prose": 2.5397542594063243,
+      "professional_writing": 1.9754833582438212,
+      "prompt_response": 4.139241076644648
+    },
+    "balanced": {
+      "narrative_prose": 4.071062004535892,
+      "professional_writing": 2.0843153658296725,
+      "prompt_response": 5.031190396622306
+    },
+    "conservative": {
+      "narrative_prose": 7.6759189419471,
+      "professional_writing": 2.7969366848786636,
+      "prompt_response": 5.031190396622306
+    }
+  }
+}

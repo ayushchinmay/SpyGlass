@@ -2,7 +2,11 @@ import type { Options, Report, Style, StreamMessage, Profile, Provider } from '.
 import type { learn } from './learning'
 import { rewriteLLM } from './rewriteLLM'
 import { enhance } from './neural'
-import { preservationIssues } from './editingEvidence'
+import { pairedScan } from './paired'
+import { instantMode } from './pairedCore'
+import { sensitivity } from './sensitivity'
+import { maskSources } from './noise'
+import { compare, flaggedLines, preservationIssues } from './editingEvidence'
 import { suggest,lookup,ruleRewrite,humanizeSelection,type Voice } from './editing'
 import { get,all,drop,saveDoc,saveProfile,key,documents,summary,type History,type Portfolio,type Sample,type Fact } from './storage'
 
@@ -14,6 +18,7 @@ if(import.meta.env.PROD && 'serviceWorker' in navigator){
     .catch(()=>console.warn('Offline caching is unavailable in this browser.'))
 }
 type Payload = {
+  skipPaired?:boolean
   text:string; context?:string; profile_id?:string|null; save?:boolean; title?:string; options:Options
   label:Sample['label']|'skip';scope?:Sample['scope'];tag?:string;style:Style;phrase?:boolean;provider:Provider
   model:string; port:number; enhance?:boolean; whole?:boolean; humanize?:boolean
@@ -71,7 +76,7 @@ async function voice(data:Payload):Promise<Voice>{
   const p=await portfolio(data.profile_id)
   const human=documents(p,await key(data.text)).filter(r=>r.label==='human' && r.fact)
   const traits:string[]=[],freq=new Map<string,number>()
-  let length=0,contractions=0
+  let length=0, secondMoment=0, contractions=0
   const selected=new Set(data.text.toLowerCase().match(/[\p{L}\p{N}]+/gu)??[])
   const relevance=human.map(r=>{
     const terms=new Set(r.text.toLowerCase().match(/[\p{L}\p{N}]+/gu)??[])
@@ -80,11 +85,17 @@ async function voice(data:Payload):Promise<Voice>{
       if(t.length>6) freq.set(t,(freq.get(t)??0)+1)
       if(selected.has(t)) common++
     }
-    length+=r.fact!.features[3]; contractions+=r.fact!.features[8]
+    const f = r.fact!.features
+    length+=f[3]; secondMoment+=f[4]**2+f[3]**2; contractions+=f[8]
     return {content:r.text.slice(0,240),score:common/Math.max(1,selected.size+terms.size-common)}
   })
-  if(human.length) traits.push('Average sentence length '+(length/human.length).toFixed(1)+' words',
-    (100*contractions/human.length).toFixed(1)+' contractions per 100 words')
+  if(human.length) {
+    // Equally weighted documents, including within- and between-text variation.
+    const mean = length/human.length, variance = Math.max(0, secondMoment/human.length-mean**2)
+    traits.push('Average sentence length '+mean.toFixed(1)+' words',
+      'Sentence length variance '+variance.toFixed(1)+' words² (SD '+Math.sqrt(variance).toFixed(1)+' words)',
+      (100*contractions/human.length).toFixed(1)+' estimated contractions per 100 words')
+  }
   const terms=[...freq].filter(([,n])=>n>=Math.max(2,Math.ceil(.30*human.length))).sort((a,b)=>b[1]-a[1]).slice(0,50)
   return {notes:p.notes,whitelist:[...p.whitelist,...terms.map(([t])=>t)],traits,
     snippets:relevance.sort((a,b)=>b.score-a.score).slice(0,2).map(r=>r.content)}
@@ -130,8 +141,16 @@ async function retain(data:Payload,result:Report|null){
 async function analyze(data:Payload,signal?:AbortSignal){
   check(data.text)
   const docs=data.profile_id?documents(await portfolio(data.profile_id),await key(data.text)):[]
-  const report=await task<Report>('analyze',data.text,data.context??'',docs,signal)
+  const masked=maskSources(data.text)
+  const text=masked.trimEnd()
+  const instant=await task<Report>('analyze',text,maskSources(data.context??''),docs,signal)
+  const result=data.skipPaired?instant:await pairedScan(instant,text.trim(),signal)
+  const report=result.paired?result:instantMode(result,sensitivity())
   if(data.enhance) await enhance(report,signal)
+  if(masked!==data.text){
+    report.warnings.push('Links, email addresses and recognized source lines were ignored for scoring.')
+    for(const line of report.lines) line.text=data.text.slice(line.start,line.end)
+  }
   signal?.throwIfAborted()
   if(data.save) await retain(data,report)
   return report
@@ -198,8 +217,9 @@ export async function localStream(path:string,payload:unknown,signal:AbortSignal
         // Prefer a full revision. Also offer focused changes on the strongest
         // sentences, keeping original offsets, quotes and surrounding prose.
         if (!data.context?.trim() && baseline.involvement != null) {
-          for (const line of [...baseline.lines].filter(l=>!l.excluded && l.words>=7)
-              .sort((a,b)=>b.score-a.score).slice(0,5)) {
+          const focus = flaggedLines(data.text, baseline)
+          const source = [...new Set([...focus, ...[...baseline.lines].sort((a,b)=>b.score-a.score)])]
+          for (const line of source.filter(l=>!l.excluded && l.words>=7).slice(0,5)) {
             const original=data.text.slice(line.start,line.end)
             if (original!==line.text) continue
             const local=ruleRewrite(original,data.style,v)
@@ -211,10 +231,12 @@ export async function localStream(path:string,payload:unknown,signal:AbortSignal
         let best=Infinity
         chosen=data.text
         for(const option of choices){
-          if(preservationIssues(data.text,option).length) continue
+          if(preservationIssues(data.text,option,v.whitelist).length) continue
           if(baseline.involvement==null){chosen=option;break}
-          const after=(await scan(option)).involvement
-          if(after!=null && after<best){chosen=option;best=after}
+          const result=await scan(option)
+          if(result.involvement==null) continue
+          const {after}=compare(baseline,result)
+          if(after<best){chosen=option;best=after}
           if(best<baseline.involvement-.0001) break
         }
       }

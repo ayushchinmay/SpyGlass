@@ -4,6 +4,10 @@ import {
   Settings2, ShieldCheck, Sparkles, Sun, TextCursorInput, UserRound, WandSparkles,
 } from 'lucide-react'
 import { Guide } from './Guide'
+import { checkPaired } from './local/paired'
+import { useSensitivity } from './local/sensitivity'
+import { instantMode, recalibrate } from './local/pairedCore'
+import { Sensitivity } from './EnhancedSettings'
 import { Editor, type Selection } from './Editor'
 import { Feedback, LineInspector, Overview } from './Analysis'
 import { Humanize, Paraphrase } from './Editing'
@@ -37,7 +41,7 @@ function loadPreferences() {
   // Desktop connections require an explicit choice in each tab.
   if (standalone) return {
     ...defaultConfig,
-    provider: settings?.provider === 'browser' ? 'browser' as const : 'rules' as const,
+    provider: 'rules' as const,
     history: settings?.history === true, engines: [],
   }
   return ['rules', 'ollama', 'llamacpp'].includes(settings?.provider) ? settings : defaultConfig
@@ -80,6 +84,12 @@ export default function App() {
   const [dirty, setDirty] = useState(false)
   const [context, setContext] = useState('')
   const [report, setReport] = useState<Report | null>(null)
+  const mode=useSensitivity()
+  useEffect(()=>{
+    if(standalone && report?.sensitivity && report.sensitivity!==mode){
+      setReport(report.paired?recalibrate(report,report.paired.choice,mode):instantMode(report,mode))
+    }
+  },[mode,report])
   const [active, setActive] = useState<number | null>(null)
   const [preview, setPreview] = useState<Span | null>(null)
   const [selection, setSelection] = useState<Selection | null>(null)
@@ -141,7 +151,8 @@ export default function App() {
     if (manual) changePanel('overview')
     try {
       await stream('analyze/stream', {
-        text: value.text, title: value.title || blank.title, save, ...(standalone ? { enhance: manual } : {}),
+        text: value.text, title: value.title || blank.title, save,
+        ...(standalone ? { enhance: manual } : {}),
         engines: value.example && !manual ? [] : config.engines, profile_id: profileId, context: withoutContext ? '' : context,
       }, c.signal, ev => {
         if (ev.type === 'progress') setProgress(ev.message)
@@ -172,8 +183,10 @@ export default function App() {
   useEffect(() => {
     loadStatus()
     api<{ profiles: Profile[] }>('profiles').then(r => setProfiles(r.profiles)).catch(err => notify(errorText(err), true))
-    analyze(example, false)
-    return () => controller.current?.abort()
+    let live=true
+    if(standalone) void checkPaired().then(()=>{ if(live) analyze(example,false) })
+    else analyze(example,false)
+    return () => { live=false; controller.current?.abort() }
     // Initial example and status load once. Later scans run only after a user action.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -337,7 +350,7 @@ export default function App() {
     </Empty>
     if (!report) return <Empty icon={ScanLine} title="Ready to analyze">
       <p>Analyze your text to see contextual line highlights, writing patterns and detector evidence.</p>
-      <p>A verdict needs at least 80 words of original English prose.</p>
+      <p>Use at least 80 original English words. Strict can flag 60–79 words with low confidence.</p>
       <button className="btn primary" disabled={!doc.text.trim() || Array.from(doc.text).length > LIMIT} onClick={() => analyze()}>Analyze text</button>
     </Empty>
     if (panel === 'lines') return !report.lines.length ? <Empty icon={TextCursorInput} title="No lines to inspect">
@@ -345,7 +358,7 @@ export default function App() {
       <LineInspector report={report} index={active ?? 0} inspect={inspect}
         feedback={feedback('line', report.lines[active ?? 0]?.text ?? '')} suggestions={suggestions}
         humanize={() => changePanel('humanize')} />
-    return <Overview guide={openGuide} report={report} inspect={inspect} active={active} settings={settings}
+    return <Overview guide={openGuide} report={report} updateReport={setReport} inspect={inspect} active={active} settings={settings}
       feedback={feedback('document', doc.text)} />
   }
   return <>
@@ -353,6 +366,7 @@ export default function App() {
       <div className="head-content">
         <div className="brand"><img width="38" height="38" src="./spyglass.svg" alt="" />SpyGlass</div>
         <span className="brand-caption">Writing studio</span>
+        {standalone && <Sensitivity compact />}
         <div className="ml-auto flex items-center gap-1">
           <button className="guide-trigger" aria-label="Guide and FAQ" title="Guide and FAQ" onClick={openGuide}><BookOpen /><span>Guide</span></button>
           {standalone ? <button className="local browser-state" onClick={settings}

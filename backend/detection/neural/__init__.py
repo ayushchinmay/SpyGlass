@@ -50,6 +50,14 @@ def evaluate(texts: list[str], engines: list[str]):
                 error = "Nothing to score in this passage."
             elif key in ("style", "luar"):
                 error = "Style comparison requires a profile with verified human samples."
+            elif key == "binoculars17":
+                z, ratios, tokens = metrics(texts, pair=True, large=True)
+                yield {**row, "values": [1 / (1 + r) for r in ratios], "raw": ratios,
+                       "tokens": tokens, "curvatures": z,
+                       "detail": "SmolLM2 1.7B · 1 / (1 + loss ratio). Lower raw ratios suggest greater "
+                                 "predictability. Curvature is a separate base-model diagnostic. "
+                                 "Neither measure is calibrated for authorship."}
+                continue
             elif key in ("fastdetect", "binoculars"):
                 pair = "binoculars" in requested and present("smol-instruct")
                 if key == "binoculars" and not pair:

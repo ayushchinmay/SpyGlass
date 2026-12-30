@@ -1,0 +1,56 @@
+{
+  "model": "qwen3.5:4b",
+  "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+  "paired": true,
+  "checks": [
+    {
+      "style": "Creative",
+      "before": "0.9701135330698336",
+      "after": "0.998774304636397",
+      "warning": true,
+      "raw_signal": true,
+      "allowed": false,
+      "seconds": 6.56
+    },
+    {
+      "style": "Concise",
+      "before": "0.9701135330698336",
+      "after": "0.9990558624335422",
+      "warning": true,
+      "raw_signal": true,
+      "allowed": false,
+      "seconds": 6.53
+    },
+    {
+      "style": "Technical",
+      "before": "0.7247038961389828",
+      "after": "0.950092814169095",
+      "warning": true,
+      "raw_signal": false,
+      "allowed": false,
+      "seconds": 7.04
+    },
+    {
+      "style": "Academic",
+      "before": "0.7247038961389828",
+      "after": "0.9763482386485524",
+      "warning": true,
+      "raw_signal": false,
+      "allowed": false,
+      "seconds": 6.56
+    },
+    {
+      "style": "Conversational",
+      "before": "0.9701135330698336",
+      "after": "0.999208715837388",
+      "warning": true,
+      "raw_signal": true,
+      "allowed": false,
+      "seconds": 7.08
+    },
+    {
+      "style": "Humanize selection",
+      "allowed": true
+    }
+  ]
+}

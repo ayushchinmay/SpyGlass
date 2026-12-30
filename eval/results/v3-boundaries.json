@@ -1,0 +1,10 @@
+{
+  "protocol": "96 same-domain synthetic GRADTEX test pairs in both orders, with known word fractions",
+  "source": "Original SG3 ONNX on CPU, no fitted correction",
+  "pairs": 96,
+  "human_first_mae_pp": 24.81550363671432,
+  "ai_first_mae_pp": 24.575133033337757,
+  "paragraph_mae_pp": 10.877390167334166,
+  "order_sensitivity_pp": 7.1706522299465805,
+  "generated_side_higher": 0.9583333333333334
+}

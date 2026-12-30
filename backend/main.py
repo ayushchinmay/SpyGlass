@@ -109,6 +109,11 @@ class Feedback(Reference):
 class Download(Model):
     id:str
 
+class ConnectionTest(Model):
+    provider:Literal["ollama","llamacpp"]
+    model:str=Field(min_length=1,max_length=160)
+    port:int=Field(ge=1024,le=65535)
+
 def offsets(text,records):
     if text.isascii(): return
     index=[0]
@@ -182,6 +187,7 @@ async def _installed(client:httpx.AsyncClient,ollama:bool):
                 if not isinstance(row,dict) or row.get("remote_host") or row.get("remote_model"): continue
                 name=(row.get("name") or row.get("model")) if ollama else row.get("id")
                 if (isinstance(name,str) and len(name)<=160 and ".." not in name and "cloud" not in name.lower()
+                        and not re.search(r"(?:^|[/_.:-])(?:embedding|embed|embeddings|rerank|reranker)(?:$|[/_.:-])", name, re.I)
                         and re.fullmatch(r"[\w.-]+(?:/[\w.-]+){0,2}(?::[\w.+-]+)?",name,re.ASCII)):
                     found[name]=None
                     if len(found)>=512: break
@@ -196,6 +202,13 @@ async def installed_models():
     async with httpx.AsyncClient(trust_env=False,follow_redirects=False,timeout=3) as client:
         ollama,llamacpp=await asyncio.gather(_installed(client,True),_installed(client,False))
         return {"ollama":ollama,"llamacpp":llamacpp}
+
+@app.post("/api/models/test")
+async def test_connection(req:ConnectionTest):
+    try:
+        return {"context":await rewrite.check_connection(req.provider, req.model, req.port)}
+    except ValueError as exc:
+        raise HTTPException(400,str(exc)) from exc
 
 @app.post("/api/models/download")
 def model_command(req:Download):

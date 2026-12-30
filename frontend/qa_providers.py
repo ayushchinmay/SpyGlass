@@ -24,11 +24,16 @@ window.fetch = (resource, init) => {
   const json = body => Promise.resolve(Response.json(body))
   switch (url.pathname) {
     case '/api/tags': return json({models:[
-      {name:'fixture:1b'}, {name:'fixture:2b'}, {name:'hidden:cloud'}, {name:'external',remote_host:'remote'}]})
+      {name:'fixture:1b'}, {name:'fixture:2b'}, {name:'hidden:cloud'}, {name:'external',remote_host:'remote'},
+      {name:'nomic-embed-text'}]})
     case '/v1/models': return json({data:[{id:'model.gguf'}]})
-    case '/api/show': return json({model_info:{family:'qwen'},details:{format:'gguf'},remote_host:window.unsafe?'remote':''})
+    case '/api/show': return json({model_info:{family:'qwen'},details:{format:'gguf'},remote_host:window.unsafe?'remote':'',
+      capabilities:window.embedding?['embedding']:['completion']})
     case '/props': return json({model_path:window.unsafe?'//remote/share/model':'model.gguf'})
-    case '/api/chat': return Promise.resolve(new Response(
+    case '/api/chat':
+      if (window.candidate) return Promise.resolve(new Response(
+        JSON.stringify({message:{content:window.candidate},done:true}) + '\n'))
+      return Promise.resolve(new Response(
       '{"message":{"content":"We "}}\n{"message":{"content":"tested the camera."},"done":true}\n'))
     case '/v1/chat/completions': return Promise.resolve(new Response(
       'data: {"choices":[{"delta":{"content":"We checked "}}]}\n\ndata: {"choices":[{"delta":{"content":"the camera."}}]}\n\ndata: [DONE]\n\n'))
@@ -73,12 +78,22 @@ def exercise(browser, origin):
 
     button("Settings").click()
     assert provider.input_value() == "rules" and page.evaluate("calls.length") == 0
-    assert provider.locator("option").evaluate_all("xs => xs.map(x => x.value)") == ["rules", "ollama", "llamacpp", "browser"]
+    assert provider.locator("option").evaluate_all("xs => xs.map(x => x.value)") == ["rules", "ollama", "llamacpp"]
+    assert provider.locator("option").first.inner_text() == "Fast Offline Rules (Basic)"
+    page.get_by_text("Local network & CORS help").click()
+    page.get_by_text("OLLAMA_ORIGINS="+origin.rstrip("/"), exact=True).wait_for()
     button("Detect local models").click()
     current.wait_for()
     assert current.locator("option").all_text_contents() == ["fixture:1b", "fixture:2b"]
     assert sorted(page.evaluate("calls.map(c=>c.path)")) == ["/api/tags", "/v1/models"]
     current.select_option("fixture:2b")
+    page.evaluate("window.embedding=true")
+    button("Test connection").click()
+    page.get_by_text("Select a text generation model.", exact=False).wait_for()
+    page.evaluate("window.embedding=false")
+    button("Test connection").click()
+    page.get_by_text("Ollama confirmed local model metadata.", exact=False).wait_for()
+    assert page.evaluate("calls.every(c => !c.body || c.body === JSON.stringify({model:'fixture:2b'}))")
     button("Apply settings").click()
     button("New").click()
     selected = "Moreover, we tested the camera."
@@ -88,6 +103,8 @@ def exercise(browser, origin):
     button("Humanize selection").click()
     page.get_by_text("Selection replaced and re-scanned").wait_for()
     assert editor.input_value() == "Prefix. We tested the camera. Suffix."
+    page.get_by_test_id("rewrite-delta").wait_for()
+    page.locator(".selection-edit .comparison del").first.wait_for()
     assert editor.evaluate("el=>el.value.slice(el.selectionStart,el.selectionEnd)") == "We tested the camera."
     assert page.evaluate("JSON.parse(JSON.parse(calls.at(-1).body).messages[1].content).manuscript") == selected
     assert page.evaluate("JSON.parse(calls.at(-1).body).model") == "fixture:2b"
@@ -101,11 +118,39 @@ def exercise(browser, origin):
     page.evaluate("window.unsafe = false")
     print("Discovery, Ollama stream, selection retention, undo and remote-weight rejection passed.")
 
+    page.evaluate("window.candidate='We tested 29 cameras.'")
+    button("Humanize selection").click()
+    page.get_by_text("Numbers changed", exact=True).wait_for()
+    page.get_by_test_id("rewrite-delta").wait_for()
+    assert editor.input_value() == source
+    button("Paraphrase").click()
+    for style, candidate in [
+        ("Creative", "We tested 99 cameras."),
+        ("Technical", "We did not test the camera."),
+        ("Conversational", "We might test the camera."),
+        ("Academic", "We tested the Nikon camera."),
+        ("Concise", "We tested the camera."),
+    ]:
+        page.evaluate("value=>window.candidate=value", candidate)
+        button(style).click()
+        button("Paraphrase selection").click()
+        page.get_by_test_id("rewrite-delta").wait_for()
+        assert page.locator(".comparison > div").nth(3).text_content() == candidate
+        assert button("Replace").is_enabled() == (style == "Concise"), style
+        assert page.locator(".paraphrase").get_by_role("button", name="Copy", exact=True).is_enabled() == (style == "Concise")
+        assert editor.input_value() == source
+    page.evaluate("window.candidate=null")
+    page.locator(".tabs button").filter(has_text="Humanize").click()
+    print("Selected Humanize and all five Paraphrase styles rescored, unsafe edits blocked.")
+
     button("Settings").click()
     provider.select_option("llamacpp")
     button("Detect local models").click()
     current.wait_for()
     assert current.input_value() == "model.gguf"
+    button("Test connection").click()
+    page.get_by_text("llama.cpp confirmed local model metadata.", exact=False).wait_for()
+    assert page.evaluate("calls.at(-1).path==='/props' && !calls.at(-1).body")
     button("Apply settings").click()
     button("Humanize selection").click()
     page.get_by_text("Selection replaced and re-scanned").wait_for()
@@ -119,6 +164,61 @@ def exercise(browser, origin):
     assert editor.input_value() == source
     print("llama.cpp SSE and non-local file rejection passed.")
     assert not blocked and not errors, (blocked, errors)
+    context.close()
+
+
+def offline_rules(browser, origin):
+    """Independent writing samples, no external model or benchmark material."""
+    context = browser.new_context(reduced_motion="reduce")
+    page = context.new_page()
+    page.set_default_timeout(12000)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on("dialog", lambda dialog: dialog.accept())
+    page.goto(origin)
+    button = lambda name: page.get_by_role("button", name=name, exact=True)
+    button("Offline ready").wait_for()
+    context.set_offline(True)
+    button("New").click()
+    editor = page.get_by_label("Document text", exact=True)
+    source = ("Moreover, we made a choice to use a high quality tool in order to examine the samples. "
+              "We checked 12 pieces from each box. We did not remove the labels. "
+              "A loose cap might explain why one batch took longer to cool than the others. "
+              "The team recorded the time on a slip of paper and taped it to the edge of the tray. "
+              "We then put the tray on the bench nearest the window. "
+              "The next morning I took a photograph of each box before the courier arrived.")
+    editor.fill(source)
+    button("Analyze text").first.click()
+    page.locator(".score-area").wait_for()
+    initial = float(page.locator(".score-gauge").get_attribute("data-score"))
+    page.locator(".tabs button").filter(has_text="Humanize").click()
+    first = page.locator(".suggestion").filter(has=button("Apply")).first
+    first.get_by_test_id("edit-delta").wait_for()
+    assert first.get_by_role("button", name="Apply").is_enabled()
+    button("Paraphrase").click()
+    for style in ("Creative", "Concise", "Technical", "Academic", "Conversational"):
+        button(style).click()
+        button("Paraphrase text").click()
+        delta = page.get_by_test_id("rewrite-delta")
+        delta.wait_for()
+        assert abs(float(delta.get_attribute("data-before")) - initial) < 1e-6
+        revised = page.locator(".comparison > div").nth(3).text_content()
+        assert revised != source and "12" in revised and "might" in revised
+        assert ("not" in revised or "n’t" in revised or "n't" in revised)
+        assert button("Replace").is_enabled(), style
+        assert editor.input_value() == source
+    for width in (320, 390, 768, 1440):
+        page.set_viewport_size(dict(width=width, height=900))
+        assert page.locator(".paraphrase").evaluate("el=>el.scrollWidth<=el.clientWidth+1"), width
+    expected = float(delta.get_attribute("data-after"))
+    button("Replace").click()
+    assert editor.input_value() == revised
+    button("Overview").click()
+    page.locator(".score-area").wait_for()
+    assert abs(float(page.locator(".score-gauge").get_attribute("data-score")) - expected) < 1e-6
+    assert not errors, errors
+    context.close()
+    print("Offline full-document rules, five previews, score parity, preservation and four panel widths passed.")
 
 
 if __name__ == "__main__":
@@ -130,6 +230,7 @@ if __name__ == "__main__":
                                      args=["--disable-gpu", "--disable-sync", "--disable-background-networking"])
         try:
             exercise(browser, f"http://127.0.0.1:{server.server_port}/")
+            offline_rules(browser, f"http://127.0.0.1:{server.server_port}/")
         finally:
             browser.close()
             server.shutdown()
