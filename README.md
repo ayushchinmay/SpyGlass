@@ -4,7 +4,7 @@
 
 SpyGlass is a private, offline screening and rewriting studio for English prose. **Results are statistical estimates and can be wrong. Do not use as definitive proof of authorship.** Paste a draft, see which sentences drew the detector's attention, inspect the evidence and try a revision. The default tools run in the browser. There is no account, API key or inference server to set up.
 
-**In the development build** · After a scan, open **Overview → Passage review** for changes in local scores and style. Choose **Compare drafts** to see exact additions and deletions. **Settings → Check inconclusive scans** offers a separate, optional Ettin check on this device. It leaves the verdict alone. See the [browser regression report](docs/ASSISTANCE_REVIEW.md) for the measured tradeoffs and limits.
+**On GitHub Pages** · After a scan, open **Overview → Passage review** for changes in local scores and style. Choose **Compare drafts** to see exact additions and deletions. **Settings → Check inconclusive scans** offers a separate, optional Ettin check on this device. It leaves the verdict alone. The [fresh comparison](docs/ASSISTANCE_CONFIRMATION.md) found the inserted section first in 47 of 88 mixed documents. The browser missed many light edits and full drafts. See the [original regression report](docs/ASSISTANCE_REVIEW.md) for the underlying tradeoffs. The existing 3.4.1 ZIP predates these tools.
 
 **Browser update** · Paraphrase can use an installed model directly from its panel. Fingerprint shows which reference versions it compares and how the two halves of your passage scored. [Read the follow-up tests](docs/POST_RELEASE_CHECKS.md) and the [earlier browser review](docs/REWRITE_FINGERPRINT_REVIEW.md). The downloadable 3.4.1 ZIP predates these changes.
 
