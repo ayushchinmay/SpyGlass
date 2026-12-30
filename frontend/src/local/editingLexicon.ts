@@ -416,7 +416,6 @@ export const styles: Record<Style, Glossary> = {
     "explore": "examine",
     "explores": "examines",
     "examine": "investigate",
-    "explain": "describe",
     "looked at": "examined",
     "looks at": "examines",
     "finds out": "determines",

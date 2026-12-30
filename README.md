@@ -4,6 +4,8 @@
 
 SpyGlass is a private, offline screening and rewriting studio for English prose. **Results are statistical estimates and can be wrong. Do not use as definitive proof of authorship.** Paste a draft, see which sentences drew the detector's attention, inspect the evidence and try a revision. The default tools run in the browser. There is no account, API key or inference server to set up.
 
+**Browser update** · The website includes distinct offline rewrite options and an extra check before naming an AI family. [Read the findings and limitations](docs/REWRITE_FINGERPRINT_REVIEW.md). The downloadable 3.4.1 ZIP predates these changes.
+
 ## SpyGlass 3.4.1 · Book Analysis and AI Fingerprinting
 
 [Open the Guide & FAQ](https://ayushchinmay.github.io/SpyGlass/#guide) · [Release notes](docs/RELEASE_3_4_1.md) · [Book reports](docs/BOOKS.md) · [MAA1 and its limitations](docs/ATTRIBUTION.md)
@@ -68,9 +70,11 @@ See the [plan and data gaps](docs/V3_PLAN.md), [training and scoring steps](scri
 
 ### AI Fingerprinting
 
-Open **Fingerprint** beside **Lines** or **Passages**. A document or selected book passage needs at least 100 original words and a moderate assistance or generated alert. Choose **SpyGlass MAA1** and confirm noncommercial use. On Pages, **Download & compare** fetches 2.63 MB once. In the ZIP, use **Import maa.bin & compare** with the [separate classifier](https://github.com/ayushchinmay/SpyGlass/releases/download/v2.2.0/maa.bin). **Remove family model** clears the cached weights.
+Open **Fingerprint** beside **Lines** or **Passages** to see how closely the writing resembles **OpenAI (GPT), Claude, Gemini, Mistral and Llama**. A document or selected book passage needs at least 100 original words and a moderate assistance or generated alert. All five relative scores appear even when there is **No clear family match**. A 20% Claude score is a share of the comparison. It cannot tell you whether Claude was used or how many words it wrote.
 
-MAA1 can give a confident but wrong family name. It never changes the detection verdict. Find [MAABench credit and terms](MODEL_LICENSE) under **Settings → Licenses & credits → MAA1 credits**.
+For noncommercial use on Pages, choose **Enable & show scores** once. The site saves a 2.63 MB classifier in your browser, with no manual installation or text upload. Reopening Fingerprint on an eligible scan reuses it offline. In the ZIP, use **Import maa.bin & compare** with the [separate classifier](https://github.com/ayushchinmay/SpyGlass/releases/download/v2.2.0/maa.bin). **Remove family model** clears the cached weights.
+
+To name a family, MAA1 also checks that the same family leads with at least 90% of the style score in each half of the text. MAA1 can still give a confident but wrong family name, particularly on older models. It never changes the detection verdict. Find [MAABench credit and terms](MODEL_LICENSE) under **Settings → Licenses & credits → MAA1 credits**.
 
 ### Studio tools
 
@@ -79,9 +83,9 @@ MAA1 can give a confident but wrong family name. It never changes the detection 
 | Sentence analysis | Browse individual scores, confidence, highlights and rhythm. Inspect which patterns pushed the prediction in either direction. |
 | Humanize | Select a passage, open **Humanize** and choose **Humanize selection**. The replacement stays selected. Compare the versions or undo it. Individual suggestions show measured changes in percentage points. |
 | Thesaurus | Select a word for a floating list of quick synonyms. Use More for additional senses or select a phrase. Check the sense before replacing it. |
-| Paraphrase | Compare Creative, Concise, Technical, Academic and Conversational revisions side by side. Review changed numbers, quotations and names before accepting. |
+| Paraphrase | Preview Creative, Concise, Technical, Academic and Conversational edits. Browser rules offer Re-roll only when they find distinct options. Review facts, tone and meaning before accepting. [See the measured limitations](docs/REWRITE_FINGERPRINT_REVIEW.md). |
 | Profiles and history | Save a draft or add verified examples to a local author profile. Inspect changes and roll back feedback. A style match is only a comparison to the supplied samples. |
-| Model authorship attribution | On a moderate or generated alert with at least 100 original words, open **Fingerprint** and choose a comparison model. The optional [MAA1 classifier](docs/ATTRIBUTION.md) compares GPT, Claude, Gemini, Mistral and Llama and can decline to give a match. |
+| Model authorship attribution | Open **Fingerprint** on an eligible scan. The optional [MAA1 classifier](docs/ATTRIBUTION.md) ranks five families by writing style and explains when the evidence is too weak for a match. |
 
 [![Side-by-side revision and full-document rescan](docs/gallery/rewrite.png)](docs/GALLERY.md)
 

@@ -5,12 +5,12 @@ import { fileURLToPath } from 'node:url'
 
 const { outputFiles } = await build({
   stdin: {
-    contents: "export * from './editingEvidence'; export {humanizeSelection,ruleRewrite,focusedRules} from './editing'; export * from './editingPrompts'",
+    contents: "export * from './editingEvidence'; export {humanizeSelection,ruleRewrite,focusedRules} from './editing'; export * from './editingPrompts'; export * from './rewriteOptions'",
     resolveDir: fileURLToPath(new URL('./src/local/',import.meta.url)),
   },
   bundle: true, write: false, platform: 'node', format: 'esm',
 })
-const { factualRuns, preservationIssues, revisionIssues, humanizeSelection, ruleRewrite, compare, flaggedLines, focusedRules, rewritePrompt, rewriteContext } =
+const { factualRuns, preservationIssues, revisionIssues, humanizeSelection, ruleRewrite, ruleOptions, compare, flaggedLines, focusedRules, rewritePrompt, rewriteContext } =
   await import('data:text/javascript;base64,' + Buffer.from(outputFiles[0].contents).toString('base64'))
 const marked='The staff asked for a full review of the heating schedule. We tested 3 rooms. It might not work. The caretaker wrote a summary of the results.'
 const parts=factualRuns(marked)
@@ -39,6 +39,7 @@ for (const [before,after] of [
 assert.ok(preservationIssues('We kept the green label.', 'We kept the yellow label.', ['green label']).length)
 assert.deepEqual(preservationIssues('It did not rise.', "It didn’t rise."),[])
 assert.ok(revisionIssues('I said “no changes”.',{start:8,end:10},'some').length)
+assert.ok(revisionIssues('An important point.',{start:3,end:12},'key').length)
 assert.ok(revisionIssues('We edited it.',{start:3,end:9},'Here is a rewrite: checked').length)
 assert.ok(revisionIssues('The team collected the data on foot and returned it to the office.',{start:0,end:66},'We collected data.').length)
 const base = { version:'SG-2.3', score:.8, involvement:.45, calibrated:true }
@@ -69,5 +70,21 @@ assert.equal(humanizeSelection('We made a choice to keep the blue color and meas
 for (const style of ['creative','academic','technical','concise','conversational']) {
   const text='We measured 40 mg. She wrote “in order to” in the margin [2].'
   assert.equal(ruleRewrite(text,style),text)
+  assert.deepEqual(ruleOptions(text,style,voice),[])
+  const sample='We recorded the temperature, but the probe did not reach 15 °C. We used the blue color in order to mark the chart.'
+  const options=ruleOptions(sample,style,voice)
+  assert.ok(options.length>=2 && !options.includes(sample))
+  assert.equal(new Set(options).size,options.length)
+  for (const value of options) {
+    assert.match(value,/the blue color/)
+    assert.deepEqual(revisionIssues(sample,{start:0,end:sample.length},value,voice.whitelist),[])
+  }
+  assert.deepEqual(ruleOptions('The crew bought bread, milk, and a box of matches.',style,voice),[])
+  assert.deepEqual(ruleOptions('We discussed the next day.',style,voice),[])
+  for (const v of ruleOptions('We checked the log, but the readings did not explain the error.',style,voice))
+    assert.match(v,/did(?: not|n't) explain/)
+  assert.deepEqual(ruleOptions('We stayed in the cabin for the next week.',style,voice),[])
+  const when = ruleOptions('The roads were still icy the next morning.',style,voice)
+  assert.deepEqual(when,['The next morning, the roads were still icy.'])
 }
 console.log('Units, numbers, negation, uncertainty, quotations, protected terms and five styles passed.')

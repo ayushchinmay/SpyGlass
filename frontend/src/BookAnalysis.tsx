@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { ArrowLeft, ChevronRight, Download, Fingerprint, BookOpen } from 'lucide-react'
 import { signalPct, type Panel } from './api'
 import { FamilyAnalysis } from './Attribution'
-import { maskSources } from './local/noise'
+import { familyInput } from './local/maa'
 import { canFingerprint, isAlert, summarize, type BookReport, type Passage } from './local/bookPlan'
 import { modeName, useSensitivity } from './local/sensitivity'
 import './book.css'
@@ -17,11 +17,6 @@ const count=(n:number)=>n.toLocaleString()
 function snippet(text:string,p:Passage){
   const s=text.slice(p.start,p.end).trim().replace(/\s+/g,' ')
   return s.length>115?s.slice(0,115)+'…':s
-}
-function fingerprintText(text:string,p:Passage){
-  let clean=maskSources(text.slice(p.start,p.end))
-  for(const s of [...(p.excluded??[])].reverse())clean=clean.slice(0,s.start)+' '+clean.slice(s.end)
-  return clean
 }
 function bar(v:number|null){
   return <span className="book-bar"><i style={{width:(v??0)*100+'%'}}/></span>
@@ -63,7 +58,7 @@ export function BookAnalysis({report,text,panel,selected,pick,back}:Props){
     const eligible=current&&canFingerprint(current,mode)
     return <><div className="section book">{header}
       <h3>AI fingerprinting</h3>
-      <p>Compare one passage at a time with GPT, Claude, Gemini, Mistral and Llama. Chapters can have different sources.</p>
+      <p>Which AI family does this passage resemble? Compare its style with OpenAI (GPT), Claude, Gemini, Mistral and Llama. Scores cover only the selected passage.</p>
       <label>Eligible passages · {matches.length}
         <select className="field" aria-label="Passage to fingerprint" disabled={!matches.length}
           value={eligible?chapter+'-'+passage:''} onChange={e=>{
@@ -78,8 +73,8 @@ export function BookAnalysis({report,text,panel,selected,pick,back}:Props){
       {current&&<button className="book-snippet" onClick={()=>pick(preferred,'lines')}>{snippet(text,current)} <ChevronRight/></button>}
       {!eligible&&<p>Choose a passage with at least 100 original words and a moderate or generated alert. Short peaks alone cannot identify a model family.</p>}
     </div>
-    {eligible&&<FamilyAnalysis key={report.id+'-'+current.start+mode} expanded
-      count={current.words} band={current.bands![mode]} text={fingerprintText(text,current)} />}</>
+    {eligible&&<FamilyAnalysis key={report.id+'-'+current.start+mode}
+      count={current.words} band={current.bands![mode]} text={familyInput(text.slice(current.start,current.end),current.excluded)} />}</>
   }
   if(panel==='lines'){
     const list=row.section.passages

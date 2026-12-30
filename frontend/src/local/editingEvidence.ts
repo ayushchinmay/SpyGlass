@@ -162,6 +162,14 @@ export function revisionIssues(text: string, span: Span, value: string, terms?: 
   // Full-document checks catch accidental changes inside protected material
   // even when a selection starts in the middle of a quote or measurement.
   const issues = preservationIssues(text, text.slice(0, span.start) + value + text.slice(span.end), terms)
+  // A selected word cannot silently change the article just outside the range.
+  const article = text.slice(Math.max(0,span.start-12),span.start).match(/\b(an?)\s+$/i)
+  if (article && /^[a-z]/.test(before) && /^[a-z]/.test(value)) {
+    const needsAn = (s:string) => /^(?:hour|honest|heir|honou?r|[aeiou])/i.test(s)
+      && !/^(?:us[ei]|uni|eu|one|once|usual|util)/i.test(s)
+    if (needsAn(before) !== needsAn(value) && needsAn(before) === (article[1].length === 2))
+      issues.push('Include the preceding article in your selection so it can change with the word.')
+  }
   const artifacts = /^\s*(?:here(?:’s|'s| is) (?:a|the|your) (?:rewrite|revised)|rewritten text:|\x60\x60\x60)|<\/?think>|<\|[^>]+\|>|[\u0000-\u0008\u000b\u000c\u000e-\u001f]/i
   if (artifacts.test(value) && !artifacts.test(before)) issues.push('The provider added formatting or commentary.')
   const size = (s: string) => s.match(/[\p{L}\p{N}]+/gu)?.length ?? 0

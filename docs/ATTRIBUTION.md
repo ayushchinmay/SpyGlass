@@ -7,8 +7,8 @@
 The **Fingerprint** tab is always visible between Lines (or Passages) and Humanize. For a manuscript, choose an eligible passage in the selector or use **AI fingerprinting** beneath that passage. The comparison uses that passage alone. A family estimate for one paragraph cannot establish which tools were used elsewhere in a book.
 
 1. Analyze at least 100 words of original English prose. An **AI-Generated** or **Moderately AI-Assisted** verdict unlocks comparison in **Fingerprint**. Excluded context stays out of the comparison.
-2. Choose **SpyGlass MAA1 · Non-Commercial Research**, read the terms and confirm noncommercial use. Choose **Download & compare** to fetch about 2.63 MB. To work entirely offline, import the separately downloaded [maa.bin](https://github.com/ayushchinmay/SpyGlass/releases/download/v2.2.0/maa.bin) through the same menu.
-3. Review the leading family and runner-up. An ambiguous result says **No clear family match**. Select **Remove family model** to clear these weights from browser storage. The detector and local history are separate.
+2. For noncommercial use, review the terms and choose **Enable & show scores** on the website. SpyGlass saves the 2.63 MB MAA1 classifier in this browser. No manual installation or text upload is needed. In the offline ZIP, choose **Import maa.bin & compare** and select the [separate file](https://github.com/ayushchinmay/SpyGlass/releases/download/v2.2.0/maa.bin).
+3. Compare all five relative scores, including when **No clear family match** explains why the leading family lacks support. Future visits to Fingerprint can reuse the saved classifier offline. Select **Remove family model** to clear the weights and turn comparison off. The detector and local history are separate.
 
 The default cache excludes the weights. The published site serves a same-origin copy of the release asset so browser downloads work on GitHub Pages. The [source repository](https://github.com/ayushchinmay/SpyGlass) and standalone ZIP exclude these weights. Import validates the model format, an embedded content digest and its declared terms. Verify the complete file against the published SHA-256 before sideloading from another location.
 
@@ -18,11 +18,15 @@ The default cache excludes the weights. The published site serves a same-origin 
 
 ## How to read a match
 
-The five scores share a total of 100%. The comparison assumes a choice among five families. **A 99% share can still be wrong.** A human author, mixed edits or an unrepresented model can get a strong match. In the [example screenshot](gallery/attribution.png), a passage written by a GPT assistant matched Llama. It is a useful example of a confident mistake.
+The five scores share a total of 100% before rounding. A 20% Claude score means one fifth of the relative score went to Claude. It cannot tell you the probability of using Claude or the fraction of words Claude wrote. **A 99% share can still be wrong.** A human author, mixed edits or an unrepresented model can get a strong match. In an [earlier example](gallery/attribution.png), a passage written by a GPT assistant matched Llama.
 
-The comparison uses signed hashed word and character patterns, five linear classifiers, quantized coefficients and a validation-fitted temperature. It requires a leading share of at least 80%, a lead of at least 65 percentage points and a minimum raw score for the leading class. This calculation never feeds back into the involvement estimate. Family attribution on partially edited text is particularly uncertain because the training target was complete model output.
+Document and book comparisons use the original passage spacing, with source links and excluded context removed. A previous document-only path inserted a newline after each sentence, which could change character patterns and flip the result for identical writing.
+
+The comparison uses signed hashed word and character patterns, five linear classifiers, quantized coefficients and a validation-fitted temperature. It requires a leading share of at least 80%, a lead of at least 65 percentage points and a minimum raw score for the leading class. The revised browser also requires that family to lead with at least 90% in each half, split at the middle word. The five displayed scores always use the complete input. This calculation never feeds back into the involvement estimate. Family attribution on partially edited text is particularly uncertain because the training target was complete model output.
 
 ## Measured performance
+
+The following table describes the original MAA1 implementation before the extra consistency check. See the [new held-out results](REWRITE_FINGERPRINT_REVIEW.md) for its effect on wrong and correct matches.
 
 The model used 149,760 training examples spanning 29,952 seed groups and 9,990 validation examples. The first accuracy column measures the forced top choice. Coverage measures how often SpyGlass returned a family after applying the length and evidence checks.
 

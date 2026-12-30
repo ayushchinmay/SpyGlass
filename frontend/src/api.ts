@@ -58,7 +58,7 @@ export type Panel = 'overview' | 'lines' | 'fingerprint' | 'humanize' | 'paraphr
 export type StreamMessage =
   | { type: 'engine'; engine: Engine } | { type: 'progress'; message: string }
   | { type: 'result'; result: Report } | { type: 'error'; message: string }
-  | { type: 'token'; text: string } | { type: 'done'; provider: string }
+  | { type: 'token'; text: string } | { type: 'done'; provider: string; alternatives?: string[] }
 
 async function request(path: string, payload?: unknown, signal?: AbortSignal, method?: string) {
   const isFile = payload instanceof FormData

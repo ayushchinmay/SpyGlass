@@ -7,8 +7,8 @@ import { instantMode } from './pairedCore'
 import { sensitivity } from './sensitivity'
 import { factVersion, maskSources } from './noise'
 import { BOOK_LIMIT, type BookReport } from './bookPlan'
-import { compare, flaggedLines, preservationIssues } from './editingEvidence'
-import { suggest,lookup,ruleRewrite,humanizeSelection,type Voice } from './editing'
+import { ruleOptions } from './rewriteOptions'
+import { suggest,lookup,humanizeSelection,type Voice } from './editing'
 import { get,all,drop,saveDoc,saveProfile,key,documents,summary,type History,type Portfolio,type Sample,type Fact } from './storage'
 
 const root=new URL('.',document.baseURI)
@@ -212,44 +212,14 @@ export async function localStream(path:string,payload:unknown,signal:AbortSignal
   if(path==='paraphrase/stream'){
     check(data.text)
     const v=await voice(data)
+    let alternatives:string[]|undefined
     if(data.provider==='rules'){
-      let chosen=data.humanize ? humanizeSelection(data.text,v,data.options) : ruleRewrite(data.text,data.style,v)
-      // Keep the complete style pass by default. If it raises the signal,
-      // try a narrower edit. Never alter the score, original or profile.
-      if (data.whole && !data.phrase && chosen!==data.text && data.text.length<=6000) {
-        const choices=new Set([chosen,ruleRewrite(data.text,data.style,v,'structure'),ruleRewrite(data.text,data.style,v,'wording')])
-        const scan = (text:string) => analyze({...data,text,save:false,enhance:false},signal)
-        const baseline=await scan(data.text)
-        // Prefer a full revision. Also offer focused changes on the strongest
-        // sentences, keeping original offsets, quotes and surrounding prose.
-        if (!data.context?.trim() && baseline.involvement != null) {
-          const focus = flaggedLines(data.text, baseline)
-          const source = [...new Set([...focus, ...[...baseline.lines].sort((a,b)=>b.score-a.score)])]
-          for (const line of source.filter(l=>!l.excluded && l.words>=7).slice(0,5)) {
-            const original=data.text.slice(line.start,line.end)
-            if (original!==line.text) continue
-            const local=ruleRewrite(original,data.style,v)
-            if (local!==original && !preservationIssues(original,local).length)
-              choices.add(data.text.slice(0,line.start)+local+data.text.slice(line.end))
-          }
-        }
-        choices.delete(data.text)
-        let best=Infinity
-        chosen=data.text
-        for(const option of choices){
-          if(preservationIssues(data.text,option,v.whitelist).length) continue
-          if(baseline.involvement==null){chosen=option;break}
-          const result=await scan(option)
-          if(result.involvement==null) continue
-          const {after}=compare(baseline,result)
-          if(after<best){chosen=option;best=after}
-          if(best<baseline.involvement-.0001) break
-        }
-      }
-      receive({type:'token',text:chosen})
+      const choices=data.humanize ? [humanizeSelection(data.text,v,data.options)] : ruleOptions(data.text,data.style,v)
+      alternatives=choices.slice(1)
+      receive({type:'token',text:choices[0] ?? data.text})
     }else await rewriteLLM(data,v,signal,text=>{if(text) receive({type:'token',text})})
     signal.throwIfAborted()
-    receive({type:'done',provider:data.provider});return
+    receive({type:'done',provider:data.provider,alternatives});return
   }
   throw Error('Unknown operation.')
 }

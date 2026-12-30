@@ -338,7 +338,20 @@ textarea.manuscript::selection { background: color-mix(in srgb, var(--accent) 25
 .pair i + i, .key span + span::before { background: #a1b2ae; }
 .key { display: flex; gap: 18px; margin-top: 10px; font-size: 12px; color: var(--muted); justify-content: center; }
 .key span::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; background: var(--accent); }
-.rank { display: grid; grid-template-columns: 78px 1fr 64px; align-items: center; }
+.family, .family-scores, .family-setup, .family-chart { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; font-size: 13px; }
+.family p { color: var(--muted); }
+.family strong { font-size: 17px; letter-spacing: -.25px; }
+.family-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px; }
+.family-title span { color: var(--alert); background: var(--alert-bg); font-weight: 600; font-size: 12px; padding: 3px 9px; border-radius: 20px; }
+.family-scores { gap: 7px; }
+.family-chart { margin: 9px 0; }
+.family-setup { padding: 16px; background: var(--soft); border: 1px solid var(--line); border-radius: 12px; }
+.family-setup p svg { display: inline; width: 16px; height: 16px; margin-right: 6px; color: var(--accent); vertical-align: text-bottom; }
+.family .btn { white-space: normal; padding: 8px 10px; }
+.family-import summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+.family-import .btn, .family footer button { margin-top: 9px; }
+.family footer { border-top: 1px solid var(--line); padding-top: 12px; font-size: 12px; line-height: 1.7; }
+.rank { display: grid; grid-template-columns: 100px minmax(0, 1fr) 66px; font-weight: 550; font-variant-numeric: tabular-nums; align-items: center; }
 .rank div { height: 8px; background: var(--track); border-radius: 8px; }
 .rank i { display: block; height: 100%; border-radius: 8px; background: var(--accent); }
 .rank b { text-align: right; }

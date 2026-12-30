@@ -8,13 +8,15 @@ import { spawn } from 'node:child_process'
 import { setTimeout as sleep } from 'node:timers/promises'
 
 const script=await build({stdin:{resolveDir:resolve('frontend/src/local'),
-  contents:"export * from './bookPlan';export * from './bookScan';export * from './detector'"},
+  contents:"export * from './bookPlan';export * from './bookScan';export * from './detector';export * from './maa'"},
   bundle:true,write:false,format:'esm',platform:'node'})
 const api=await import('data:text/javascript;base64,'+Buffer.from(script.outputFiles[0].contents).toString('base64'))
 const {chapters,suggestBook,units,summarize}=api
 const cases=JSON.parse(read('data/sg22/fixtures.json','utf8'))
 const sample=id=>cases.find(t=>t.id===id).text.trim()
 const human=sample('H10'), ai=sample('G08')
+assert.equal(api.familyInput('  '+ai+'\n\nhttps://example.org'),ai)
+assert.equal(api.familyInput('🚲 Hi. Excluded. Two lines.\nMore.',[{start:7,end:16}]).replace(/ +/g,' '),'🚲 Hi. Two lines.\nMore.')
 const book=['CHAPTER I','Chapter Two — Travel','## A different voice','Part IV: Home'].map((title,i)=>
   title+'\n\n'+Array.from({length:16},(_,j)=>i===2&&j===8?ai:human).join('\n\n')).join('\n\n')
 assert.ok(book.length>60000)
@@ -129,11 +131,14 @@ try{
     return target.top<box.bottom&&target.bottom>box.top
   })
   await button('AI fingerprinting').click()
-  await page.getByLabel('Comparison model').selectOption('maa1')
-  const consent=page.getByRole('checkbox',{name:/noncommercial/i})
-  await consent.check()
+  const families=page.getByRole('region',{name:'Model family comparison'})
+  await families.getByText(/Non-Commercial Research/).waitFor()
+  if(!download)await families.getByText('Already have the offline file?').click()
+  await button('Import maa.bin & compare').waitFor()
   await page.locator('input[accept=".bin"]').setInputFiles('data/sg22/maa/maa.bin')
-  await page.locator('details [role=status]').first().waitFor()
+  await families.getByRole('status',{name:'AI family style scores'}).waitFor()
+  assert.equal(await families.locator('.rank').count(),5)
+  const bookScores=await families.locator('.rank').allTextContents()
   await page.screenshot({path:out+'fingerprint.png'})
   for(const width of [320,390,768,1440]){
     await page.setViewportSize({width,height:950})
@@ -149,6 +154,16 @@ try{
   await page.getByText('Mixed manuscript',{exact:true}).first().click()
   await ready.waitFor()
   assert.ok(await editor.inputValue()===book)
+  await button('New').click()
+  await editor.fill(ai)
+  assert.equal(await editor.inputValue(),ai)
+  assert.equal(await page.locator('.score-area').count(),0)
+  await button('Analyze text').click()
+  await page.locator('.score-area .detector-link').filter({hasText:'SG-2.3'}).waitFor()
+  await button('Fingerprint').click()
+  await families.getByRole('status',{name:'AI family style scores'}).waitFor()
+  assert.deepEqual(await families.locator('.rank').allTextContents(),bookScores)
+  console.log('Document and book family scores agree',bookScores)
   await button('New').click()
   await editor.fill(huge)
   await button('Analyze book').click()

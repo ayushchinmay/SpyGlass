@@ -10,7 +10,6 @@ import {
   type Band, type Engine, type Line, type Notify, type Profile, type Report, type Suggestion,
 } from './api'
 import { Badge, Disclosure, IconButton, Toggle } from './ui'
-import { Attribution } from './Attribution'
 import { setRegister } from './local/paired'
 import { balancedCut, recalibrate, classify, policyScores, registers, type RegisterChoice } from './local/pairedCore'
 import { RatingBar, usePersonal } from './PersonalFeedback'
@@ -204,10 +203,10 @@ function SecondOpinionResult({ report }: { report:Report }) {
   </div>
 }
 
-export function Overview({ report, updateReport, inspect, active, settings, feedback, guide, bookScan }: {
+export function Overview({ report, updateReport, inspect, active, settings, feedback, guide, bookScan, fingerprint }: {
   updateReport: (next: Report) => void
   report: Report; inspect: (i: number) => void; active: number | null
-  settings: () => void; feedback: React.ReactNode; guide: () => void; bookScan:()=>void
+  settings: () => void; feedback: React.ReactNode; guide: () => void; bookScan:()=>void; fingerprint:()=>void
 }) {
   const { score, engines, voice_match, conformal, ranks } = report
   const x=features(report)
@@ -284,7 +283,9 @@ export function Overview({ report, updateReport, inspect, active, settings, feed
       <SecondOpinionResult report={report} />
       <button className="text-btn small" onClick={settings}><SlidersHorizontal />Analysis models</button>
     </Disclosure>
-    <Attribution report={report} />
+    <div className="section">
+      <button className="text-btn" onClick={fingerprint}><Fingerprint/>Compare AI model families<ChevronRight/></button>
+    </div>
     <Disclosure title="Sentence rhythm" icon={BarChart3}>
       <Distribution histogram={report.histogram} baseline={report.baseline} />
     </Disclosure>

@@ -1,5 +1,21 @@
 /** MAA1 is an independent, noncommercial five-family model. It never changes the detector. */
-import { dimension, project } from './detectorFeatures'
+import { dimension, project, words } from './detectorFeatures'
+import { maskSources } from './noise'
+import type { Span } from '../api'
+
+// Preserve the same character patterns in a standalone scan and in a book.
+// Exclusion offsets in both reports are relative to the supplied passage.
+export function familyInput(text: string, excluded: Span[] = []) {
+  const clean = maskSources(text)
+  const parts: string[] = []
+  let start = 0
+  for (const span of excluded) {
+    parts.push(clean.slice(start, span.start))
+    start = span.end
+  }
+  parts.push(clean.slice(start))
+  return parts.join(' ').trim()
+}
 
 const labels = ['GPT', 'Claude', 'Gemini', 'Mistral', 'Llama']
 const block = 1024
@@ -46,7 +62,7 @@ export async function decodeAttribution(data: ArrayBuffer): Promise<FamilyModel>
   return { params: meta, word, char }
 }
 
-export function attribute(text: string, model: FamilyModel) {
+function rank(text: string, model: FamilyModel) {
   const { params, word, char } = model
   function five(weights: Float32Array, chars: boolean) {
     return [...project(text, weights, chars), ...project(text, weights.subarray(3 * stride), chars).slice(0, 2)]
@@ -57,8 +73,32 @@ export function attribute(text: string, model: FamilyModel) {
   const exp = scores.map(v => Math.exp((v - maximum) / params.temperature))
   const total = exp.reduce((x, y) => x + y, 0)
   const ranked = labels.map((family, i) => ({ family, i, score: exp[i] / total })).sort((x, y) => y.score - x.score)
+  return { ranked, maximum }
+}
+
+export function attribute(text: string, model: FamilyModel) {
+  const { params } = model
+  const { ranked, maximum } = rank(text, model)
   const first = ranked[0]
   const margin = first.score - ranked[1].score
-  const accepted = first.score >= params.confidence && margin >= params.margin && maximum >= params.floor[first.i]
-  return { ranked, accepted, margin }
+  let reason = first.score < params.confidence ? 'The leading score is below 80%.'
+    : margin < params.margin ? 'The two highest scores are less than 65 percentage points apart.'
+    : maximum < params.floor[first.i] ? 'The text has too few distinctive patterns to support the leading score.'
+    : null
+  // A single distinctive passage can dominate the pooled scores. Check both
+  // halves independently before naming a family. Never alter the five shares.
+  if (!reason) {
+    const starts = Array.from(text.matchAll(words), m => m.index)
+    const cut = starts[Math.floor(starts.length / 2)]
+    if (starts.length < 100) reason = 'At least 100 original words are needed.'
+    else {
+      const halves = [text.slice(0, cut).trim(), text.slice(cut).trim()]
+      const stable = halves.every(part => {
+        const top = rank(part, model).ranked[0]
+        return top.i === first.i && top.score >= .9
+      })
+      if (!stable) reason = 'The same family needs at least 90% of the style score in both halves of the passage.'
+    }
+  }
+  return { ranked, accepted: reason === null, margin, reason }
 }

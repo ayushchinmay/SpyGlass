@@ -25,7 +25,7 @@ function terms(list: string[]) {
   return new RegExp('(?<![\\p{L}\\p{N}_-])(?:' + alternatives.join('|') + ')(?![\\p{L}\\p{N}_-])', 'giu')
 }
 
-function protectedText(text: string, voice: Voice) {
+export function protectedText(text: string, voice: Voice) {
   // All indexes are native JS UTF-16 offsets into the unmodified manuscript.
   const mask = new Uint8Array(text.length)
   const spans = [

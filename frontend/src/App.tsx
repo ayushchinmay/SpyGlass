@@ -395,13 +395,12 @@ export default function App() {
       pick={pickPassage} back={()=>changePanel('overview')}/>
     if(panel==='fingerprint')return <>
       <div className="section book"><h3><Fingerprint/>AI fingerprinting</h3>
-        <p>Look for patterns associated with GPT, Claude, Gemini, Mistral or Llama. A family match cannot establish who wrote a passage.</p>
-        <p>MAA1 · Optional · Non-Commercial Research</p>
-        {!report&&<><p>Analyze a draft first. Comparison requires 100 original words and a moderate or generated alert.</p>
+        <p>Which AI family does this writing resemble? Compare its style with OpenAI (GPT), Claude, Gemini, Mistral and Llama.</p>
+        {!report&&<><p>Analyze at least 100 original words. You can compare styles after a moderate assistance or AI-generated alert. A style match cannot identify who wrote the text.</p>
           <button className="btn primary mt-3" disabled={!doc.text.trim()||doc.text.length>BOOK_LIMIT}
             onClick={()=>analyze()}>{autoBook?'Analyze book':'Analyze text'}</button></>}
       </div>
-      {report&&<Attribution expanded report={report}/>}
+      {report&&<Attribution report={report} text={doc.text}/>}
     </>
     if(doc.text.length>BOOK_LIMIT)return <Empty icon={BookOpen} title="Split this manuscript into volumes">
       Use up to 3,000,000 characters per volume. Your text is still in the editor.</Empty>
@@ -422,7 +421,7 @@ export default function App() {
       <LineInspector report={report} index={active ?? 0} inspect={inspect}
         feedback={feedback('line', report.lines[active ?? 0]?.text ?? '')} suggestions={suggestions}
         humanize={() => changePanel('humanize')} />
-    return <Overview guide={openGuide} bookScan={()=>analyze(doc,true,false,true)} report={report} updateReport={setReport} inspect={inspect} active={active} settings={settings}
+    return <Overview guide={openGuide} fingerprint={()=>changePanel('fingerprint')} bookScan={()=>analyze(doc,true,false,true)} report={report} updateReport={setReport} inspect={inspect} active={active} settings={settings}
       feedback={feedback('document', doc.text)} />
   }
   return <>

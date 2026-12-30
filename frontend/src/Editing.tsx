@@ -355,6 +355,7 @@ function ParaphrasePanel({ text, replace, profile, selection, clearSelection, co
   const [output, setOutput] = useState('')
   const [pending, setPending] = useState(false)
   const [finished, setFinished] = useState(false)
+  const [versions, setVersions] = useState<string[]>([])
   const [error, setError] = useState('')
   const [comparing, setComparing] = useState(false)
   const [scores, setScores] = useState<ComparisonScore>()
@@ -362,12 +363,13 @@ function ParaphrasePanel({ text, replace, profile, selection, clearSelection, co
   const span = selection ?? { start: 0, end: text.length }
   const input = text.slice(span.start, span.end)
   const { provider, model, port, engines } = config
+  const offlineRules = standalone && provider === 'rules'
   const issues = useMemo(() => finished ? revisionIssues(text, span, output, profile?.whitelist) : [],
     [finished, text, span.start, span.end, output, profile])
   const blocked = !scores || comparing || !finished || issues.length > 0
 
   useEffect(() => {
-    setError(''); setOutput(''); setScores(undefined); setPending(false); setComparing(false); setFinished(false)
+    setError(''); setOutput(''); setVersions([]); setScores(undefined); setPending(false); setComparing(false); setFinished(false)
     return () => abort.current?.abort()
   }, [text, span.start, span.end, style, config, profile?.id, profile?.version, context])
 
@@ -378,21 +380,31 @@ function ParaphrasePanel({ text, replace, profile, selection, clearSelection, co
     else setError('Check cancelled. Re-roll to verify a new candidate before replacing or copying.')
   }
 
-  async function generate() {
+  async function generate(version?:string) {
     abort.current?.abort()
     const controller = new AbortController(), signal = controller.signal
     abort.current = controller
     setOutput(''); setError(''); setPending(true); setFinished(false); setComparing(false); setScores(undefined)
     const profile_id = profile?.id ?? null
-    let candidate = ''
+    let candidate = version ?? ''
+    let alternatives:string[] = []
     try {
-      await stream('paraphrase/stream', { text: input, provider, model, port, style, profile_id,
+      if (!version) await stream('paraphrase/stream', { text: input, provider, model, port, style, profile_id,
         ...(standalone && !selection ? {context,whole:true} : {}), phrase: count(input)<7 }, signal, ev => {
         if (ev.type === 'token') { candidate += ev.text; setOutput(candidate) }
+        if (ev.type === 'done') alternatives = ev.alternatives ?? []
       })
       if (signal.aborted) return
       if (!candidate.trim()) throw new Error('The local provider returned no text.')
       candidate = candidate.replace(/\r\n?/g, '\n')
+      if (offlineRules && !version) {
+        // Selections can be inside a protected quote or measurement. Check
+        // every option in its full context before offering it in the editor.
+        const choices = [candidate,...alternatives].filter(v =>
+          v !== input && !revisionIssues(text,span,v,profile?.whitelist).length)
+        setVersions(choices)
+        candidate = choices[0] ?? input
+      }
       setOutput(candidate)
       setFinished(true)
     } catch (err) {
@@ -427,11 +439,11 @@ function ParaphrasePanel({ text, replace, profile, selection, clearSelection, co
           className="pill" onClick={() => setStyle(key)}>{key[0].toUpperCase() + key.slice(1)}</button>)}
       </div>
       <p className="muted small">{styles[style]}</p>
-      {provider === 'rules' ? <p className="notice">Offline rules adjust openings, clauses and wording. {standalone && !selection && text.length<=6000 && 'If needed, SpyGlass compares narrower revisions. '}Check the meaning even if the score falls. Some passages stay unchanged.</p>
+      {provider === 'rules' ? <p className="notice">Offline rules adjust clauses and wording. {offlineRules && 'Re-roll cycles through distinct options when available. '}Check the meaning before applying an edit.</p>
         : <p className="small muted mt-2">{model} · Local port {port}
           {standalone && ' · Sentences containing numbers, negations and qualifications may stay unchanged to protect the facts.'}</p>}
       {profile && <p className="small accent mt-2">Using {profile.name} voice references.</p>}
-      {!output && !pending && <button className="btn primary w-full mt-4" disabled={!input.trim()} onClick={generate}>
+      {!output && !pending && <button className="btn primary w-full mt-4" disabled={!input.trim()} onClick={()=>generate()}>
         <WandSparkles />Paraphrase {selection ? 'selection' : 'text'}
       </button>}
       {pending && <button className="btn secondary w-full mt-4" onClick={cancel}><Square />Stop rewrite</button>}
@@ -446,8 +458,13 @@ function ParaphrasePanel({ text, replace, profile, selection, clearSelection, co
     {pending && !output && <Busy label="Waiting for the local model" />}
     {output ? <section className="section">
       <div className="section-head"><h3>Review changes</h3>
-        {finished && <button className="text-btn" onClick={generate}><RefreshCw />Re-roll</button>}
+        {finished && <button className="text-btn" disabled={offlineRules && versions.length < 2}
+          onClick={()=>generate(offlineRules ? versions[(versions.indexOf(output)+1)%versions.length] : undefined)}><RefreshCw />Re-roll</button>}
       </div>
+      {finished && offlineRules && <p className="small muted mb-2" role="status">{versions.length > 1 ?
+        'Option '+(versions.indexOf(output)+1)+' of '+versions.length : versions.length === 1 ?
+        'One option available. Try another style for a different revision.' :
+        'No safe change found. Try a complete sentence or choose a local language model in Settings.'}</p>}
       <Comparison before={input} after={output} finished={finished} />
       {comparing && <div className="scope"><LoaderCircle className="animate-spin" />Re-scanning rewrite
         <button className="text-btn ml-auto" onClick={cancel}>Stop</button></div>}
