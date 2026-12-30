@@ -5,6 +5,10 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import webbrowser
+if __package__:
+    from .personal_feedback import ledger
+else:
+    from personal_feedback import ledger
 
 SITE = Path(__file__).resolve().parents[1] / "frontend" / "dist-pages"
 HOST = "127.0.0.1"
@@ -15,14 +19,13 @@ LOCK=threading.Lock()
 
 class Preview(SimpleHTTPRequestHandler):
     def do_POST(self):
-        if self.path!='/local34':
+        if self.path not in ('/local34','/feedback34'):
             return self.send_error(501)
         host=f"{HOST}:{self.server.server_port}"
         if self.headers.get("Host")!=host or self.headers.get("Origin")!="http://"+host:
             return self.send_error(403)
         if self.headers.get_content_type()!='application/json':
             return self.send_error(404)
-        if not (ROOT/'data/sg34/freeze.json').is_file():return self.send_error(404)
         def respond(result):
             body=json.dumps(result,allow_nan=False).encode()
             self.send_response(200)
@@ -31,6 +34,16 @@ class Preview(SimpleHTTPRequestHandler):
             self.send_header('Content-Length',str(len(body)))
             self.end_headers()
             self.wfile.write(body)
+        if self.path=='/feedback34':
+            try:
+                size=int(self.headers.get('Content-Length','0'))
+                if not 0<size<=1024:return self.send_error(413)
+                return respond(ledger(ROOT/'data/private/ratings.json',json.loads(self.rfile.read(size))))
+            except (ValueError,KeyError,TypeError):
+                return self.send_error(400)
+            except OSError:
+                return self.send_error(503)
+        if not (ROOT/'data/sg34/freeze.json').is_file():return self.send_error(404)
         if not LOCK.acquire(blocking=False):return self.send_error(429)
         try:
             n=int(self.headers.get('Content-Length','0'))

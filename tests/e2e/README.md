@@ -1,6 +1,6 @@
 # Offline detector checks
 
-The current research UI defaults to Strict. Use `SPYGLASS_UI_RUN=strict` for candidate 3C. The original two trial reports were recorded before the mode control was added. Preserve them as historical results. For later reruns, set a new run name and point `SPYGLASS_UI_EXPORT` at `strict/export`.
+The browser defaults to Balanced. The paired research matrix explicitly selects Aggressive (formerly Strict) to preserve its original protocol. Use `SPYGLASS_UI_RUN=strict` for candidate 3C. The original two trial reports were recorded before the mode control was added. Preserve them as historical results. For later reruns, set a new run name and point `SPYGLASS_UI_EXPORT` at `strict/export`.
 
 The frozen manifest lists 30 materialized ordinary cases and four private screenshot regressions. Store the latter in the ignored `data/sg30/screens.json` as an array of objects with `id` and `text` fields, S01 through S04. The browser verifies their hashes. S05 in the separate Desklib check is S04 without its URL. The private inputs cannot be reconstructed from the repository. The style test uses the first 16 qualifying local Qwen generations in the separately frozen `data/sg30/strict/style.jsonl`. All cases are scored before evaluating the quality assertions. The URL ablation, 16 casual cases and four difficult examples supplement the original 30. No raw passages are included in the reports.
 

@@ -10,6 +10,7 @@ import {
 import { Busy, Disclosure, Drawer, Empty, IconButton, Setting, Toggle } from './ui'
 import { providerLabel } from './Editing'
 import { desktop, discover, ports, verifyDesktop, type Installed } from './local/desktopAI'
+import { RatingSettings } from './PersonalFeedback'
 import { EnhancedSettings } from './EnhancedSettings'
 import { LicenseDetails } from './LicenseDetails'
 
@@ -159,6 +160,7 @@ export function Settings({ config, status, refresh, apply, close, offlineReady, 
   return <Drawer title="Settings" icon={Settings2} close={close}>
     <form onSubmit={e => { e.preventDefault(); if (!waiting) { apply(draft); close() } }}>
       {standalone && <EnhancedSettings />}
+      <RatingSettings />
       <section className="form-block">
         <h3>Privacy & storage</h3>
         {standalone && <BrowserStorage ready={offlineReady} cleared={cleared} />}

@@ -44,7 +44,7 @@ function Delta({ result, rewrite = false }: { result?: Measured; rewrite?: boole
   return <div className="edit-delta" data-testid={rewrite ? 'rewrite-delta' : 'edit-delta'}
     data-before={result.before} data-after={result.after} data-change={difference}
     title={'Before ' + (result.before * 100).toFixed(4) + '%, after ' + (result.after * 100).toFixed(4) + '%. The change is in percentage points.'}>
-    <span>{result.signalOnly ? 'Raw signal · involvement unavailable' : result.review ? 'Strict review score' : result.calibrated ? 'AI involvement' : 'AI involvement · estimate'}</span>
+    <span>{result.signalOnly ? 'Raw signal · involvement unavailable' : result.review ? 'Aggressive review score' : result.calibrated ? 'AI involvement' : 'AI involvement · estimate'}</span>
     <b>{signalPct(result.before, 2)}</b><ArrowRight aria-label="after" /><b>{signalPct(result.after, 2)}</b>
     <strong>{label}</strong>
     {!!result.issues?.length && <p role="alert" className="small error-text">Edit blocked. {result.issues.join(' ')}</p>}

@@ -1,10 +1,10 @@
 import { useSyncExternalStore } from 'react'
 import type { Mode } from './pairedCore'
 
-export const modes:Mode[]=['strict','balanced','conservative']
-export const modeName = {strict:'Strict',balanced:'Balanced',conservative:'Conservative'}
+export const modes:Mode[]=['balanced','strict','conservative']
+export const modeName = {strict:'Aggressive (higher false alerts)',balanced:'Balanced',conservative:'Conservative'}
 const key='spyglass.sensitivity.v1'
-let current:Mode='strict'
+let current:Mode='balanced'
 try{
   const stored=localStorage.getItem(key) as Mode
   if(modes.includes(stored)) current=stored

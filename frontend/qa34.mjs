@@ -68,13 +68,14 @@ try{
       assert.equal((await input.inputValue())===item.text,true,'Paste did not exactly match the requested item')
       await btn('Analyze text').click()
       await page.locator('.score-area').waitFor()
+      assert.equal(await page.locator('.score-area').getAttribute('data-mode'),'balanced')
       const verdict=await page.locator('.score-area h2').textContent()
       const signal=await page.locator('.score-gauge strong').textContent()
       records.push({id:item.id,verdict,signal})
     }
     if(!live){
       assert.ok(new Set(records.map(r=>r.signal)).size>1)
-      writeFileSync('eval/results/v34-browser.json',JSON.stringify({engine:'Quick scan, Strict',offline:true,records},null,2)+'\n')
+      writeFileSync('eval/results/v34-browser-balanced.json',JSON.stringify({engine:'Quick scan, Balanced',offline:true,records},null,2)+'\n')
     }
     console.log('offline scans',records.length)
   }

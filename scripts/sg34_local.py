@@ -11,10 +11,11 @@ from sg31_stack import coverage
 from sg33_fit import adjusted,routing,conditioned,logits
 from backend.detection.teacher32 import style,evidence
 from backend.detection.teacher34 import LABELS,score
+from backend.detection.teacher31 import REGISTERS
 from eval.v34_prompt import verify_prompt,verify_freeze
 
 
-def analyze(texts):
+def analyze(texts, *, device='cpu'):
     verify_freeze()
     policy=verify_policy()
     verify_token()
@@ -24,7 +25,7 @@ def analyze(texts):
     tokens=[tokenize(t) for t in texts]
     inputs={}
     for kind in ('base','adapt','fake','small'):
-        net,tok=load(kind,'cpu')
+        net,tok=load(kind,device)
         inputs[kind]=compute(kind,net,tok,texts)
         if kind=='small':
             hidden,_=contextual(net,tok,texts,tokens)
@@ -53,7 +54,10 @@ def analyze(texts):
             continue
         masked=clean(text)
         start=text.replace('\r\n','\n').find(masked)
-        yield dict(verdict=LABELS[result['bands'][i,0]],generation=float(p[i]),editing=float(result['editing'][i]),
+        light,heavy=policy['boundaries']
+        degree=1 if result['extent'][i]<light else 2 if result['extent'][i]<heavy else 6
+        proposal=LABELS[3 if result['p_gen'][i]>=.5 else degree]
+        yield dict(register=REGISTERS[r[i]],proposal=proposal,verdict=LABELS[result['bands'][i,0]],generation=float(p[i]),editing=float(result['editing'][i]),
                    extent=float(result['extent'][i]),provisional=bool(short[i]),
                    tokens=[[start+t.start(),start+t.end(),round(float(v),4)] for t,v in zip(tokens[i],probs[i],strict=True)])
 

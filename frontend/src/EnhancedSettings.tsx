@@ -20,10 +20,10 @@ export function Sensitivity({compact=false}:{compact?:boolean}){
       {modes.map(key=><button key={key} type="button" aria-pressed={value===key}
         onClick={()=>setSensitivity(key)}>{modeName[key]}</button>)}
     </div>
-    <p>{value==='strict'?'Cynical by default. Flags weaker signals and risks more false alerts. Neural target 5–8%.':
-      value==='balanced'?'Middle setting. Neural false alert target 3–4%.':
-      'Fewer alerts and more missed edits. Neural false alert target at most 2%.'}
-      {' '}Targets can be missed. Never use a verdict alone to judge a writer.</p>
+    <p>{value==='strict'?'Formerly Quick Strict. Flags weaker signals and can mislabel human writing.':
+      value==='balanced'?'Default. Requires stronger evidence and may leave subtle edits inconclusive.':
+      'Requires the strongest evidence. More AI edits may go undetected.'}
+      {' '}Use results for review only. They cannot prove who wrote a passage.</p>
   </section>
 }
 

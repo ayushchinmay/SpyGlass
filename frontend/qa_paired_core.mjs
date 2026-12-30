@@ -63,7 +63,7 @@ assert.equal(recalibrate(segmented,'narrative_prose').involvement,.61)
 console.log('Overlap, excluded lines, calibration, abstention and extent reconciliation passed.')
 const shifts=Object.fromEntries(['strict','balanced','conservative'].map((mode,i)=>[mode,
   Object.fromEntries(Object.keys(curves).map(k=>[k,i+1]))]))
-const strict=withEvidence(report,{...raw,shifts},'auto')
+const strict=withEvidence({...report,sensitivity:'strict'},{...raw,shifts},'auto')
 const balanced=recalibrate(strict,'auto','balanced')
 const conservative=recalibrate(strict,'auto','conservative')
 assert.ok(strict.score>balanced.score && balanced.score>conservative.score)

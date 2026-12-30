@@ -3,6 +3,7 @@ import {
   AlignLeft, BookOpen, ChartNoAxesCombined, ChevronDown, CircleAlert, History, Moon, ScanLine,
   Settings2, ShieldCheck, Sparkles, Sun, TextCursorInput, UserRound, WandSparkles,
 } from 'lucide-react'
+import { Caution } from './PersonalFeedback'
 import { Guide } from './Guide'
 import { Research } from './Research'
 import './research.css'
@@ -352,8 +353,8 @@ export default function App() {
       <p>{error}</p><button className="btn secondary" onClick={() => analyze()}>Retry</button>
     </Empty>
     if (!report) return <Empty icon={ScanLine} title="Ready to analyze">
-      <p>Analyze your text to see contextual line highlights, writing patterns and detector evidence.</p>
-      <p>Use at least 80 original English words. Strict can flag 60–79 words with low confidence.</p>
+      <p>Screen and rewrite English prose privately, even offline. Highlights show where to look more closely.</p>
+      <p>Use at least 80 original words. A scan cannot prove authorship or justify an accusation.</p>
       <button className="btn primary" disabled={!doc.text.trim() || Array.from(doc.text).length > LIMIT} onClick={() => analyze()}>Analyze text</button>
     </Empty>
     if (panel === 'lines') return !report.lines.length ? <Empty icon={TextCursorInput} title="No lines to inspect">
@@ -404,6 +405,7 @@ export default function App() {
             {title}
           </button>)}
         </nav>
+        {(panel==='overview'||panel==='lines') && <Caution />}
         <div ref={inspector} className="inspector" key={panel}>
           {panel === 'history' ? <HistoryView revision={revision} load={load} notify={notify} hasText={!!doc.text.trim()} save={save} /> :
             panel === 'humanize' ? <Humanize options={options} pending={checking} suggestions={suggestions} profile={profile} report={report} config={config}

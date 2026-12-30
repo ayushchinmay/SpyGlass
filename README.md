@@ -1,10 +1,22 @@
 # SpyGlass
 
-[**Open SpyGlass**](https://ayushchinmay.github.io/SpyGlass/) · [Download for offline use](https://github.com/ayushchinmay/SpyGlass/releases/download/v3.4.0-preview/SpyGlass-3.4-offline.zip) · [UI gallery](docs/GALLERY.md) · [3.4 results](https://ayushchinmay.github.io/SpyGlass/#results) | [Audit](docs/V3_4_AUDIT.md)
+[**Open SpyGlass**](https://ayushchinmay.github.io/SpyGlass/) · [Download for offline use](https://github.com/ayushchinmay/SpyGlass/releases/download/v3.4.0/SpyGlass-3.4-offline.zip) · [UI gallery](docs/GALLERY.md) · [3.4 results](https://ayushchinmay.github.io/SpyGlass/#results) | [Audit](docs/V3_4_AUDIT.md)
 
-SpyGlass is an offline writing studio for English prose. Paste a draft, see which sentences drew the detector's attention, inspect the evidence and try a revision. The default tools run in the browser. There is no account, API key or inference server to set up.
+SpyGlass is a private, offline screening and rewriting studio for English prose. **Results are statistical estimates and can be wrong. Do not use as definitive proof of authorship.** Paste a draft, see which sentences drew the detector's attention, inspect the evidence and try a revision. The default tools run in the browser. There is no account, API key or inference server to set up.
 
-## Experimental 3.4 preview
+## SpyGlass 3.4
+
+**Balanced** is the new browser default. It favors fewer false alerts and can miss subtle edits. A saved sensitivity choice is preserved. **Aggressive (higher false alerts)** is the former Quick Strict mode. The third option is Conservative. [Read the release notes and license notices](https://github.com/ayushchinmay/SpyGlass/releases/tag/v3.4.0).
+
+In a [matched comparison with Pangram, GPTZero and ZeroGPT](docs/V3_4_COMPARISON.md), Balanced flagged 0 of 71 human passages and caught 54 of 144 raw AI drafts. Aggressive flagged 13 of 71 human passages and caught 129 of 144 raw AI drafts. Zero observed errors in a small sample does not establish a zero error rate. These figures use the original settings without personal feedback.
+
+### Local Feedback
+
+Use **Accurate** to confirm an eligible document verdict. Use **Inaccurate** to mark the correct category. The browser stores scores, mode, detector, register when available and correction in IndexedDB. The Windows local launcher stores those fields in `data/private/ratings.json` on the same computer. Ratings contain no draft text, URLs, identity or tokens. Saving a document or a profile example separately can retain its text.
+
+Five distinct ratings for the same detector and mode activate an L2-regularized logistic offset on the AI signal, capped at ±0.35 log-odds. It can change borderline verdicts. The original scores remain visible. A repeated score set updates the previous answer. Feedback reflects your judgment and can introduce bias. **Settings → Local Feedback** exports JSON, clears ratings or resets calibration while retaining an inactive archive. No rating trains the base model.
+
+### Which model runs?
 
 Open **3.4 Results** to explore a saved token map, the generation and editing signals, and the [full benchmark](docs/V3_4_AUDIT.md). The examples and metrics are available offline after the first visit.
 
@@ -15,14 +27,14 @@ Open **3.4 Results** to explore a saved token map, the generation and editing si
 
 **3.4 Local passed 11 of 18 detection checks.** Exact assisted severity rose from 36.99% to 51.75%, while light-edit recall dropped to 28.34%. The unsafe consensus floor was removed. [See the 46 original failure traces and anonymized token map](docs/V3_4_DIAGNOSIS.md). These measurements apply only to the research model. Its private checkpoints are excluded from the public release. There is no distilled 3.4 ONNX model in this build.
 
-**Browser check.** The separate [30-case offline Quick scan](eval/results/v34-browser.json) returned Human Written for 7 of 10 human passages and detected some AI involvement in 10 of 10 generated and 9 of 10 assisted cases. It assigned the exact generation label to 8 of 10 generated cases. This small fixture set is a regression test, not a population accuracy estimate. Across 320, 390, 768 and 1440 pixel layouts the published results panel fit without horizontal scrolling. Full neural browser parity and 28-check sign-off remain open.
+**Browser check.** [Balanced verification](eval/results/ui-v2.3-34-balanced.json) passed the workflow and localization groups. Human and generated verdict targets and the all-rewrites score reduction check still failed. The earlier [30-case offline Quick Strict scan](eval/results/v34-browser.json) returned Human Written for 7 of 10 human passages and detected some AI involvement in 10 of 10 generated and 9 of 10 assisted cases. It assigned the exact generation label to 8 of 10 generated cases. This small fixture set is a regression test, not a population accuracy estimate. Across 320, 390, 768 and 1440 pixel layouts the published results panel fit without horizontal scrolling. Full neural browser parity and 28-check sign-off remain open.
 
 ## Using the studio
 
 1. Use the existing local build or install the locked packages with `npm --prefix frontend ci` and build with `npm --prefix frontend run build:pages`.
 2. Double-click [SpyGlass Local.cmd](SpyGlass%20Local.cmd) on Windows or run `python scripts/preview_v3.py` with Python 3.10 or newer. This serves the studio on your computer at [127.0.0.1:8730](http://127.0.0.1:8730/). Close the console to stop. The app can reload offline once cached.
-3. **Strict** is the default sensitivity. A quick statistical scan works immediately. For local researchers with an authorized export, open **Settings → Import SG-3.0 files** and select all five files under `data/sg30/strict/export`. Neural becomes the primary detector in that browser. Switch back or remove it in Settings. The research weights and corpora are excluded from Git.
-4. Read **Review score** as a flag for closer review. In Strict it shows the higher of two values, the signal for any AI involvement and the adjusted editing intensity. A score of 70% does not mean 70% of the words were written by AI. Use **Engine breakdown** to see the underlying measurements. Switch between Strict, Balanced and Conservative without running the model again.
+3. **Balanced** is the default browser sensitivity. A quick statistical scan works immediately. For local researchers with an authorized export, open **Settings → Import SG-3.0 files** and select all five files under `data/sg30/strict/export`. Neural becomes the primary detector in that browser. Switch back or remove it in Settings. The research weights and corpora are excluded from Git.
+4. Read **Review score** as a flag for closer review. In Aggressive it shows the higher of two values, the signal for any AI involvement and the adjusted editing intensity. A score of 70% does not mean 70% of the words were written by AI. Use **Engine breakdown** to see the underlying measurements. Switch between Aggressive, Balanced and Conservative without running the model again.
 5. Select a phrase or a paragraph and choose **Humanize** to edit that selection. Undo restores it. For local neural editing, connect an already installed Ollama or llama.cpp model in Settings. Otherwise the five styles use basic offline rules. Review the highlighted changes and check the meaning yourself.
 
 See the [plan and data gaps](docs/V3_PLAN.md), [training and scoring steps](scripts/sg3-research.md), [browser test protocol](tests/e2e/README.md) and [research license notice](frontend/public/model/SG3-RESEARCH.txt). The historical 2.3 measurements below describe the earlier public preview.
@@ -102,7 +114,7 @@ The standard Pages app analyzes drafts locally. The host receives ordinary file 
 
 ## Download and run
 
-**Ready-built application.** Download [SpyGlass-3.4-offline.zip](https://github.com/ayushchinmay/SpyGlass/releases/download/v3.4.0-preview/SpyGlass-3.4-offline.zip) and extract it. In the folder containing `index.html`, start a static file server with Python 3.
+**Ready-built application.** Download [SpyGlass-3.4-offline.zip](https://github.com/ayushchinmay/SpyGlass/releases/download/v3.4.0/SpyGlass-3.4-offline.zip) and extract it. In the folder containing `index.html`, start a static file server with Python 3.
 
 ```sh
 python -m http.server 8790 --bind 127.0.0.1

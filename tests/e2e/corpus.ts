@@ -9,7 +9,7 @@ export const version = process.env.SPYGLASS_UI_VERSION || '2.3'
 if (!['2.1', '2.3','3.0'].includes(version)) throw Error('Expected SG 2.1, 2.3 or 3.0. Use the v2.2.0 tag for 2.2.')
 export const legacy = version === '2.1'
 export const paired = version === '3.0'
-const run = paired ? (process.env.SPYGLASS_UI_RUN || '') : ''
+const run = process.env.SPYGLASS_UI_RUN || ''
 if (run && !/^[a-z0-9][a-z0-9_-]{0,39}$/i.test(run)) throw Error('Invalid SPYGLASS_UI_RUN')
 const folder = process.env.SPYGLASS_UI_EXPORT || (run ? run + '/export' : 'export')
 if (paired && !run && folder !== 'export') throw Error('Set SPYGLASS_UI_RUN to keep the initial results')
@@ -120,7 +120,7 @@ export function persist(cases: Detection[], rewrites: Revision[], probes:Detecti
   const summary = summarize(cases,rewrites)
   const report = { ...identity, offline: true, provider:'rules',
     ...(paired && {width:Number(test.info().project.name), selectionEditAndUndo:true}),
-    scale:legacy ? 'Any AI signal, displayed percent rounded by SG-2.1' : 'Strict review score, percent',
+    scale:legacy ? 'Any AI signal, displayed percent rounded by SG-2.1' : paired ? 'Strict review score, percent' : 'Quick Balanced involvement, percent',
     summary, cases, rewrites, probes }
   writeFileSync(results(), JSON.stringify(report,null,2) + '\n')
   console.log('SG-' + version, JSON.stringify(summary))

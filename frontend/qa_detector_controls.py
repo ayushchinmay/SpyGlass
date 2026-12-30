@@ -47,6 +47,7 @@ def check(browser, base, export, captures):
     expect(settings.get_by_role('alert')).to_contain_text('Select model.onnx')
     expect(instant).to_be_checked()
     if export:
+        settings.get_by_role('button',name='Aggressive (higher false alerts)').click()
         files.set_input_files([export/name for name in FILES])
         expect(paired).to_be_checked(timeout=120_000)
         btn('Apply settings').click()
@@ -92,9 +93,9 @@ def check(browser, base, export, captures):
         btn('Analysis model settings').click()
         expect(paired if export else instant).to_be_checked()
         modes=settings.get_by_role('group',name='Sensitivity mode')
-        for label in ['Balanced','Conservative','Strict']:
+        for label,mode in [('Balanced','balanced'),('Conservative','conservative'),('Aggressive (higher false alerts)','strict')]:
             modes.get_by_role('button',name=label).click()
-            expect(page.locator('.score-area')).to_have_attribute('data-mode',label.lower())
+            expect(page.locator('.score-area')).to_have_attribute('data-mode',mode)
         if export:
             assert page.evaluate('window.pairedCalls')==calls
         fits(settings.locator('.drawer-body'))

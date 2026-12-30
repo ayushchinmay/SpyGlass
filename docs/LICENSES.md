@@ -46,11 +46,15 @@ These checkpoints and engines are outside the browser ZIP and source tree. Check
 
 The Python edition installs packages locally from [runtime](../requirements.txt), [evaluation](../requirements-eval.txt) and [optional neural](../requirements-neural.txt) requirements. The release includes no Python interpreter, environment, wheels or desktop provider. The direct packages in the reviewed environment declared MIT, BSD, PSF or Apache terms. Native wheels such as SciPy, NumPy and PyTorch can contain additional libraries and notices. If you ship an environment or installer, review every installed distribution and its bundled libraries for the actual platform. The website's license inventory only covers its browser distribution.
 
+## External comparison
+
+The [September comparison](V3_4_COMPARISON.md) and [derived results](../eval/results/v34-external.json) credit [WasItAIGenerated](https://github.com/wasitaigenerated/ai-text-detection-benchmark/tree/b9b05ea7923bbbcf54856a853eb3963da0fd9b4e/2026-09) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The analysis selects eligible English rows, adds SpyGlass verdicts and recomputes summaries. The source passages have separate per-row terms and are excluded from this distribution.
+
 ## Check a release
 
 The [local 3.0 research notice](../frontend/public/model/SG3-RESEARCH.txt) adds the pinned MIT DeBERTa-v3-xsmall backbone and describes the training data, transformations and attribution. The expanded local trial includes drafts generated with [Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B) under the published Apache 2.0 model terms. The user-installed runtime and weights remain separate. The source code is MIT. SpyGlass designates its own research weights CC BY-NC 4.0 subject to upstream rights. Free access alone does not establish redistribution permission.
 
-The [local inventory check](../scripts/sg3_licenses.py) checks declared runtime assets, training source links, per-version Re3 records, local weight hashes and sensitivity policies. See [the inventory](../eval/results/v3-inventory.json). It cannot verify who owns all underlying passages or grant permission to publish. Raw datasets, examples supplied in screenshots, per-document predictions, temporary models and trained exports remain local. The undeclared MLC conversion and loading code were removed. No neural browser rewriter is offered in this build.
+The [local inventory check](../scripts/sg3_licenses.py) checks declared runtime assets, training source links, per-version Re3 records, local weight hashes and sensitivity policies. See [the inventory](../eval/results/v3-inventory.json). It cannot verify who owns all underlying passages or grant permission to publish. Raw datasets, examples supplied in screenshots, private per-document predictions, temporary models and trained exports remain local. The undeclared MLC conversion and loading code were removed. No neural browser rewriter is offered in this build.
 
 From the repository root, after installing the locked frontend dependencies, run
 

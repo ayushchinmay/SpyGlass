@@ -1,4 +1,10 @@
-# SG-2.3 release verification
+# SpyGlass 3.4 verification
+
+The [3.4 comparison](V3_4_COMPARISON.md) and [local research audit](V3_4_AUDIT.md) cover different engines and samples. Balanced is the default for a fresh browser. The [30-case run](../eval/results/ui-v2.3-34-balanced.json) passed the functional and mixed-localization groups. Three quality groups missed their existing targets. The human verdict rate was 8/10 with two abstentions. Eight of ten generated passages were moderate or generated. All 60 rewrites changed the draft, but only 31/50 paraphrases and 6/10 Humanize edits reduced the signal by the requested minimum.
+
+The project Python suite passed 127 tests. Offline Playwright checked browser controls and the Guide at 320, 390, 768 and 1440 pixels. The browser feedback check exercised correction, five-rating activation, mode separation, reload, JSON export, reset and clear with network access disabled. The local launcher accepted numeric ratings, rejected a request containing document text and cleared its JSON store in an isolated temporary directory. The research checkout completed a local 3.4 scan on the example. The release does not include the private research checkpoints.
+
+## Historical SG-2.3 release verification
 
 [Open the experimental preview](https://ayushchinmay.github.io/SpyGlass/) · [Methods](RESEARCH_AND_ARCHITECTURE.md) · [Model family results](ATTRIBUTION.md)
 
@@ -50,7 +56,7 @@ All 60 revisions changed text and passed automated integrity checks, including n
 Start with the [setup and corpus commands](../README.md#reproduce-the-checks). Install Playwright for the Python environment used for UI checks and its Chromium runtime. The frontend lockfile includes the TypeScript test runner. In the project root run the following commands.
 
 ~~~sh
-python -m pytest -q
+python -m pytest tests -q
 python scripts/export_web_model.py --verify --check
 python tests/fixtures/materialize.py --fetch-book
 node frontend/node_modules/@playwright/test/cli.js test --config tests/e2e/playwright.config.ts
@@ -106,7 +112,7 @@ These checks observe the page and its service worker. They cannot inspect all br
 From the root, install the research edition with `python scripts/setup_offline.py --eval` and activate the environment. Use Playwright as above for the UI test.
 
 ~~~shell
-python -m pytest -q
+python -m pytest tests -q
 python scripts/export_web_model.py --check --verify
 python frontend/qa.py
 ~~~

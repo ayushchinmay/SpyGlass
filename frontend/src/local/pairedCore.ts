@@ -100,7 +100,7 @@ export function aggregate(n:number, starts:number[], windows:number[][], lengths
   return {logits,lineLogits}
 }
 
-export function recalibrate(report:Report, choice:RegisterChoice, mode:Mode=report.sensitivity??'strict'):Report {
+export function recalibrate(report:Report, choice:RegisterChoice, mode:Mode=report.sensitivity??'balanced'):Report {
   const raw=report.paired
   if(!raw) return report
   const register=choice==='auto'?raw.auto:choice

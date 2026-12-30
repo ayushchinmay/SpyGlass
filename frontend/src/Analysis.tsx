@@ -13,6 +13,8 @@ import { Badge, Disclosure, IconButton, Toggle } from './ui'
 import { Attribution } from './Attribution'
 import { setRegister } from './local/paired'
 import { recalibrate, classify, policyScores, registers, type RegisterChoice } from './local/pairedCore'
+import { RatingBar, usePersonal } from './PersonalFeedback'
+import { features, personalBand } from './local/personal'
 import { modeName } from './local/sensitivity'
 
 export function Feedback({ text, scope, profile, profiles, update, notify }: {
@@ -194,7 +196,12 @@ export function Overview({ report, updateReport, inspect, active, settings, feed
   report: Report; inspect: (i: number) => void; active: number | null
   settings: () => void; feedback: React.ReactNode; guide: () => void
 }) {
-  const { score, band, confidence, engines, warnings, voice_match, conformal, ranks } = report
+  const { score, engines, warnings, voice_match, conformal, ranks } = report
+  const x=features(report)
+  const adjusted=usePersonal(x)
+  const eligible=report.involvement!=null && !report.provisional
+  const band=eligible?personalBand(report,adjusted.signal):report.band
+  const confidence=band===report.band?report.confidence:'Low'
   const { paired } = report
   const baseEngines = engines.filter(e => e.id !== 'desklib')
   const max = Math.max(...baseEngines.map(e => Math.abs(e.contribution)))
@@ -216,6 +223,7 @@ export function Overview({ report, updateReport, inspect, active, settings, feed
         </div>
       </div>
     </div>
+    {eligible&&<RatingBar key={report.id+x.mode+x.register} x={x} label={band} base={report.band}/>}
     <div className="metrics">
       {paired || report.sensitivity==='strict' ? <div title="Signal for any AI assistance"><span>Any AI signal</span><strong>{signalPct(score,1)}</strong></div>
         : <div title="Estimated AI editing intensity on a scale of 0 to 1."><span>AI edit intensity</span><strong>{decimal(report.intensity)} <small>/ 1</small></strong></div>}
@@ -230,9 +238,9 @@ export function Overview({ report, updateReport, inspect, active, settings, feed
         : report.involvement===null
         ? 'An extent estimate needs at least 80 words of original English prose.'
         : report.involvement===undefined ? 'This saved scan used an earlier binary score. Analyze again to estimate involvement.'
-        : report.sensitivity==='strict' ? 'Strict shows the higher of the two AI measures. This review score can flag human writing. It cannot prove authorship or measure the share of AI words.'
+        : report.sensitivity==='strict' ? 'Aggressive shows the higher of the two AI measures. This review score can flag human writing. It cannot prove authorship or measure the share of AI words.'
         : paired ? 'The ring estimates editing intensity. The verdict uses the separate signal for any AI use. Neither proves authorship.'
-        : 'Experimental preview. The ring estimates how much may have changed. The verdict uses a separate signal for any AI use. Neither proves authorship.'}</p>
+        : 'Screening only. The ring estimates editing extent. The verdict uses a separate AI signal. Neither proves authorship.'}</p>
       <button className="text-btn small mt-2" onClick={guide}>How to read these results</button>
       {warnings.length > 0 && <details className="warning-list" open>
         <summary><TriangleAlert />{warnings.length === 1 ? 'Analysis caution' : warnings.length + ' analysis cautions'}</summary>
@@ -243,7 +251,7 @@ export function Overview({ report, updateReport, inspect, active, settings, feed
     <Disclosure title="Engine breakdown" icon={BarChart3} expanded>
       <div className="section-head"><b>Signal for any AI use</b><b>{signalPct(score,1)}</b></div>
       {paired ? <PairedEvidence report={report} /> : <>
-        <p>This separate score determines the verdict. It can respond to even a small edit.</p>
+        <p>This is the original signal before personal feedback. Even a small edit can affect it.</p>
         {report.span_fraction!=null && <p>Sentence evidence, weighted by length <b>{pct(report.span_fraction,1)}</b></p>}
         <div className="micro muted axis-labels"><span>Detector</span><span>Human ← → AI</span><span>Log-odds</span></div>
         {baseEngines.map((engine, i) => <EngineRow key={engine.id + i} engine={engine} max={max} />)}
@@ -273,7 +281,7 @@ export function Overview({ report, updateReport, inspect, active, settings, feed
         {' '}The passage estimate is the word-weighted average of the assessed line scores. Nearby lines share evidence.</p>
         <p>{registerNames[paired.register]} calibration uses {paired.curves[paired.register].nHuman.toLocaleString()} eligible human references. Changing the register reuses cached evidence.</p>
       </> : <p>The ring combines the binary score, edit intensity and sentence evidence. A sustained change between sections gives more weight to their relative lengths. The estimate uses word changes in paired drafts as a proxy. It can miss generated passages or overstate small edits.</p>}
-      {report.sensitivity==='strict' && !paired && <p>Strict starts a light alert at 35% signal. A 65% signal or 50% involvement warrants at least moderate review.</p>}
+      {report.sensitivity==='strict' && !paired && <p>Aggressive starts a light alert at 35% signal. A 65% signal or 50% involvement warrants at least moderate review.</p>}
       <p>{paired ? 'Confidence reflects how many classes remain plausible and how closely the two detectors agree.' : 'Confidence summarizes document length and engine agreement.'} Confident predictions can still be wrong.</p>
       <p>Human reference thresholds. The target false-positive rates describe the calibration sample. Rates can change for other writing.</p>
       {Object.entries(report.thresholds).map(([tail, threshold]) =>

@@ -241,6 +241,7 @@ test('@functional offline writing and detector matrix', async ({page,context}) =
   page.on('dialog',dialog => dialog.accept())
   context.on('request',r => { if (!r.url().startsWith(server.url)) errors.push('unexpected request') })
   try {
+    if (paired) await page.addInitScript(()=>localStorage.setItem('spyglass.sensitivity.v1','strict'))
     await page.goto(server.url)
     await button(page,'Offline ready').waitFor({timeout:30000})
     await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller))

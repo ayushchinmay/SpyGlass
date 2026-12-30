@@ -1,0 +1,25 @@
+.estimate-note {
+  display:flex; align-items:flex-start; gap:9px; flex-shrink:0;
+  padding:10px var(--pad,16px); margin:0; font-size:12px; line-height:1.45; color:var(--muted);
+  background:var(--soft); border-bottom:1px solid var(--edge);
+}
+.estimate-note svg { flex:none; margin-top:1px; color:var(--accent); }
+.rating-bar { padding:0 var(--pad,16px) 17px; color:var(--muted); font-size:12px; }
+.rating-bar p,.research34 .rating-bar p { margin:7px 0 0; line-height:1.45; font-size:12px; }
+.rating-bar .personal-delta { color:var(--accent); font-weight:600; margin:0 0 9px; }
+.rating-actions { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.rating-actions + .rating-actions { margin-top:8px; }
+.rating-actions button,.research34 .rating-actions button {
+  display:inline-flex; align-items:center; gap:6px; padding:7px 10px;
+  border:1px solid var(--edge); border-radius:8px; color:var(--ink); background:transparent;
+  font-size:12px; font-weight:550; line-height:1.35; white-space:normal;
+}
+.rating-actions button:hover,.rating-actions button[aria-pressed=true] {
+  color:var(--accent); background:var(--tint); border-color:var(--accent);
+}
+.rating-actions svg.lucide { width:14px; height:14px; }
+.rating-actions [role=status] { font-size:12px; color:var(--accent); }
+.personal-settings summary { cursor:pointer; color:var(--accent); }
+.personal-settings code { overflow-wrap:anywhere; }
+.research34 .rating-bar { padding:12px 0; }
+.research34 .estimate-note { padding:10px; border-radius:8px; font-size:12px; }
