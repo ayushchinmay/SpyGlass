@@ -34,7 +34,7 @@ const initialOptions: Options = { contractions: false, casual: false, relaxed: f
 
 function loadPreferences() {
   const settings = savedSetting('config', defaultConfig)
-  // Desktop connections and WebGPU loads require an explicit choice in each tab.
+  // Desktop connections require an explicit choice in each tab.
   if (standalone) return {
     ...defaultConfig,
     provider: settings?.provider === 'browser' ? 'browser' as const : 'rules' as const,

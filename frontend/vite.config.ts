@@ -1,7 +1,6 @@
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwind from '@tailwindcss/vite'
-import { webllmAssets } from './webllm-assets'
 
 // The prebundled Transformers.js 4.4 entry registers every architecture.
 // Import just the modules needed for the pinned encoder in browser workers.
@@ -32,8 +31,7 @@ const proxy = { '/api': { target: 'http://127.0.0.1:8715', changeOrigin: false }
 const rollupOptions = {
   output: {
     banner: ({ name }: { name: string }) => {
-      const changes = name.startsWith('webllm.worker') ? 'Modified WebLLM to load separate WASM files.'
-        : name.startsWith('neural.worker') ? 'Modified Transformers.js for browser-only DeBERTa tokenization.'
+      const changes = name.startsWith('neural.worker') ? 'Modified Transformers.js for browser-only DeBERTa tokenization.'
         : 'Bundled and minified browser code.'
       return '/*! SpyGlass build. ' + changes + ' See ../THIRD_PARTY_NOTICES.txt */'
     },
@@ -46,6 +44,6 @@ export default defineConfig(({ mode }) => ({
   plugins: [react(), tailwind()],
   server: { host: '127.0.0.1', proxy },
   preview: { host: '127.0.0.1', proxy },
-  worker: { format: 'es', plugins: () => [webllmAssets(),tokenizerOnly()], rollupOptions },
+  worker: { format: 'es', plugins: () => [tokenizerOnly()], rollupOptions },
   build: { outDir: mode === 'pages' ? 'dist-pages' : 'dist', target: 'es2022', assetsInlineLimit: 0, rollupOptions },
 }))

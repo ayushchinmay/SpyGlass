@@ -35,27 +35,6 @@ window.fetch = (resource, init) => {
   }
   throw Error('Unexpected route')
 }
-Object.defineProperty(navigator, 'gpu', { value: {} })
-const RealWorker = window.Worker
-window.Worker = class {
-  constructor(url, opts) {
-    if (!String(url).includes('webllm.worker')) return new RealWorker(url, opts)
-    window.mockLoads = (window.mockLoads || 0) + 1
-  }
-  postMessage(request) {
-    const send = data => this.onmessage({data})
-    if (request.op === 'load') {
-      send({op:'progress',progress:.5})
-      if (window.mockLoads > 1) send({op:'ready'})
-    } else if (request.op === 'unload') send({op:'unloaded'})
-    else if (request.op === 'rewrite') {
-      window.lastRequest = request
-      send({op:'token',token:'We inspected the camera.'})
-      send({op:'complete'})
-    }
-  }
-  terminate() { window.terminated = (window.terminated || 0) + 1 }
-}
 """
 
 
@@ -94,6 +73,7 @@ def exercise(browser, origin):
 
     button("Settings").click()
     assert provider.input_value() == "rules" and page.evaluate("calls.length") == 0
+    assert provider.locator("option").evaluate_all("xs => xs.map(x => x.value)") == ["rules", "ollama", "llamacpp", "browser"]
     button("Detect local models").click()
     current.wait_for()
     assert current.locator("option").all_text_contents() == ["fixture:1b", "fixture:2b"]
@@ -138,33 +118,7 @@ def exercise(browser, origin):
     assert page.evaluate("calls.at(-1).path") == "/props"
     assert editor.input_value() == source
     print("llama.cpp SSE and non-local file rejection passed.")
-
-    button("Settings").click()
-    provider.select_option("webllm")
-    assert not page.evaluate("window.mockLoads")
-    button("Load or download WebGPU model").click()
-    page.get_by_text("Preparing WebGPU model", exact=False).wait_for()
-    # Keep the production CSP. Some browser builds refuse wait_for_function's
-    # internal string evaluation in the page's main world.
-    for _ in range(100):
-        if page.evaluate("window.mockLoads") == 1:break
-        page.wait_for_timeout(50)
-    assert page.evaluate("window.mockLoads") == 1
-    button("Cancel setup").click()
-    assert page.evaluate("window.terminated") == 1
-    button("Load or download WebGPU model").click()
-    button("Unload model").wait_for()
-    button("Apply settings").click()
-    button("Humanize selection").click()
-    page.get_by_text("Selection replaced and re-scanned").wait_for()
-    assert editor.input_value() == "Prefix. We inspected the camera. Suffix."
-    assert page.evaluate("JSON.parse(window.lastRequest.messages[1].content).manuscript") == selected
-    button("Settings").click()
-    button("Unload model").click()
-    assert page.evaluate("window.terminated") == 2
-    assert button("Apply settings").is_disabled()
     assert not blocked and not errors, (blocked, errors)
-    print("WebGPU setup, cancellation, rewrite and unload passed with a simulated worker.")
 
 
 if __name__ == "__main__":

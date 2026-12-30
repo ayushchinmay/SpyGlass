@@ -1,0 +1,769 @@
+{
+  "version": "SG-2.3 retrospective, v3 gate 0",
+  "notes": [
+    "Older GPT means GRADTEX specified_prompt and topical_prompt. 53 are hits, not misses.",
+    "Rates include abstentions unless the slice says eligible. Null metrics have no relevant reference class.",
+    "Exact class is the reference label. Desklib has only binary labels and uses >0.5 on eligible gold human answers.",
+    "Generation and Rewrite in the BEEMO domain field describe tasks. All response references here are human.",
+    "512 tokens indicates a full window. The cached length alone cannot show truncation.",
+    "Surface indicators overlap. Prompt type, era, domain and generator are confounded.",
+    "The prose-only counterfactual fixes the same threshold and all other inputs. It is not a candidate model."
+  ],
+  "sha256": {
+    "scores": "505273986d9efd4bb07df8b942fff6770daa1a1e7020d5a4d11a75874eadbe64",
+    "model": "601663e3181d14c93b115f999fecc4e76c974ecc4261a86e3e5df4b36c180a9b",
+    "test": "9c342e09d7e089cd7c46b79fe67c0fa9f0e3325f8228acc3865c1788b0687254",
+    "audit": "9edaabd7a3e46c4e41bfda59866528e0fd46bb1e0e52e726afbf0b2bf74de11b",
+    "desklib": "3926094b47b8dba778be26d5564c690bae13327aa82afe21f2db8d8a828ff611",
+    "train": "743834790ea14315ead0d8599dbaca8b0a3ed8610d62a775376d94adf8d9b91f"
+  },
+  "gradtex_generated_training": {
+    "generate_topic / gemma-4-31b-it": 2196,
+    "generate_topic / mistral-small-3.2-24b-instruct": 2196
+  },
+  "older_gpt": {
+    "all": {
+      "eligible_fpr": null,
+      "overall_fpr": null,
+      "abstention": {
+        "k": 1658,
+        "n": 3332,
+        "rate": 0.49759903961584634
+      },
+      "any_ai_recall": {
+        "k": 53,
+        "n": 3332,
+        "rate": 0.015906362545018007
+      },
+      "exact_class_recall": {
+        "k": 0,
+        "n": 3332,
+        "rate": 0.0
+      },
+      "n": 3332,
+      "eligible": 2484,
+      "human_calls": 1621,
+      "assisted_calls": 53,
+      "light_calls": 0,
+      "moderate_calls": 53,
+      "generated_calls": 0,
+      "binary_alerts": 53,
+      "median_words": 133.0,
+      "median_score": 0.395335
+    },
+    "eligible": {
+      "eligible_fpr": null,
+      "overall_fpr": null,
+      "abstention": {
+        "k": 810,
+        "n": 2484,
+        "rate": 0.32608695652173914
+      },
+      "any_ai_recall": {
+        "k": 53,
+        "n": 2484,
+        "rate": 0.0213365539452496
+      },
+      "exact_class_recall": {
+        "k": 0,
+        "n": 2484,
+        "rate": 0.0
+      },
+      "n": 2484,
+      "eligible": 2484,
+      "human_calls": 1621,
+      "assisted_calls": 53,
+      "light_calls": 0,
+      "moderate_calls": 53,
+      "generated_calls": 0,
+      "binary_alerts": 53,
+      "median_words": 195.0,
+      "median_score": 0.423833
+    },
+    "eligible_by_generator": {
+      "davinci-002": {
+        "eligible_fpr": null,
+        "overall_fpr": null,
+        "abstention": {
+          "k": 52,
+          "n": 571,
+          "rate": 0.09106830122591944
+        },
+        "any_ai_recall": {
+          "k": 0,
+          "n": 571,
+          "rate": 0.0
+        },
+        "exact_class_recall": {
+          "k": 0,
+          "n": 571,
+          "rate": 0.0
+        },
+        "n": 571,
+        "eligible": 571,
+        "human_calls": 519,
+        "assisted_calls": 0,
+        "light_calls": 0,
+        "moderate_calls": 0,
+        "generated_calls": 0,
+        "binary_alerts": 0,
+        "median_words": 133,
+        "median_score": 0.281995
+      },
+      "davinci-003": {
+        "eligible_fpr": null,
+        "overall_fpr": null,
+        "abstention": {
+          "k": 265,
+          "n": 871,
+          "rate": 0.30424799081515497
+        },
+        "any_ai_recall": {
+          "k": 6,
+          "n": 871,
+          "rate": 0.006888633754305396
+        },
+        "exact_class_recall": {
+          "k": 0,
+          "n": 871,
+          "rate": 0.0
+        },
+        "n": 871,
+        "eligible": 871,
+        "human_calls": 600,
+        "assisted_calls": 6,
+        "light_calls": 0,
+        "moderate_calls": 6,
+        "generated_calls": 0,
+        "binary_alerts": 6,
+        "median_words": 216,
+        "median_score": 0.411312
+      },
+      "gpt-3.5-turbo": {
+        "eligible_fpr": null,
+        "overall_fpr": null,
+        "abstention": {
+          "k": 493,
+          "n": 1042,
+          "rate": 0.4731285988483685
+        },
+        "any_ai_recall": {
+          "k": 47,
+          "n": 1042,
+          "rate": 0.045105566218809984
+        },
+        "exact_class_recall": {
+          "k": 0,
+          "n": 1042,
+          "rate": 0.0
+        },
+        "n": 1042,
+        "eligible": 1042,
+        "human_calls": 502,
+        "assisted_calls": 47,
+        "light_calls": 0,
+        "moderate_calls": 47,
+        "generated_calls": 0,
+        "binary_alerts": 47,
+        "median_words": 256.0,
+        "median_score": 0.5103
+      }
+    },
+    "eligible_by_prompt": {
+      "specified_prompt": {
+        "eligible_fpr": null,
+        "overall_fpr": null,
+        "abstention": {
+          "k": 385,
+          "n": 1124,
+          "rate": 0.34252669039145905
+        },
+        "any_ai_recall": {
+          "k": 22,
+          "n": 1124,
+          "rate": 0.019572953736654804
+        },
+        "exact_class_recall": {
+          "k": 0,
+          "n": 1124,
+          "rate": 0.0
+        },
+        "n": 1124,
+        "eligible": 1124,
+        "human_calls": 717,
+        "assisted_calls": 22,
+        "light_calls": 0,
+        "moderate_calls": 22,
+        "generated_calls": 0,
+        "binary_alerts": 22,
+        "median_words": 162.5,
+        "median_score": 0.430555
+      },
+      "topical_prompt": {
+        "eligible_fpr": null,
+        "overall_fpr": null,
+        "abstention": {
+          "k": 425,
+          "n": 1360,
+          "rate": 0.3125
+        },
+        "any_ai_recall": {
+          "k": 31,
+          "n": 1360,
+          "rate": 0.022794117647058822
+        },
+        "exact_class_recall": {
+          "k": 0,
+          "n": 1360,
+          "rate": 0.0
+        },
+        "n": 1360,
+        "eligible": 1360,
+        "human_calls": 904,
+        "assisted_calls": 31,
+        "light_calls": 0,
+        "moderate_calls": 31,
+        "generated_calls": 0,
+        "binary_alerts": 31,
+        "median_words": 218.0,
+        "median_score": 0.417817
+      }
+    },
+    "eligible_by_domain": {
+      "fiction": {
+        "eligible_fpr": null,
+        "overall_fpr": null,
+        "abstention": {
+          "k": 369,
+          "n": 1019,
+          "rate": 0.3621197252208047
+        },
+        "any_ai_recall": {
+          "k": 11,
+          "n": 1019,
+          "rate": 0.010794896957801767
+        },
+        "exact_class_recall": {
+          "k": 0,
+          "n": 1019,
+          "rate": 0.0
+        },
+        "n": 1019,
+        "eligible": 1019,
+        "human_calls": 639,
+        "assisted_calls": 11,
+        "light_calls": 0,
+        "moderate_calls": 11,
+        "generated_calls": 0,
+        "binary_alerts": 11,
+        "median_words": 223,
+        "median_score": 0.451347
+      },
+      "news": {
+        "eligible_fpr": null,
+        "overall_fpr": null,
+        "abstention": {
+          "k": 147,
+          "n": 583,
+          "rate": 0.2521440823327616
+        },
+        "any_ai_recall": {
+          "k": 14,
+          "n": 583,
+          "rate": 0.024013722126929673
+        },
+        "exact_class_recall": {
+          "k": 0,
+          "n": 583,
+          "rate": 0.0
+        },
+        "n": 583,
+        "eligible": 583,
+        "human_calls": 422,
+        "assisted_calls": 14,
+        "light_calls": 0,
+        "moderate_calls": 14,
+        "generated_calls": 0,
+        "binary_alerts": 14,
+        "median_words": 245,
+        "median_score": 0.355805
+      },
+      "social_media": {
+        "eligible_fpr": null,
+        "overall_fpr": null,
+        "abstention": {
+          "k": 182,
+          "n": 525,
+          "rate": 0.3466666666666667
+        },
+        "any_ai_recall": {
+          "k": 11,
+          "n": 525,
+          "rate": 0.02095238095238095
+        },
+        "exact_class_recall": {
+          "k": 0,
+          "n": 525,
+          "rate": 0.0
+        },
+        "n": 525,
+        "eligible": 525,
+        "human_calls": 332,
+        "assisted_calls": 11,
+        "light_calls": 0,
+        "moderate_calls": 11,
+        "generated_calls": 0,
+        "binary_alerts": 11,
+        "median_words": 107,
+        "median_score": 0.415987
+      },
+      "tech_news": {
+        "eligible_fpr": null,
+        "overall_fpr": null,
+        "abstention": {
+          "k": 112,
+          "n": 357,
+          "rate": 0.3137254901960784
+        },
+        "any_ai_recall": {
+          "k": 17,
+          "n": 357,
+          "rate": 0.047619047619047616
+        },
+        "exact_class_recall": {
+          "k": 0,
+          "n": 357,
+          "rate": 0.0
+        },
+        "n": 357,
+        "eligible": 357,
+        "human_calls": 228,
+        "assisted_calls": 17,
+        "light_calls": 0,
+        "moderate_calls": 17,
+        "generated_calls": 0,
+        "binary_alerts": 17,
+        "median_words": 217,
+        "median_score": 0.433581
+      }
+    },
+    "eligible_by_word_band": {
+      "150-299": {
+        "eligible_fpr": null,
+        "overall_fpr": null,
+        "abstention": {
+          "k": 343,
+          "n": 1104,
+          "rate": 0.31068840579710144
+        },
+        "any_ai_recall": {
+          "k": 22,
+          "n": 1104,
+          "rate": 0.019927536231884056
+        },
+        "exact_class_recall": {
+          "k": 0,
+          "n": 1104,
+          "rate": 0.0
+        },
+        "n": 1104,
+        "eligible": 1104,
+        "human_calls": 739,
+        "assisted_calls": 22,
+        "light_calls": 0,
+        "moderate_calls": 22,
+        "generated_calls": 0,
+        "binary_alerts": 22,
+        "median_words": 227.5,
+        "median_score": 0.412688
+      },
+      "300+": {
+        "eligible_fpr": null,
+        "overall_fpr": null,
+        "abstention": {
+          "k": 204,
+          "n": 445,
+          "rate": 0.4584269662921348
+        },
+        "any_ai_recall": {
+          "k": 18,
+          "n": 445,
+          "rate": 0.04044943820224719
+        },
+        "exact_class_recall": {
+          "k": 0,
+          "n": 445,
+          "rate": 0.0
+        },
+        "n": 445,
+        "eligible": 445,
+        "human_calls": 223,
+        "assisted_calls": 18,
+        "light_calls": 0,
+        "moderate_calls": 18,
+        "generated_calls": 0,
+        "binary_alerts": 18,
+        "median_words": 347,
+        "median_score": 0.499776
+      },
+      "80-149": {
+        "eligible_fpr": null,
+        "overall_fpr": null,
+        "abstention": {
+          "k": 263,
+          "n": 935,
+          "rate": 0.2812834224598931
+        },
+        "any_ai_recall": {
+          "k": 13,
+          "n": 935,
+          "rate": 0.013903743315508022
+        },
+        "exact_class_recall": {
+          "k": 0,
+          "n": 935,
+          "rate": 0.0
+        },
+        "n": 935,
+        "eligible": 935,
+        "human_calls": 659,
+        "assisted_calls": 13,
+        "light_calls": 0,
+        "moderate_calls": 13,
+        "generated_calls": 0,
+        "binary_alerts": 13,
+        "median_words": 102,
+        "median_score": 0.392402
+      }
+    },
+    "misses": {
+      "n": 2431,
+      "median_words": 193,
+      "first_person": 972,
+      "second_person": 429,
+      "multiline": 0,
+      "list_like": 2,
+      "question_mark": 157,
+      "median_response_mixing_weight": 0.572492,
+      "both_any_ai_lexical_logits_nonpositive": 1378,
+      "would_alert_without_response_mix": 75,
+      "desklib_at_512_token_limit": null
+    },
+    "hits": {
+      "n": 53,
+      "median_words": 267,
+      "first_person": 17,
+      "second_person": 4,
+      "multiline": 0,
+      "list_like": 0,
+      "question_mark": 2,
+      "median_response_mixing_weight": 0.447317,
+      "both_any_ai_lexical_logits_nonpositive": 0,
+      "would_alert_without_response_mix": 52,
+      "desklib_at_512_token_limit": null
+    }
+  },
+  "generate_topic": {
+    "all": {
+      "eligible_fpr": null,
+      "overall_fpr": null,
+      "abstention": {
+        "k": 551,
+        "n": 1623,
+        "rate": 0.3394947627849661
+      },
+      "any_ai_recall": {
+        "k": 1041,
+        "n": 1623,
+        "rate": 0.6414048059149723
+      },
+      "exact_class_recall": {
+        "k": 529,
+        "n": 1623,
+        "rate": 0.325939617991374
+      },
+      "n": 1623,
+      "eligible": 1237,
+      "human_calls": 31,
+      "assisted_calls": 512,
+      "light_calls": 9,
+      "moderate_calls": 503,
+      "generated_calls": 529,
+      "binary_alerts": 1041,
+      "median_words": 149,
+      "median_score": 0.983654
+    },
+    "eligible": {
+      "eligible_fpr": null,
+      "overall_fpr": null,
+      "abstention": {
+        "k": 165,
+        "n": 1237,
+        "rate": 0.1333872271624899
+      },
+      "any_ai_recall": {
+        "k": 1041,
+        "n": 1237,
+        "rate": 0.841552142279709
+      },
+      "exact_class_recall": {
+        "k": 529,
+        "n": 1237,
+        "rate": 0.42764753435731606
+      },
+      "n": 1237,
+      "eligible": 1237,
+      "human_calls": 31,
+      "assisted_calls": 512,
+      "light_calls": 9,
+      "moderate_calls": 503,
+      "generated_calls": 529,
+      "binary_alerts": 1041,
+      "median_words": 200,
+      "median_score": 0.994554
+    },
+    "patterns": {
+      "n": 1237,
+      "median_words": 200,
+      "first_person": 396,
+      "second_person": 164,
+      "multiline": 619,
+      "list_like": 0,
+      "question_mark": 56,
+      "median_response_mixing_weight": 0.235252,
+      "both_any_ai_lexical_logits_nonpositive": 23,
+      "would_alert_without_response_mix": 1089,
+      "desklib_at_512_token_limit": null
+    }
+  },
+  "response_test": {
+    "desklib": {
+      "eligible_fpr": {
+        "k": 70,
+        "n": 120,
+        "rate": 0.5833333333333334
+      },
+      "overall_fpr": {
+        "k": 70,
+        "n": 120,
+        "rate": 0.5833333333333334
+      },
+      "abstention": {
+        "k": 0,
+        "n": 120,
+        "rate": 0.0
+      },
+      "any_ai_recall": null,
+      "exact_class_recall": {
+        "k": 50,
+        "n": 120,
+        "rate": 0.4166666666666667
+      },
+      "n": 120,
+      "eligible": 120,
+      "human_calls": 50,
+      "assisted_calls": null,
+      "light_calls": null,
+      "moderate_calls": null,
+      "generated_calls": null,
+      "binary_alerts": 70,
+      "median_words": 148.0,
+      "median_score": 0.764469
+    },
+    "desklib_by_task": {
+      "Generation": {
+        "eligible_fpr": {
+          "k": 32,
+          "n": 51,
+          "rate": 0.6274509803921569
+        },
+        "overall_fpr": {
+          "k": 32,
+          "n": 51,
+          "rate": 0.6274509803921569
+        },
+        "abstention": {
+          "k": 0,
+          "n": 51,
+          "rate": 0.0
+        },
+        "any_ai_recall": null,
+        "exact_class_recall": {
+          "k": 19,
+          "n": 51,
+          "rate": 0.37254901960784315
+        },
+        "n": 51,
+        "eligible": 51,
+        "human_calls": 19,
+        "assisted_calls": null,
+        "light_calls": null,
+        "moderate_calls": null,
+        "generated_calls": null,
+        "binary_alerts": 32,
+        "median_words": 174,
+        "median_score": 0.800529
+      },
+      "Open QA": {
+        "eligible_fpr": {
+          "k": 12,
+          "n": 14,
+          "rate": 0.8571428571428571
+        },
+        "overall_fpr": {
+          "k": 12,
+          "n": 14,
+          "rate": 0.8571428571428571
+        },
+        "abstention": {
+          "k": 0,
+          "n": 14,
+          "rate": 0.0
+        },
+        "any_ai_recall": null,
+        "exact_class_recall": {
+          "k": 2,
+          "n": 14,
+          "rate": 0.14285714285714285
+        },
+        "n": 14,
+        "eligible": 14,
+        "human_calls": 2,
+        "assisted_calls": null,
+        "light_calls": null,
+        "moderate_calls": null,
+        "generated_calls": null,
+        "binary_alerts": 12,
+        "median_words": 115.0,
+        "median_score": 0.883289
+      },
+      "Rewrite": {
+        "eligible_fpr": {
+          "k": 22,
+          "n": 40,
+          "rate": 0.55
+        },
+        "overall_fpr": {
+          "k": 22,
+          "n": 40,
+          "rate": 0.55
+        },
+        "abstention": {
+          "k": 0,
+          "n": 40,
+          "rate": 0.0
+        },
+        "any_ai_recall": null,
+        "exact_class_recall": {
+          "k": 18,
+          "n": 40,
+          "rate": 0.45
+        },
+        "n": 40,
+        "eligible": 40,
+        "human_calls": 18,
+        "assisted_calls": null,
+        "light_calls": null,
+        "moderate_calls": null,
+        "generated_calls": null,
+        "binary_alerts": 22,
+        "median_words": 184.5,
+        "median_score": 0.703236
+      },
+      "Summarize": {
+        "eligible_fpr": {
+          "k": 4,
+          "n": 15,
+          "rate": 0.26666666666666666
+        },
+        "overall_fpr": {
+          "k": 4,
+          "n": 15,
+          "rate": 0.26666666666666666
+        },
+        "abstention": {
+          "k": 0,
+          "n": 15,
+          "rate": 0.0
+        },
+        "any_ai_recall": null,
+        "exact_class_recall": {
+          "k": 11,
+          "n": 15,
+          "rate": 0.7333333333333333
+        },
+        "n": 15,
+        "eligible": 15,
+        "human_calls": 11,
+        "assisted_calls": null,
+        "light_calls": null,
+        "moderate_calls": null,
+        "generated_calls": null,
+        "binary_alerts": 4,
+        "median_words": 111,
+        "median_score": 0.2857
+      }
+    },
+    "statistical_same_rows": {
+      "eligible_fpr": {
+        "k": 3,
+        "n": 120,
+        "rate": 0.025
+      },
+      "overall_fpr": {
+        "k": 3,
+        "n": 120,
+        "rate": 0.025
+      },
+      "abstention": {
+        "k": 17,
+        "n": 120,
+        "rate": 0.14166666666666666
+      },
+      "any_ai_recall": null,
+      "exact_class_recall": {
+        "k": 100,
+        "n": 120,
+        "rate": 0.8333333333333334
+      },
+      "n": 120,
+      "eligible": 120,
+      "human_calls": 100,
+      "assisted_calls": 2,
+      "light_calls": 0,
+      "moderate_calls": 2,
+      "generated_calls": 1,
+      "binary_alerts": 3,
+      "median_words": 148.0,
+      "median_score": 0.319006
+    },
+    "false_positives": {
+      "n": 70,
+      "median_words": 152.0,
+      "first_person": 33,
+      "second_person": 37,
+      "multiline": 54,
+      "list_like": 13,
+      "question_mark": 18,
+      "median_response_mixing_weight": 0.805602,
+      "both_any_ai_lexical_logits_nonpositive": 48,
+      "would_alert_without_response_mix": 7,
+      "desklib_at_512_token_limit": 2
+    },
+    "correct_negatives": {
+      "n": 50,
+      "median_words": 146.5,
+      "first_person": 22,
+      "second_person": 18,
+      "multiline": 34,
+      "list_like": 4,
+      "question_mark": 13,
+      "median_response_mixing_weight": 0.778696,
+      "both_any_ai_lexical_logits_nonpositive": 46,
+      "would_alert_without_response_mix": 0,
+      "desklib_at_512_token_limit": 2
+    },
+    "above_90pct": 46,
+    "above_99pct": 30
+  }
+}

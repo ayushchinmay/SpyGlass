@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   BookUser, Check, CirclePlus, FileText, FolderClock, History, Import, Plus, RefreshCw,
   RotateCcw, Save, Settings2, SlidersHorizontal, Trash2, Undo2, Upload, UserRound,
@@ -11,7 +11,6 @@ import { Busy, Disclosure, Drawer, Empty, IconButton, Setting, Toggle } from './
 import { providerLabel } from './Editing'
 import { browserAIStatus, prepareBrowserAI } from './local/browserAI'
 import { desktop, discover, ports, type Installed } from './local/desktopAI'
-import { prepareWebLLM, subscribeWebLLM, unloadWebLLM, webLLMState, webLLMSupported } from './local/webllm'
 import { EnhancedSettings } from './EnhancedSettings'
 
 export function HistoryView({ revision, load, notify, hasText, save }: {
@@ -86,32 +85,6 @@ function BrowserStorage({ ready, cleared }: { ready: boolean; cleared: () => voi
   </>
 }
 
-function BrowserModel() {
-  const { status, progress, error } = useSyncExternalStore(subscribeWebLLM, webLLMState)
-  const supported = webLLMSupported()
-  return <>
-    <p><b>Qwen2.5 1.5B Instruct · 4-bit</b><br />Runs in a private WebGPU worker. Allow about 1 GB of storage and 2 GB of graphics memory.</p>
-    {!supported ? <p className="notice">WebGPU or persistent cache access is unavailable here. Choose another provider.</p> : <>
-      <p>Setup fetches missing files from Hugging Face, its delivery network and GitHub. The browser caches them for offline use. Rewrites and voice references stay on this device.</p>
-      {status === 'loading' ? <>
-        <div className="browser-progress" role="status">
-          <progress max={1} value={progress || undefined} aria-label="WebGPU model preparation" />
-          <span>Preparing WebGPU model{progress ? ' · ' + pct(progress) : '…'}</span>
-        </div>
-        <button className="btn secondary" type="button" onClick={unloadWebLLM}>Cancel setup</button>
-      </> : status === 'ready' || status === 'writing' || status === 'unloading' ? <>
-        <div className="notice success" role="status">{status === 'ready' ? 'WebGPU model ready.' :
-          status === 'writing' ? 'Rewrite in progress.' : 'Unloading model…'} Unloading keeps cached files.</div>
-        <button type="button" className="btn secondary" disabled={status === 'unloading'} onClick={unloadWebLLM}>Unload model</button>
-      </> : <>
-        {error && <p role="alert" className="notice error">{error}</p>}
-        <button type="button" className="btn secondary" onClick={prepareWebLLM}>Load or download WebGPU model</button>
-      </>}
-      <p>Reopen Settings to load the cached model after a reload. Clearing site data removes cached files and saved writing.</p>
-    </>}
-  </>
-}
-
 export function Settings({ config, status, refresh, apply, close, offlineReady, cleared }: {
   config: Config; status?: Status; refresh: () => void; apply: (v: Config) => void; close: () => void
   offlineReady: boolean; cleared: () => void
@@ -144,17 +117,14 @@ export function Settings({ config, status, refresh, apply, close, offlineReady, 
   const [searching, setSearching] = useState(false)
   const [searched, setSearched] = useState(false)
   const search = useRef<AbortController | null>(null)
-  const gpu = useSyncExternalStore(subscribeWebLLM, webLLMState)
-  const providers: Provider[] = standalone ? ['rules', 'ollama', 'llamacpp', 'webllm', 'browser'] : ['ollama', 'llamacpp', 'rules']
+  const providers: Provider[] = standalone ? ['rules', 'ollama', 'llamacpp', 'browser'] : ['ollama', 'llamacpp', 'rules']
   const local = desktop(draft.provider) ? draft.provider : null
   const waiting = searching || !!(standalone && (
     (draft.provider === 'browser' && (availability !== 'available' || installing)) ||
-    (draft.provider === 'webllm' && !['ready','writing'].includes(gpu.status)) ||
     (local && !installed[local].includes(draft.model))
   ))
   useEffect(() => () => {
     search.current?.abort()
-    if (webLLMState().status === 'loading') unloadWebLLM()
   }, [])
   function choose(provider: Provider, models = installed) {
     if (!desktop(provider)) {
@@ -207,7 +177,7 @@ export function Settings({ config, status, refresh, apply, close, offlineReady, 
       <section className="form-block">
         <h3>Paraphraser</h3>
         <label>Local provider
-          <select aria-label="Local provider" value={draft.provider} disabled={installing || searching || gpu.status === 'loading'} onChange={e => choose(e.target.value as Provider)}>
+          <select aria-label="Local provider" value={draft.provider} disabled={installing || searching} onChange={e => choose(e.target.value as Provider)}>
             {providers.map(id => <option key={id} value={id}>{providerLabel[id]}</option>)}
           </select>
         </label>
@@ -240,9 +210,6 @@ export function Settings({ config, status, refresh, apply, close, offlineReady, 
             </>}
           </>}
         </>}
-        {draft.provider === 'webllm' && <BrowserModel />}
-        {standalone && draft.provider !== 'webllm' && ['ready','writing'].includes(gpu.status) &&
-          <button type="button" className="text-btn" onClick={unloadWebLLM}>Unload WebGPU model</button>}
         {draft.provider === 'browser' && <>
           <p>Browser AI uses a built-in model on this device. Rewrites may include short snippets from active voice references.</p>
           {installing ? <div role="status" className="browser-progress">

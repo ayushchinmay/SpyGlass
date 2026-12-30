@@ -257,7 +257,7 @@ const styles: Record<Style, string> = {
   academic: 'Careful claims in a formal scholarly register.',
   conversational: 'A more relaxed, spoken cadence with contractions.',
 }
-export const providerLabel = { ollama: 'Ollama', llamacpp: 'llama.cpp', rules: 'Rules', browser: 'Browser AI', webllm: 'WebGPU' }
+export const providerLabel = { ollama: 'Ollama', llamacpp: 'llama.cpp', rules: 'Rules', browser: 'Browser AI' }
 
 function PreservationCheck({ input, output }: { input: string; output: string }) {
   const issues = preservationIssues(input, output)
@@ -361,7 +361,6 @@ export function Paraphrase({ text, replace, profile, selection, clearSelection, 
       <p className="muted small">{styles[style]}</p>
       {provider === 'rules' ? <p className="notice">Offline rules adjust openings, clauses and wording. {standalone && !selection && text.length<=6000 && 'If needed, SpyGlass compares narrower revisions. '}Check the meaning even if the score falls. Some passages stay unchanged.</p>
         : provider === 'browser' ? <p className="small muted mt-2">On-device rewrite using your browser’s built-in model.</p>
-          : provider === 'webllm' ? <p className="small muted mt-2">On-device rewrite using the downloaded WebGPU model.</p>
           : <p className="small muted mt-2">{model} · Local port {port}</p>}
       {profile && <p className="small accent mt-2">Using {profile.name} voice references.</p>}
       {!output && !pending && <button className="btn primary w-full mt-4" disabled={!input.trim()} onClick={generate}>

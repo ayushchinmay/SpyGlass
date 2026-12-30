@@ -4,7 +4,7 @@ import { readFileSync as read, writeFileSync as write, existsSync, readdirSync, 
 import { join } from 'node:path'
 
 const dir = process.argv[2] ?? 'dist-pages'
-if (!['dist-pages','dist-download'].includes(dir)) throw Error('Unknown browser destination')
+if (!['dist-pages','dist-download','.qa-v3'].includes(dir)) throw Error('Unknown browser destination')
 if (dir==='dist-download' && process.env.VITE_PUBLISH_MAA==='true') throw Error('Download must exclude MAA1')
 if (process.env.VITE_PUBLISH_MAA === 'true') {
   const data = read('../data/sg22/maa/maa.bin')
@@ -28,7 +28,7 @@ write(page, read(page,'utf8').replace('<head>', '<head>\n    <meta http-equiv="C
 function list(d,pre=''){
   return readdirSync(d,{withFileTypes:true}).flatMap(f=>f.isDirectory()?list(join(d,f.name),pre+f.name+'/'):[pre+f.name])
 }
-const optional = /^assets\/(?:(?:neural|webllm)\.worker-|ort-wasm-|webllm-[a-f0-9]{16}\.wasm$)/
+const optional = /^assets\/(?:neural\.worker-|ort-wasm-)/
 const assets = list(dir).filter(a=>!['.nojekyll','sw.js','optional-models/maa.bin'].includes(a) && !optional.test(a)).sort()
 const hash = createHash('sha256')
 let bytes = 0

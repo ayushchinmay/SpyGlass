@@ -6,7 +6,7 @@ export type Installed = Record<Desktop, string[]>
 export const ports = { ollama: 11434, llamacpp: 8080 } as const
 const hosts = { ollama: 'http://localhost:11434', llamacpp: 'http://localhost:8080' }
 const names = { ollama: 'Ollama', llamacpp: 'llama.cpp' }
-const unsupported = 'Use a trusted, offline local server with cloud features disabled. If the browser blocks access, use Rules or WebGPU.'
+const unsupported = 'Use a trusted, offline local server with cloud features disabled. If the browser blocks access, use Rules.'
 const discoveryTimeout = 4500
 
 export function desktop(provider: string): provider is Desktop {

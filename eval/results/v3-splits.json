@@ -1,0 +1,383 @@
+{
+  "clustering": {
+    "components": 61224,
+    "cosine_min": 0.85,
+    "edges": 7471,
+    "features": 147811,
+    "groups": 61275,
+    "largest": 15,
+    "max_df": 0.02,
+    "multi_group_components": 37,
+    "vectors": 101669,
+    "zero_vectors": 6
+  },
+  "full_writer_and_prompt_identity_verified": false,
+  "inputs": {
+    "data/corpora/academic-ai.parquet": "6924cfd729fd0e7ba45c6b4d7b27a7e5bcda1847b12e2ef9568b45a3bf931416",
+    "data/corpora/academic-human.parquet": "aa2185b19f2f5f36c82e5301d6419e1626ea3109ffde094c99b07bc0c6f3f3b9",
+    "data/corpora/assistant-train.parquet": "bbfadf5ed1278ba2208c837fdcad865adf65f5df55d80abadab2745db13fcb5e",
+    "data/corpora/assistant-validation.parquet": "24002597bb13a7edd42d92f773762f25e285f72c31a70449393d0ded1dc7b416",
+    "data/corpora/beemo.parquet": "5df88f7941e873db3c6e2be4e4085db50fa824f7fc626685f0e317e935a188db",
+    "data/corpora/book-120.txt": "5bc08275eacea8640b1aa185c645283bb8c564d7b23df6b03437d229b4fc6ebd",
+    "data/corpora/book-1200.txt": "1d8f0e81abdcd1c2cb94734e543715ef9cd40ab8f6bb4e2b54f4b14230066dd0",
+    "data/corpora/book-1260.txt": "13414dee2951c3ee731d76d2ffd822016b2479c892162760c5d0eb2aa5fa7631",
+    "data/corpora/book-1399.txt": "a3e29e08c15c63bb22069f4256316c2ebebd422ecb5c33462ddc00ae00b27571",
+    "data/corpora/book-1400.txt": "9a637118af8e953e9764ec603d9b0a032883384d465acac2e27966a80cf1c6f8",
+    "data/corpora/book-158.txt": "532b122b4e6a76cc556d6fdcd729b5892f5c4ce4a1b7060b9f832adfad8680dc",
+    "data/corpora/book-16328.txt": "8909085dc48daf123d29c40ecbb3837b16ba7f96bf0cbb9fe72de133a2d35348",
+    "data/corpora/book-174.txt": "38f36b510417177aa87a6a24c968e3ec63a447b7df36a9c1a7c5a3f2d9e51547",
+    "data/corpora/book-1934.txt": "a5b76d4de22f42e1bf40f08256a329728f4cb7ad18d6581709aa7a9683c5e455",
+    "data/corpora/book-1998.txt": "0854ebabe235d46c8e5e099418c5189b1df0848898c552009b70d924b9065d05",
+    "data/corpora/book-215.txt": "30f569c5671bba7bbc4a92ab6d8ee01a0d3be00f994819c77da62c28041eb8a2",
+    "data/corpora/book-23.txt": "234c15348a66919bad1d534cdd48ee8ddf91f50115a706cbefaa8edd049672fd",
+    "data/corpora/book-244.txt": "8bbec71f9fa9c2acc9afe9be70560ca5f65c1bc95ef5af8252e9097f8d012497",
+    "data/corpora/book-2500.txt": "345b21d95cb61c0756d482230ae4cb8c1858a0cef1835e1ba89d18cd471343a3",
+    "data/corpora/book-2600.txt": "2d5bb2ad5f422765e714617e21fa31bbaf8958aa79682c86fca6660fcc5d1b2b",
+    "data/corpora/book-2707.txt": "b4a845d38e9051690201561803d2aa83f6589a7b3f80273b97d79801981e64a3",
+    "data/corpora/book-320.txt": "0abbdbd87fa5abb4e570a34deae14a97c291a3229f079087f2fabf391be3cca7",
+    "data/corpora/book-3207.txt": "3de1e492641d939567a8b0de827fb13e1ad992324f9ac8b204f60475009b7294",
+    "data/corpora/book-345.txt": "96cd16eacdbfebae8fdda5591f66e0cc8ee76be18e0cd1aca02bc00615782d28",
+    "data/corpora/book-35.txt": "2892e919000e17c83e1dac51b30f4675db50536b644d7579fe8a89bb399a9bdc",
+    "data/corpora/book-36.txt": "8417469e3ab664749f7b36ebb85799075818207b0380b54c27d07d592a44117d",
+    "data/corpora/book-4217.txt": "1bd1403d4877d1bcc7b80df89acd291fec54d6bfb668013187f0ce301428f107",
+    "data/corpora/book-4300.txt": "e03094626f9528cf3fc287a49d6edbdbf47cd40483cb13ceb301e74e15ebbf9e",
+    "data/corpora/book-45.txt": "89a5e9fb2e0bb44562a969785385366f94e1da736aebee7d9cdf459eb0b5f9f6",
+    "data/corpora/book-5200.txt": "0933283a19a4daaef0d412e8f69c74fae126b0a946cb74b8f3c783a8e869830d",
+    "data/corpora/book-64317.txt": "0ad5813f03f00a7a11e2aa7e617c17260ed9726f6b766d49a1396b2119d4be12",
+    "data/corpora/book-730.txt": "6c37f41a8a253e95eba0f990f61cf60ac2e6d625c306c13027672d67885a6b6a",
+    "data/corpora/book-76.txt": "d617a37aa7ae1e1a93dcde2634db2bccb86824e31e29a55230bdbf77d6872d59",
+    "data/corpora/book-768.txt": "e533fe750589f0421d5d744576315f5c2b9b0d69e981179ea0551bbf134c5e02",
+    "data/corpora/book-98.txt": "d54c2b80d40a40b982cd88852c6180bb944d95acdb028af3d0e01a1750681784",
+    "data/corpora/classic-11.txt": "01b38ea4c710a84bc18d0bd41271a5a1a92b94e97b2812f4dece97d4a694725e",
+    "data/corpora/classic-1342.txt": "db9ada266958b1876bb95abedc2e9531813daafcb2ff9c6cf1218d1bfe856883",
+    "data/corpora/classic-1661.txt": "922e2a12ccb43a4c9544c260b2166c6ad2097aeb5957faeee113f173bb857cd0",
+    "data/corpora/classic-2701.txt": "b5e88b71a1cda068e9ab1d94344c9d932338ba6da1a66def97a1aecd9cfcc87d",
+    "data/corpora/classic-84.txt": "2b97b7f8aad508649481d8dd4f6b54f9b965ddb3ba634e9151c815f537b49e42",
+    "data/corpora/essay-test.parquet": "cf654fb2c0d4e52a420d3410eea21a730ab8a10da3cc6e7e370423dd2438710a",
+    "data/corpora/essay-train.parquet": "38e6ca0679cd2a0641e9a7dd8407476552682019a40410442a3477adffdbb3dd",
+    "data/corpora/maabench_id.jsonl": "ee21fda964c4d76442516875d8b552fc4ac22960f5575bcbf6c63f9b88a60998",
+    "data/corpora/test.parquet": "6d31068152743cf91601280e32443c1ed76ea6303a9e337e4e28c9206eae2b16",
+    "data/corpora/train.parquet": "9553946a708e51d5458766827c28e18f3e4fb5fb452848fc8b52a81f4eec10da",
+    "data/corpora/validation.parquet": "ef361623e147a3a82b3af9d74d1f999383100f2d1f5a3a98703d851253c03a03",
+    "data/sg30/re3.zip": "036c73fe57c2ac42974de54d55b9bbbd146ed8cb4d4251e00e975a978988fc2b",
+    "data/sg30/ultrachat.slice": "14b756bffd5b5908a26ae526636adf6796c75bcb7004603a0990f6336d98c0c3",
+    "eval/rows/audit.jsonl": "9edaabd7a3e46c4e41bfda59866528e0fd46bb1e0e52e726afbf0b2bf74de11b",
+    "eval/rows/cal.jsonl": "6a28a21f275dd1fb2620409df53e0b30718a6ac0bea5dcbf83dfe5cbfa9c7938",
+    "eval/rows/fit.jsonl": "55c6756ba3a38ed11d270ad92efd6464e1ff8749d983ca0055d103c319063948",
+    "eval/rows/test.jsonl": "9c342e09d7e089cd7c46b79fe67c0fa9f0e3325f8228acc3865c1788b0687254",
+    "eval/rows/train.jsonl": "743834790ea14315ead0d8599dbaca8b0a3ed8610d62a775376d94adf8d9b91f"
+  },
+  "observed_key_intersections": {
+    "cal-fit": {
+      "author": 0,
+      "cluster": 0,
+      "identity": 0,
+      "prompt": 0
+    },
+    "cal-train": {
+      "author": 0,
+      "cluster": 0,
+      "identity": 0,
+      "prompt": 0
+    },
+    "fit-train": {
+      "author": 0,
+      "cluster": 0,
+      "identity": 0,
+      "prompt": 0
+    },
+    "test-cal": {
+      "author": 0,
+      "cluster": 0,
+      "identity": 0,
+      "prompt": 0
+    },
+    "test-fit": {
+      "author": 0,
+      "cluster": 0,
+      "identity": 0,
+      "prompt": 0
+    },
+    "test-train": {
+      "author": 0,
+      "cluster": 0,
+      "identity": 0,
+      "prompt": 0
+    }
+  },
+  "parts": {
+    "cal": {
+      "classes": {
+        "0": 7119,
+        "1": 638,
+        "2": 4630,
+        "3": 1298
+      },
+      "dropped": {
+        "GRADTEX": 4
+      },
+      "generated": {
+        "0": 45,
+        "1": 29,
+        "2": 36,
+        "3": 45,
+        "4": 29,
+        "5": 36,
+        "HuggingFaceH4/zephyr-7b-beta": 38,
+        "deepseek": 306,
+        "gemma-4-31b-it": 321,
+        "mistral-small-3.2-24b-instruct": 336,
+        "mistralai/Mistral-7B-Instruct-v0.1": 36,
+        "mistralai/Mixtral-8x7B-Instruct-v0.1": 41
+      },
+      "keys": {
+        "author": 364,
+        "cluster": 11896,
+        "identity": 33511,
+        "prompt": 12488
+      },
+      "missing_writer_key": {
+        "BEEMO": 471,
+        "GRADTEX": 10859,
+        "Ghostbuster": 110,
+        "SciDet": 153
+      },
+      "paired_groups": 257,
+      "register": {
+        "narrative_prose": 6242,
+        "professional_writing": 4734,
+        "prompt_response": 2709
+      },
+      "rows": 13685,
+      "sha256": "334539a9b02af2619aa6f05482c132ad09002572beff7eb1218e6732f097a850",
+      "source": {
+        "BEEMO": 586,
+        "GRADTEX": 11516,
+        "Ghostbuster": 330,
+        "OASST": 429,
+        "Re3": 365,
+        "SciDet": 459
+      }
+    },
+    "fit": {
+      "classes": {
+        "0": 6303,
+        "1": 615,
+        "2": 4513,
+        "3": 1131
+      },
+      "dropped": {
+        "GRADTEX": 7,
+        "OASST": 227
+      },
+      "generated": {
+        "0": 25,
+        "1": 37,
+        "2": 36,
+        "3": 25,
+        "4": 37,
+        "5": 36,
+        "deepseek": 280,
+        "gemma-4-31b-it": 336,
+        "mistral-small-3.2-24b-instruct": 319
+      },
+      "keys": {
+        "author": 138,
+        "cluster": 11466,
+        "identity": 30999,
+        "prompt": 11991
+      },
+      "missing_writer_key": {
+        "GRADTEX": 10811,
+        "Ghostbuster": 98,
+        "SciDet": 140
+      },
+      "paired_groups": 143,
+      "register": {
+        "narrative_prose": 6146,
+        "professional_writing": 4372,
+        "prompt_response": 2044
+      },
+      "rows": 12562,
+      "sha256": "102df061abdcfdd9468e714f4b8fdfba58205422cad1375c3c497811537892ea",
+      "source": {
+        "GRADTEX": 11466,
+        "Ghostbuster": 294,
+        "OASST": 382,
+        "SciDet": 420
+      }
+    },
+    "test": {
+      "classes": {
+        "0": 14427,
+        "1": 4746,
+        "2": 15729,
+        "3": 10554
+      },
+      "dropped": {},
+      "generated": {
+        "0": 406,
+        "1": 406,
+        "2": 406,
+        "3": 406,
+        "4": 406,
+        "5": 406,
+        "HuggingFaceH4/zephyr-7b-beta": 52,
+        "allenai/tulu-2-13b": 35,
+        "allenai/tulu-2-7b": 37,
+        "anthropic/claude-haiku-4.5": 3,
+        "chatgpt": 79,
+        "claude-sonnet-4.6": 217,
+        "cohere": 1,
+        "cohere-chat": 40,
+        "davinci-002": 1105,
+        "davinci-003": 1113,
+        "deepseek": 246,
+        "deepseek/deepseek-v4.1-flash": 277,
+        "gemini-3.5-flash": 220,
+        "gemma-4-31b-it": 305,
+        "gemma-4-e4b-it": 220,
+        "google/gemma-2b-it": 29,
+        "google/gemma-4-31b-it:free": 14,
+        "google/gemma-7b-it": 38,
+        "gpt-3.5-turbo": 1114,
+        "gpt-5.4-mini": 221,
+        "gpt2": 24,
+        "gpt3": 40,
+        "gpt4": 80,
+        "llama-chat": 80,
+        "meta-llama/Llama-2-13b-chat-hf": 51,
+        "meta-llama/Llama-2-70b-chat-hf": 40,
+        "meta-llama/Llama-2-7b-chat-hf": 44,
+        "meta-llama/llama-4-maverick": 259,
+        "mistral": 63,
+        "mistral-chat": 80,
+        "mistral-small-3.2-24b-instruct": 219,
+        "mistralai/Mistral-7B-Instruct-v0.1": 45,
+        "mistralai/Mixtral-8x7B-Instruct-v0.1": 34,
+        "mistralai/mistral-small-2603": 252,
+        "moonshotai/kimi-k2.6": 1,
+        "mpt": 160,
+        "mpt-chat": 188,
+        "nvidia/nemotron-3-super-120b-a12b:free": 23,
+        "nvidia/nemotron-3-ultra-550b-a55b:free": 20,
+        "openai/gpt-6-luna": 276,
+        "openai/gpt-6.1-sol": 3,
+        "qwen/qwen3.8-27b:free": 19,
+        "qwen/qwen3.8-flash": 244,
+        "qwen3.5-27b": 221,
+        "x-ai/grok-4.3": 5,
+        "z-ai/glm-5.3-flash": 281
+      },
+      "keys": {
+        "author": 312,
+        "cluster": 27440,
+        "identity": 99586,
+        "prompt": 28762
+      },
+      "missing_writer_key": {
+        "APT-Eval": 5176,
+        "BEEMO": 744,
+        "ELLIPSE": 1952,
+        "GRADTEX": 22649,
+        "Ghostbuster": 406,
+        "Liang": 484,
+        "RAID": 80,
+        "SciDet": 122,
+        "SlopBench": 1289,
+        "SlopBench-Hard": 363
+      },
+      "paired_groups": 2558,
+      "register": {
+        "narrative_prose": 15116,
+        "professional_writing": 22172,
+        "prompt_response": 8168
+      },
+      "rows": 45456,
+      "sha256": "e7c6c0e1d989468359c5a317914446f08fcb86bcab94e8e0957f0d16ff6570b5",
+      "source": {
+        "APT-Eval": 5176,
+        "BEEMO": 1149,
+        "Books-2": 355,
+        "ELLIPSE": 1952,
+        "GRADTEX": 27604,
+        "Ghostbuster": 2842,
+        "Gutenberg": 242,
+        "Liang": 484,
+        "OASST": 855,
+        "RAID": 915,
+        "Re3": 185,
+        "SciDet": 368,
+        "SlopBench": 2579,
+        "SlopBench-Hard": 750
+      }
+    },
+    "train": {
+      "classes": {
+        "0": 13376,
+        "1": 3295,
+        "2": 4389,
+        "3": 6654
+      },
+      "dropped": {
+        "BEEMO": 11,
+        "GRADTEX": 18,
+        "Ghostbuster": 3,
+        "OASST": 16,
+        "Re3": 51
+      },
+      "generated": {
+        "0": 129,
+        "1": 124,
+        "2": 126,
+        "3": 129,
+        "4": 124,
+        "5": 126,
+        "HuggingFaceH4/zephyr-7b-beta": 136,
+        "bedrock/us.anthropic.claude-opus-4-6-v1": 240,
+        "deepseek": 1168,
+        "gemini/gemini-2.5-flash": 240,
+        "gemma-4-31b-it": 852,
+        "gpt-3.5-turbo": 420,
+        "gpt-4": 420,
+        "meta-llama/Meta-Llama-3-70B-Instruct": 240,
+        "mistral-small-3.2-24b-instruct": 868,
+        "mistralai/Mistral-7B-Instruct-v0.1": 104,
+        "mistralai/Mistral-Small-24B-Instruct-2501": 240,
+        "mistralai/Mixtral-8x7B-Instruct-v0.1": 144,
+        "openai/gpt-5": 240,
+        "qwen": 584
+      },
+      "keys": {
+        "author": 910,
+        "cluster": 10188,
+        "identity": 45699,
+        "prompt": 13221
+      },
+      "missing_writer_key": {
+        "BEEMO": 1475,
+        "GRADTEX": 16360,
+        "Ghostbuster": 379,
+        "SciDet": 584
+      },
+      "paired_groups": 9924,
+      "register": {
+        "narrative_prose": 9918,
+        "professional_writing": 9327,
+        "prompt_response": 8469
+      },
+      "rows": 27714,
+      "sha256": "e95a0ae2c6f1e853a06cd6b8edf8c7a1b47ee9c95fe6b24fe7e434435c5cde61",
+      "source": {
+        "BEEMO": 1859,
+        "GRADTEX": 18080,
+        "Ghostbuster": 1137,
+        "MAABench": 1200,
+        "OASST": 1473,
+        "Re3": 789,
+        "SciDet": 2336,
+        "UltraFeedback": 840
+      }
+    }
+  }
+}

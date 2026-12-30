@@ -43,7 +43,7 @@ export type Synonyms = {
 }
 export type Style = 'creative' | 'concise' | 'technical' | 'academic' | 'conversational'
 export const standalone = import.meta.env.VITE_STANDALONE === 'true'
-export type Provider = 'ollama' | 'llamacpp' | 'rules' | 'browser' | 'webllm'
+export type Provider = 'ollama' | 'llamacpp' | 'rules' | 'browser'
 export type Config = { provider: Provider; model: string; port: number; engines: string[]; history: boolean }
 export type Doc = { title: string; text: string; example?: boolean }
 export type Notify = (message: string, error?: boolean) => void

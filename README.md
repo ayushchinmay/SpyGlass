@@ -73,7 +73,7 @@ Lower false alerts came with **more missed AI writing**. On the fixed 30-passage
 
 ## Editing models and privacy
 
-The zero-download rules engine can simplify transitions, vary sentence rhythm, repair inconsistent spelling and suggest more direct verbs. **Settings** also supports a local Ollama or llama.cpp server, in-browser WebGPU generation with Qwen2.5 1.5B Instruct, and a compatible browser's built-in model. The optional Desklib detector downloads about 562 MB including its runtime. It provides an independent second opinion. Its high false alert rate in our test keeps it out of the verdict.
+The zero-download rules engine can simplify transitions, vary sentence rhythm, repair inconsistent spelling and suggest more direct verbs. **Settings** also supports a local Ollama or llama.cpp server and a compatible browser's built-in model. The optional Desklib detector downloads about 562 MB including its runtime. It provides an independent second opinion. Its high false alert rate in our test keeps it out of the verdict.
 
 The standard Pages app analyzes drafts locally. The host receives ordinary file requests. Optional downloads contact their providers during setup. Desktop generation sends selected text and any permitted profile context to the configured loopback service. Only use a trusted offline model server. Browser storage can be cleared or evicted. Keep independent copies of important drafts. See [editing and privacy](docs/EDITING.md).
 

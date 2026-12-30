@@ -6,7 +6,7 @@ import { gunzipSync } from 'node:zlib'
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8')
 const output = process.argv[2] ?? 'dist'
-if (!['dist', 'dist-pages','dist-download','--check','.qa-licenses'].includes(output)) throw new Error('Unknown build destination')
+if (!['dist', 'dist-pages','dist-download','--check','.qa-licenses','.qa-v3'].includes(output)) throw new Error('Unknown build destination')
 const { packages } = JSON.parse(await read('./package-lock.json'))
 const reviewed = JSON.parse(await read('./licenses/reviewed.json'))
 const notices = [`SpyGlass dashboard · Third-party notices
@@ -18,8 +18,7 @@ The optional MAA1 terms below only apply to that model.
 SpyGlass bundles and minifies JavaScript and CSS. The browser builds include
 Vite preload helpers and use the font files as distributed by Fontsource.
 The neural worker selects the DeBERTa tokenizer of Transformers.js and stubs
-Node-only imports. The WebLLM worker loads the two embedded WebAssembly
-modules as separate verified files. The WebAssembly bytes are unchanged.
+Node-only imports.
 The original projects retain their copyrights and license terms.
 
 This inventory includes dependencies of optional engines. Some upstream
@@ -67,9 +66,6 @@ for (const dep of [...included].sort()) {
     license = '© 2014 - 2021 Adobe Systems Incorporated (http://www.adobe.com/), with Reserved Font Name ‘Source’.\n' +
       'Copyright 2014 The Source Serif 4 Project Authors (https://github.com/adobe-fonts/source-serif)\n' + license
   }
-  if (!license && pkg.license === 'Apache-2.0' && pkg.name.startsWith('@mlc-ai/')) {
-    license = pkg.repository.url + '\nApache License 2.0, reproduced with @mlc-ai/web-llm in this file.'
-  }
   if (!license && pkg.license === 'MIT' && pkg.name.startsWith('onnxruntime-')) {
     license = await extra('onnxruntime-MIT.txt', '2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c')
   }
@@ -89,7 +85,7 @@ notices.push('PDF.js worker · Copyright 2024 Mozilla Foundation\nMurmurHash3 ·
 for (const name of ['JBIG2','OPENJPEG','QCMS','PDFJS_JBIG2','PDFJS_OPENJPEG','PDFJS_QCMS']) {
   notices.push('PDF.js · ' + name + '\n\n' + await read('node_modules/pdfjs-dist/wasm/LICENSE_' + name))
 }
-notices.push(await extra('embedded.txt','6950765478ae6c0e5c6130c660b539a39cfda52ce2b169b886354937a6a7e15f'))
+notices.push(await extra('embedded.txt','95dcb121013cd1160175596359ffb1373fb38ca59404c06209328aecb53fe9c7'))
 notices.push('Unicode data · https://www.unicode.org/license.txt\n\n' + await extra('unicode.txt','e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96'))
 notices.push(await read('../MODEL_LICENSE'))
 notices.push(`Eigen source for the ONNX Runtime Web binary
@@ -119,8 +115,7 @@ if (output !== '--check') {
   for (const file of await readdir(new URL(output + '/assets/', import.meta.url))) {
     if (!file.endsWith('.js')) continue
     const source = await read(output + '/assets/' + file)
-    const required = file.startsWith('webllm.worker-') ? 'Modified WebLLM'
-      : file.startsWith('neural.worker-') ? 'Modified Transformers.js' : 'SpyGlass build.'
+    const required = file.startsWith('neural.worker-') ? 'Modified Transformers.js' : 'SpyGlass build.'
     if (!source.includes(required)) throw Error('Missing modification notice in ' + file)
   }
   await writeFile(new URL(output + '/THIRD_PARTY_NOTICES.txt', import.meta.url), result)

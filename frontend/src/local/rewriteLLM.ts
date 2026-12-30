@@ -3,7 +3,6 @@ import type { Voice } from './editing'
 import { browserRewrite } from './browserAI'
 import { desktop, desktopChunk, verifyDesktop } from './desktopAI'
 import { rewritePrompt, rewriteContext } from './editingPrompts'
-import { webLLMChunk } from './webllm'
 
 export type RewriteMessages = [{ role: 'system'; content: string }, { role: 'user'; content: string }]
 type Request = Pick<Config, 'provider' | 'model' | 'port'> & { text: string; style: Style; phrase?: boolean }
@@ -49,7 +48,6 @@ export async function rewriteLLM(request: Request, voice: Voice, signal: AbortSi
     }
     emit(part.slice(0,part.indexOf(input)))
     if (desktop(provider)) await desktopChunk(provider, model, context, messages, style, signal, append)
-    else if (provider === 'webllm') await webLLMChunk(messages, style, signal, append)
     else if (provider === 'browser') await browserRewrite(input, style, messages, profile, signal, append)
     else throw Error('Select a rewrite provider in Settings.')
     if (!output.trim()) throw Error('The local model returned no text.')
