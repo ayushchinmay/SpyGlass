@@ -1,0 +1,165 @@
+{
+  "seed": 3107001,
+  "parts": {
+    "mine": {
+      "rows": 234,
+      "sha256": "c39c9d512686e427837b9b052b40cf0978f8e3bf248ffce25c241f12e35f2b02",
+      "source": {
+        "BEEMO": 78,
+        "OASST": 40,
+        "GRADTEX": 92,
+        "Re3": 24
+      },
+      "level": {
+        "0": 234
+      },
+      "register": {
+        "prompt_response": 118,
+        "narrative_prose": 60,
+        "professional_writing": 56
+      }
+    },
+    "replay": {
+      "rows": 3460,
+      "sha256": "feb6341df4800a7b44b7b309e1ab930e4c5ce76c350d48306a0930164075475a",
+      "source": {
+        "GRADTEX": 1962,
+        "BEEMO": 338,
+        "Re3": 50,
+        "OASST": 150,
+        "UltraFeedback": 400,
+        "MAABench": 320,
+        "SciDet": 80,
+        "Ghostbuster": 80,
+        "LocalQwen": 80
+      },
+      "level": {
+        "0": 1410,
+        "1": 390,
+        "2": 360,
+        "3": 1300
+      },
+      "register": {
+        "narrative_prose": 1237,
+        "prompt_response": 1309,
+        "professional_writing": 914
+      }
+    },
+    "valid": {
+      "rows": 510,
+      "sha256": "74a1593547419758ebcc05ca21a3f72957a5e308ad5471bae4012aea2efe3abe",
+      "source": {
+        "GRADTEX": 445,
+        "OASST": 16,
+        "Ghostbuster": 24,
+        "SciDet": 25
+      },
+      "level": {
+        "0": 220,
+        "1": 75,
+        "2": 100,
+        "3": 115
+      },
+      "register": {
+        "professional_writing": 221,
+        "narrative_prose": 177,
+        "prompt_response": 112
+      }
+    },
+    "tune": {
+      "rows": 2300,
+      "sha256": "a7139f753f862305731d614675dc11ab7c82b97f8e7f5e39184f2fc0fc2b0d56",
+      "source": {
+        "GRADTEX": 2169,
+        "Ghostbuster": 73,
+        "OASST": 39,
+        "SciDet": 19
+      },
+      "level": {
+        "0": 950,
+        "1": 300,
+        "2": 650,
+        "3": 400
+      },
+      "register": {
+        "professional_writing": 959,
+        "narrative_prose": 954,
+        "prompt_response": 387
+      }
+    },
+    "distill_reserve": {
+      "rows": 28515,
+      "sha256": "e37b639e417d6d2c9962d9f06d21e5e1019a93392e4f28800b11ad8c201f77e0",
+      "source": {
+        "Ghostbuster": 897,
+        "SciDet": 684,
+        "BEEMO": 1081,
+        "GRADTEX": 23770,
+        "Re3": 66,
+        "OASST": 416,
+        "MAABench": 600,
+        "UltraFeedback": 969,
+        "LocalQwen": 32
+      },
+      "level": {
+        "0": 13563,
+        "2": 5155,
+        "3": 5755,
+        "1": 4042
+      },
+      "register": {
+        "prompt_response": 7561,
+        "professional_writing": 8536,
+        "narrative_prose": 12418
+      }
+    }
+  },
+  "family_intersections": {
+    "mine/replay": 0,
+    "mine/valid": 0,
+    "mine/tune": 0,
+    "mine/distill_reserve": 0,
+    "mine/cal": 0,
+    "replay/valid": 0,
+    "replay/tune": 0,
+    "replay/distill_reserve": 0,
+    "replay/cal": 0,
+    "valid/tune": 0,
+    "valid/distill_reserve": 0,
+    "valid/cal": 0,
+    "tune/distill_reserve": 0,
+    "tune/cal": 0,
+    "distill_reserve/cal": 0
+  },
+  "inherited_vetoes": [
+    "v3-splits.json",
+    "v3-strict-splits.json"
+  ],
+  "calibration_source": "334539a9b02af2619aa6f05482c132ad09002572beff7eb1218e6732f097a850",
+  "sealed_test_sha256": "e7c6c0e1d989468359c5a317914446f08fcb86bcab94e8e0957f0d16ff6570b5",
+  "sealed_style_sha256": "1c4d1296249c71e676353e6e53a4b0c998b3674de81a19b40e3e1db3a9828a9f",
+  "caveat": "No training on final test rows. Prior SG-3C has seen the adaptation pool. Missing writers cannot be verified.",
+  "replay_generators": {
+    "gpt-3.5-turbo": 195,
+    "gpt-4": 205,
+    "openai/gpt-5": 63,
+    "gemini/gemini-2.5-flash": 65,
+    "mistralai/Mistral-Small-24B-Instruct-2501": 66,
+    "meta-llama/Meta-Llama-3-70B-Instruct": 55,
+    "bedrock/us.anthropic.claude-opus-4-6-v1": 71,
+    "gemma-4-31b-it": 122,
+    "mistral-small-3.2-24b-instruct": 128,
+    "mistralai/Mixtral-8x7B-Instruct-v0.1": 35,
+    "HuggingFaceH4/zephyr-7b-beta": 28,
+    "mistralai/Mistral-7B-Instruct-v0.1": 27,
+    "deepseek": 45,
+    "qwen": 35,
+    "5": 14,
+    "2": 9,
+    "3": 17,
+    "1": 15,
+    "4": 12,
+    "0": 13,
+    "qwen3.5:4b": 80
+  }
+}
