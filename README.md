@@ -1,12 +1,16 @@
 # SpyGlass
 
-[**Open SpyGlass**](https://ayushchinmay.github.io/SpyGlass/) · [Download 3.4.0 for offline use](https://github.com/ayushchinmay/SpyGlass/releases/download/v3.4.0/SpyGlass-3.4-offline.zip) · [UI gallery](docs/GALLERY.md) · [3.4 results](https://ayushchinmay.github.io/SpyGlass/#results) | [Audit](docs/V3_4_AUDIT.md)
+[**Open SpyGlass**](https://ayushchinmay.github.io/SpyGlass/) · [Download 3.4.1 for offline use](https://github.com/ayushchinmay/SpyGlass/releases/download/v3.4.1/SpyGlass-3.4.1-offline.zip) · [UI gallery](docs/GALLERY.md) · [3.4 results](https://ayushchinmay.github.io/SpyGlass/#results) | [Audit](docs/V3_4_AUDIT.md)
 
 SpyGlass is a private, offline screening and rewriting studio for English prose. **Results are statistical estimates and can be wrong. Do not use as definitive proof of authorship.** Paste a draft, see which sentences drew the detector's attention, inspect the evidence and try a revision. The default tools run in the browser. There is no account, API key or inference server to set up.
 
-## SpyGlass 3.4
+## SpyGlass 3.4.1 · Book Analysis and AI Fingerprinting
 
-**Balanced** is the new browser default. It favors fewer false alerts and can miss subtle edits. A saved sensitivity choice is preserved. **Aggressive (higher false alerts)** is the former Quick Strict mode. The third option is Conservative. [Read the release notes and license notices](https://github.com/ayushchinmay/SpyGlass/releases/tag/v3.4.0).
+[Open the Guide & FAQ](https://ayushchinmay.github.io/SpyGlass/#guide) · [Release notes](docs/RELEASE_3_4_1.md) · [Book reports](docs/BOOKS.md) · [MAA1 and its limitations](docs/ATTRIBUTION.md)
+
+The website and offline ZIP now have the same book report and dedicated **Fingerprint** tab. To update a previously cached copy, visit while online, save your draft, close all SpyGlass tabs and installed windows, then reopen. Wait for **Offline ready** before disconnecting.
+
+**Balanced** is the browser default. It favors fewer false alerts and can miss subtle edits. A saved sensitivity choice is preserved. **Aggressive (higher false alerts)** is the former Quick Strict mode. The third option is Conservative. [Read the release notes and license notices](https://github.com/ayushchinmay/SpyGlass/releases/tag/v3.4.1).
 
 **Browser reliability update.** The [3,095-passage audit](docs/QUICK_RELIABILITY.md) compares the original 3.4.0 release, two rejected decision rules and the current formatting fix. The new scoring copy treats curly and straight quotes consistently across all three Quick modes. The editor preserves the original text. Human alerts rose from 6 to 11 of 1,180 while exact matches across the four categories fell from 1,216 to 1,209.
 
@@ -49,14 +53,26 @@ See the [plan and data gaps](docs/V3_PLAN.md), [training and scoring steps](scri
 
 ## First scan
 
-1. Open [the web app](https://ayushchinmay.github.io/SpyGlass/) and wait for **Offline ready**. The first visit caches about 16.29 MB. Bookmark the page or install it from your browser. Reopen it without a connection while the site data is retained.
+1. Open [the web app](https://ayushchinmay.github.io/SpyGlass/) and wait for **Offline ready**. The first visit caches about 16.63 MB. Bookmark the page or install it from your browser. Reopen it without a connection while the site data is retained.
 2. Choose **New**, paste several paragraphs or import TXT, Markdown, DOCX or a text-based PDF. Add quoted source material under **Context** to exclude matching text. The detector needs at least 80 original words of supported English.
 3. Choose **Analyze text**. Click a highlighted sentence or a bar in the heatmap to inspect the local estimate, confidence and evidence. Short spans rely heavily on surrounding text.
 4. Open **Engine breakdown** for the separate binary signal and contributions in log odds. **Inconclusive** means the detector abstained. It can happen when evidence is mixed, the sample is short or the language is unsupported.
 
 ## What you can do
 
-**Books and fingerprinting on GitHub Pages** · Paste or import a manuscript and choose **Analyze book**. The [book report](docs/BOOKS.md) shows independent passage scores, chapter averages, peaks and a map in reading order. Use **Fingerprint** to compare one eligible document or book passage with five model families. The original 3.4.0 ZIP predates book analysis and has the comparison under **Overview → Model family comparison**.
+### Book Analysis
+
+1. Paste a manuscript or import TXT, Markdown, DOCX or a text PDF. Choose **Analyze book** when SpyGlass finds multiple chapter headings or more than 60,000 characters. For shorter drafts choose **Analyze by section** after a scan.
+2. Chapter detection recognizes numbered chapters, parts, Roman numerals, Markdown headings and isolated uppercase titles. Long text without headings falls back to numbered sections. Quick scan scores paragraphs independently, splitting long ones and grouping short neighbors.
+3. Use the heatmap to find local peaks. An amber bar marks at least one eligible alert. Click a bar to inspect the passage in context. **Export** downloads JSON with headings, offsets, verdicts and scores. Review the headings for private information before sharing. [How book scores work](docs/BOOKS.md)
+
+### AI Fingerprinting
+
+Open **Fingerprint** beside **Lines** or **Passages**. A document or selected book passage needs at least 100 original words and a moderate assistance or generated alert. Choose **SpyGlass MAA1** and confirm noncommercial use. On Pages, **Download & compare** fetches 2.63 MB once. In the ZIP, use **Import maa.bin & compare** with the [separate classifier](https://github.com/ayushchinmay/SpyGlass/releases/download/v2.2.0/maa.bin). **Remove family model** clears the cached weights.
+
+MAA1 can give a confident but wrong family name. It never changes the detection verdict. Find [MAABench credit and terms](MODEL_LICENSE) under **Settings → Licenses & credits → MAA1 credits**.
+
+### Studio tools
 
 | Tool | How to use it |
 |---|---|
@@ -118,7 +134,7 @@ The standard Pages app analyzes drafts locally. The host receives ordinary file 
 
 ## Download and run
 
-**Ready-built application.** Download [SpyGlass-3.4-offline.zip](https://github.com/ayushchinmay/SpyGlass/releases/download/v3.4.0/SpyGlass-3.4-offline.zip) and extract it. In the folder containing `index.html`, start a static file server with Python 3.
+**Ready-built application.** Download [SpyGlass-3.4.1-offline.zip](https://github.com/ayushchinmay/SpyGlass/releases/download/v3.4.1/SpyGlass-3.4.1-offline.zip) and extract it. In the folder containing `index.html`, start a static file server with Python 3.
 
 ```sh
 python -m http.server 8790 --bind 127.0.0.1

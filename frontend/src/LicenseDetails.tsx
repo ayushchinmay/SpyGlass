@@ -20,7 +20,7 @@ export function LicenseDetails() {
           {standalone && <>
             <a href="./dictionary/NOTICES.txt" target="_blank" rel="noopener noreferrer">Dictionary notices</a>
             <a href="./model/NOTICE.txt" target="_blank" rel="noopener noreferrer">Model attribution</a>
-            {import.meta.env.VITE_PUBLISH_MAA === 'true' && <a href="./optional-models/MODEL_LICENSE.txt" target="_blank" rel="noopener noreferrer">MAA1 credits</a>}
+            <a href="./optional-models/MODEL_LICENSE.txt" target="_blank" rel="noopener noreferrer">MAA1 credits</a>
           </>}
         </nav>}
       </section>

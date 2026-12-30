@@ -6,12 +6,13 @@ import { join } from 'node:path'
 const dir = process.argv[2] ?? 'dist-pages'
 if (!['dist-pages','dist-download','.qa-v3','.qa-ui3','.qa-rewrite3','.qa-paired3'].includes(dir)) throw Error('Unknown browser destination')
 if (dir==='dist-download' && process.env.VITE_PUBLISH_MAA==='true') throw Error('Download must exclude MAA1')
+// Keep the model credits readable offline even when only file import is offered.
+mkdirSync(join(dir,'optional-models'),{recursive:true})
+write(join(dir,'optional-models/MODEL_LICENSE.txt'),read('../MODEL_LICENSE'))
 if (process.env.VITE_PUBLISH_MAA === 'true') {
   const data = read('../data/sg22/maa/maa.bin')
   if(createHash('sha256').update(data).digest('hex')!=='852e711b4fe2d054c8f80e546976dd58ce0ef3dcc2f81924662f6184abfe0b1e') throw Error('Review changed MAA1 model before releasing.')
-  mkdirSync(join(dir,'optional-models'),{recursive:true})
   write(join(dir,'optional-models/maa.bin'),data)
-  write(join(dir,'optional-models/MODEL_LICENSE.txt'),read('../MODEL_LICENSE'))
 }
 write(join(dir,'LICENSE.txt'),read('../LICENSE'))
 const mustHave = ['index.html','THIRD_PARTY_NOTICES.txt','model/spyglass.bin','model/NOTICE.txt','dictionary/english-v1.bin','dictionary/NOTICES.txt']
@@ -30,7 +31,7 @@ function list(d,pre=''){
 }
 const optional = /^assets\/(?:neural\.worker-|ort-wasm-)/
 const assets = list(dir).filter(a=>!['.nojekyll','sw.js','optional-models/maa.bin'].includes(a) && !optional.test(a)).sort()
-const hash = createHash('sha256')
+const hash = createHash('sha256').update('SpyGlass 3.4.1')
 let bytes = 0
 for (const f of assets) {
   if (/(\.map|\.jsonl|\.sqlite|\.db|\.safetensors|\.parquet|\.env)$/i.test(f)) throw Error('Unexpected file '+f)
