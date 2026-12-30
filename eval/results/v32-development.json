@@ -1,0 +1,121 @@
+{
+  "seed": 320624,
+  "rows": 5706,
+  "units": 4787,
+  "sha256": "238680aff95ea5fad1d1273e19c40fa3b3c5ca4d9e7c387d47b2c9e454b136e4",
+  "old_calibration": "334539a9b02af2619aa6f05482c132ad09002572beff7eb1218e6732f097a850",
+  "prior_roles": "16535cdb03090a5421b55526621f7e6ca7edd059324efa9d20f0358a725e85d0",
+  "source": {
+    "GRADTEX": 4042,
+    "MAGE": 1174,
+    "BEEMO": 108,
+    "OASST": 65,
+    "SciDet": 24,
+    "UltraFeedback": 149,
+    "Ghostbuster": 51,
+    "Re3": 21,
+    "MAABench": 72
+  },
+  "scenario": {
+    "human": 2041,
+    "topical_prompt": 630,
+    "complete_ending": 76,
+    "generate_topic": 240,
+    "paired_original": 918,
+    "specified_prompt": 544,
+    "human_output": 108,
+    "rewrite_style_informal": 219,
+    "rewrite_style_persuasive": 77,
+    "rewrite_style_emotional": 79,
+    "contributor": 65,
+    "complete_beginning": 80,
+    "paraphrase": 77,
+    "rewrite_style_figurative": 74,
+    "polish_token": 236,
+    "ultrachat": 149,
+    "human_revision": 21,
+    "comment": 18,
+    "wiki": 18,
+    "academic": 18,
+    "news": 18
+  },
+  "generators": {
+    "text-davinci-002": 394,
+    "gemma-4-31b-it": 113,
+    "text-davinci-003": 389,
+    "gpt-3.5-turbo": 475,
+    "mistral-small-3.2-24b-instruct": 127,
+    "gpt-4": 65,
+    "openai/gpt-5": 72
+  },
+  "by_fold": {
+    "0": {
+      "3": 319,
+      "0": 642,
+      "2": 137,
+      "1": 45
+    },
+    "1": {
+      "0": 664,
+      "2": 149,
+      "3": 325,
+      "1": 50
+    },
+    "2": {
+      "3": 321,
+      "2": 129,
+      "0": 609,
+      "1": 47
+    },
+    "3": {
+      "0": 634,
+      "3": 345,
+      "2": 138,
+      "1": 49
+    },
+    "4": {
+      "2": 129,
+      "3": 325,
+      "0": 604,
+      "1": 45
+    }
+  },
+  "tracked_sources": {
+    "data/sg30/test.jsonl": "e7c6c0e1d989468359c5a317914446f08fcb86bcab94e8e0957f0d16ff6570b5",
+    "data/sg30/fit.jsonl": "102df061abdcfdd9468e714f4b8fdfba58205422cad1375c3c497811537892ea",
+    "data/sg30/train.jsonl": "e95a0ae2c6f1e853a06cd6b8edf8c7a1b47ee9c95fe6b24fe7e434435c5cde61",
+    "data/sg30/strict/train.jsonl": "bd2b653192e555ea15595569d72b1f7b82c5dc1ade2741b6f90673e31588e686",
+    "data/sg30/strict/style.jsonl": "1c4d1296249c71e676353e6e53a4b0c998b3674de81a19b40e3e1db3a9828a9f",
+    "data/sg30/strict/shortcal.jsonl": "844c3a51eae7cf34136a928b3207d57e82c96caf07949140e0dd5c9d353bf4f4",
+    "data/sg31/train.jsonl": "b74f24bc5fa377b52ac9a7633292aabf88efeffb351e2401d5417bb4a3c36d68",
+    "data/sg31/valid.jsonl": "74a1593547419758ebcc05ca21a3f72957a5e308ad5471bae4012aea2efe3abe",
+    "data/sg31/tune.jsonl": "a7139f753f862305731d614675dc11ab7c82b97f8e7f5e39184f2fc0fc2b0d56",
+    "data/sg31/mine.jsonl": "c39c9d512686e427837b9b052b40cf0978f8e3bf248ffce25c241f12e35f2b02",
+    "eval/rows/fit.jsonl": "55c6756ba3a38ed11d270ad92efd6464e1ff8749d983ca0055d103c319063948",
+    "eval/rows/train.jsonl": "743834790ea14315ead0d8599dbaca8b0a3ed8610d62a775376d94adf8d9b91f",
+    "data/sg30/screens.json": "21e5be51b39c5e2f301782f87cebea8bbb39997b99d5675d8908bbb9ca805845",
+    "data/sg30/blind.json": "554bc1991af0032982eb55fb881ecc533d79b2f54d50234fe165e5e8bbd5b0a8",
+    "data/sg22/fixtures.json": "fa7d466caff7fc5eb019ec2e1607ef0a2a13e5c9eab3f5fb954792d4c5678a0b",
+    "data/corpora/train.parquet": "9553946a708e51d5458766827c28e18f3e4fb5fb452848fc8b52a81f4eec10da",
+    "data/corpora/validation.parquet": "ef361623e147a3a82b3af9d74d1f999383100f2d1f5a3a98703d851253c03a03",
+    "data/corpora/test.parquet": "6d31068152743cf91601280e32443c1ed76ea6303a9e337e4e28c9206eae2b16"
+  },
+  "mage_sha256": "07b95008964d6be412aa764aa1e515d652c345305cebc522a7612c6015ba373a",
+  "calibration_fold_intersections": 0,
+  "exclusion_intersections": 0,
+  "excluded_identities": {
+    "identity": 7
+  },
+  "quote_veto": 28,
+  "similarity": {
+    "vectors": 231457,
+    "candidates": 5771,
+    "candidate_edges": 250,
+    "excluded_components": 1,
+    "cosine": 0.85,
+    "max_df": 0.02
+  },
+  "excluded_components": 28,
+  "reference_vectors": 225686,
+  "note": "3.1 operating-point partition only, no old training, tuning or temperature rows. MAGE has no prompt or author ID."
+}
