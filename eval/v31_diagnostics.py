@@ -1,5 +1,5 @@
 """Post-freeze analysis only. Never select a model or a threshold from test results."""
-from collections import defaultdict
+from collections import Counter,defaultdict
 import json
 import numpy as np
 from scipy.special import expit
@@ -47,6 +47,25 @@ def calibration(y,p):
     return dict(n=len(p),base_rate=float(y.mean()),ece=float(err/len(p)),brier=float(np.mean((y-p)**2)),bins=bins)
 
 
+def coverage_audit():
+    """Report the scenario mix, not a justification for moving any test rows."""
+    out={}
+    for part in ('sg31/train','sg31/valid','sg31/tune','sg30/cal','sg30/test'):
+        out[part]=Counter(r['scenario'] for r in stream(WORK.parent/(part+'.jsonl'))
+                          if r['source']=='GRADTEX' and r['level']==3)
+    return out
+
+
+def track(counter,p):
+    features=p['features']
+    raw=p['raw']>=.5
+    flag=pos(p['bands']['strict'])
+    counter.update(dict(rows=1,desklib=int(features[0]>=0),paired=int(features[1]>=0),
+                        fakespot=int(features[4]>=0),raw=int(raw),strict=int(flag),
+                        lost=int(raw and not flag),gained=int(flag and not raw),
+                        both_large_missed_by_stack=int(features[0]>=0 and features[4]>=0 and not flag)))
+
+
 def run():
     from eval.v31_audit import frozen,attach_paired,predicted
     report=read(RESULTS/'v31-audit.json')
@@ -58,6 +77,7 @@ def run():
     test=frozen('test')
     attach_paired(test,'test')
     groups=defaultdict(list)
+    routes=defaultdict(Counter)
     gold=[]
     signals=[]
     for row,p in zip(test,stream(folder/'test.predictions.jsonl'),strict=True):
@@ -67,6 +87,11 @@ def run():
         level=row['level']
         if row['source']=='GRADTEX':
             gold.append(level)
+            if level==3:
+                track(routes[row['scenario']],p)
+                if row['scenario'] in ('specified_prompt','topical_prompt'):
+                    track(routes['Older GPT'],p)
+                    track(routes['Older GPT · '+p['register']],p)
             signals.append([*expit(np.array(p['features'])[[0,1,4]]),current.raw,current.score])
             names.append(('Human FP','Light','Moderate','Generated')[level])
             if level in (1,2):names.append('Assisted')
@@ -101,6 +126,7 @@ def run():
                     label_changes=sum(BANDS[p['bands']['strict']]!=q['bands']['strict']
                                       for p,q in zip(screens,read(cli),strict=True)))
     out=dict(audit_sha256=checksum(RESULTS/'v31-audit.json'),eligible_gradtex=comparison,
+             generated_scenarios_all_rows=coverage_audit(),eligible_generated_routes=routes,
              paired={name:difference(rows) for name,rows in groups.items()},screens=summaries,
              cpu_vs_gpu_screens=parity,
              limitations='Family bootstrap, 1000 draws per cohort. Unknown authors and source dependence remain. '

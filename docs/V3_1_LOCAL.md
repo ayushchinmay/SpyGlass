@@ -54,6 +54,7 @@ Verify the final hashes before opening the held-out files. Source and teacher or
 .venv\Scripts\python.exe scripts/sg31_secondary.py test style screens
 .venv\Scripts\python.exe scripts/sg31_stack.py export
 .venv\Scripts\python.exe scripts/sg31_local.py --check-screens
+.venv\Scripts\python.exe scripts/sg31_recheck.py
 .venv\Scripts\python.exe scripts/sg31_verify.py
 .venv\Scripts\python.exe -m eval.v31_audit --local
 .venv\Scripts\python.exe -m eval.v31_diagnostics

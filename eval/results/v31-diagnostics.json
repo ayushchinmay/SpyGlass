@@ -1,0 +1,667 @@
+{
+  "audit_sha256": "b687aff8e79d53f5b3bef67cb0ca84b050589f7dab50512919c3de0b081d58f9",
+  "eligible_gradtex": {
+    "Desklib-SG31": {
+      "auc": 0.89652978982525,
+      "auc_light": 0.7120322946626856,
+      "auc_moderate": 0.8882324473755766,
+      "auc_generated": 0.9933358876093148,
+      "calibration": {
+        "n": 21865,
+        "base_rate": 0.7163503315801509,
+        "ece": 0.19534719445999799,
+        "brier": 0.16688513409573383,
+        "bins": [
+          {
+            "index": 0,
+            "n": 3221,
+            "mean_score": 0.0519878574787307,
+            "observed": 0.2002483700714064
+          },
+          {
+            "index": 1,
+            "n": 2401,
+            "mean_score": 0.14774756395539237,
+            "observed": 0.3902540608079967
+          },
+          {
+            "index": 2,
+            "n": 1871,
+            "mean_score": 0.24914990385667818,
+            "observed": 0.5756280064136825
+          },
+          {
+            "index": 3,
+            "n": 1671,
+            "mean_score": 0.35033290241191795,
+            "observed": 0.6672651107121484
+          },
+          {
+            "index": 4,
+            "n": 1515,
+            "mean_score": 0.44883504166068405,
+            "observed": 0.7656765676567657
+          },
+          {
+            "index": 5,
+            "n": 1472,
+            "mean_score": 0.5514283015286577,
+            "observed": 0.8457880434782609
+          },
+          {
+            "index": 6,
+            "n": 1513,
+            "mean_score": 0.6496846293775866,
+            "observed": 0.9120951751487112
+          },
+          {
+            "index": 7,
+            "n": 1610,
+            "mean_score": 0.750206622948575,
+            "observed": 0.9552795031055901
+          },
+          {
+            "index": 8,
+            "n": 1966,
+            "mean_score": 0.8523415745744969,
+            "observed": 0.9888097660223805
+          },
+          {
+            "index": 9,
+            "n": 4625,
+            "mean_score": 0.9642759918518962,
+            "observed": 0.9993513513513513
+          }
+        ]
+      },
+      "rates_at_half": [
+        0.07368590777168656,
+        0.2165991902834008,
+        0.6465583173996176,
+        0.9795753829615694
+      ]
+    },
+    "SG-3C any AI": {
+      "auc": 0.9293561978583789,
+      "auc_light": 0.8253792364223635,
+      "auc_moderate": 0.9494153030262859,
+      "auc_generated": 0.9143805506645781,
+      "calibration": {
+        "n": 21865,
+        "base_rate": 0.7163503315801509,
+        "ece": 0.018611803051593722,
+        "brier": 0.09784772261854527,
+        "bins": [
+          {
+            "index": 0,
+            "n": 1234,
+            "mean_score": 0.05780218957502322,
+            "observed": 0.05429497568881685
+          },
+          {
+            "index": 1,
+            "n": 1096,
+            "mean_score": 0.14773985696025202,
+            "observed": 0.15328467153284672
+          },
+          {
+            "index": 2,
+            "n": 1051,
+            "mean_score": 0.249246787694366,
+            "observed": 0.25023786869647957
+          },
+          {
+            "index": 3,
+            "n": 1070,
+            "mean_score": 0.350696384235559,
+            "observed": 0.3177570093457944
+          },
+          {
+            "index": 4,
+            "n": 1089,
+            "mean_score": 0.45050117375886634,
+            "observed": 0.3921028466483012
+          },
+          {
+            "index": 5,
+            "n": 1140,
+            "mean_score": 0.5498482290080449,
+            "observed": 0.47982456140350876
+          },
+          {
+            "index": 6,
+            "n": 1180,
+            "mean_score": 0.6496959292597568,
+            "observed": 0.5669491525423729
+          },
+          {
+            "index": 7,
+            "n": 1262,
+            "mean_score": 0.7517826015785652,
+            "observed": 0.6980982567353408
+          },
+          {
+            "index": 8,
+            "n": 1583,
+            "mean_score": 0.8536785132792581,
+            "observed": 0.8389134554643083
+          },
+          {
+            "index": 9,
+            "n": 11160,
+            "mean_score": 0.9857588362202849,
+            "observed": 0.9832437275985663
+          }
+        ]
+      },
+      "rates_at_half": [
+        0.3107062237987746,
+        0.7840755735492577,
+        0.9461759082217973,
+        0.8973394248857834
+      ]
+    },
+    "Fakespot RoBERTa": {
+      "auc": 0.8752653308520979,
+      "auc_light": 0.6456394284896126,
+      "auc_moderate": 0.8662767607809237,
+      "auc_generated": 0.991988262925649,
+      "calibration": {
+        "n": 21865,
+        "base_rate": 0.7163503315801509,
+        "ece": 0.12794680590118662,
+        "brier": 0.15593353547632238,
+        "bins": [
+          {
+            "index": 0,
+            "n": 4046,
+            "mean_score": 0.025207874136162125,
+            "observed": 0.2661888284725655
+          },
+          {
+            "index": 1,
+            "n": 863,
+            "mean_score": 0.14516899276734857,
+            "observed": 0.45654692931633833
+          },
+          {
+            "index": 2,
+            "n": 559,
+            "mean_score": 0.24797861599678445,
+            "observed": 0.4865831842576029
+          },
+          {
+            "index": 3,
+            "n": 454,
+            "mean_score": 0.3490704247810535,
+            "observed": 0.5308370044052864
+          },
+          {
+            "index": 4,
+            "n": 431,
+            "mean_score": 0.449200227749313,
+            "observed": 0.5243619489559165
+          },
+          {
+            "index": 5,
+            "n": 427,
+            "mean_score": 0.5493514537871197,
+            "observed": 0.5597189695550351
+          },
+          {
+            "index": 6,
+            "n": 483,
+            "mean_score": 0.649680039908,
+            "observed": 0.577639751552795
+          },
+          {
+            "index": 7,
+            "n": 601,
+            "mean_score": 0.7534520940691786,
+            "observed": 0.6006655574043261
+          },
+          {
+            "index": 8,
+            "n": 958,
+            "mean_score": 0.8541173655913005,
+            "observed": 0.6847599164926931
+          },
+          {
+            "index": 9,
+            "n": 13043,
+            "mean_score": 0.9913547952629631,
+            "observed": 0.9137468373840374
+          }
+        ]
+      },
+      "rates_at_half": [
+        0.3319896807481458,
+        0.5182186234817814,
+        0.8581261950286807,
+        0.9967750604676162
+      ]
+    },
+    "Stack raw": {
+      "auc": 0.9446313839814129,
+      "auc_light": 0.8301050855999176,
+      "auc_moderate": 0.9561368595709889,
+      "auc_generated": 0.9579021981535201,
+      "calibration": {
+        "n": 21865,
+        "base_rate": 0.7163503315801509,
+        "ece": 0.1710338817452623,
+        "brier": 0.13927615617351521,
+        "bins": [
+          {
+            "index": 0,
+            "n": 5056,
+            "mean_score": 0.04157440878654099,
+            "observed": 0.1661392405063291
+          },
+          {
+            "index": 1,
+            "n": 2190,
+            "mean_score": 0.14543583966473714,
+            "observed": 0.4904109589041096
+          },
+          {
+            "index": 2,
+            "n": 1303,
+            "mean_score": 0.2475341495000128,
+            "observed": 0.6799693016116654
+          },
+          {
+            "index": 3,
+            "n": 976,
+            "mean_score": 0.348930628243989,
+            "observed": 0.8032786885245902
+          },
+          {
+            "index": 4,
+            "n": 778,
+            "mean_score": 0.44902088909023086,
+            "observed": 0.8740359897172236
+          },
+          {
+            "index": 5,
+            "n": 705,
+            "mean_score": 0.5489253301807231,
+            "observed": 0.9234042553191489
+          },
+          {
+            "index": 6,
+            "n": 722,
+            "mean_score": 0.6516691468624539,
+            "observed": 0.9335180055401662
+          },
+          {
+            "index": 7,
+            "n": 836,
+            "mean_score": 0.7525506590054921,
+            "observed": 0.9712918660287081
+          },
+          {
+            "index": 8,
+            "n": 1321,
+            "mean_score": 0.8543039846979545,
+            "observed": 0.9871309613928841
+          },
+          {
+            "index": 9,
+            "n": 7978,
+            "mean_score": 0.9735576006199266,
+            "observed": 0.9974931060416145
+          }
+        ]
+      },
+      "rates_at_half": [
+        0.026281844566268947,
+        0.24696356275303644,
+        0.7891013384321224,
+        0.7468422467078742
+      ]
+    },
+    "Strict score": {
+      "auc": 0.901629982094446,
+      "auc_light": 0.7799784667433474,
+      "auc_moderate": 0.932336820972449,
+      "auc_generated": 0.8637622075946927,
+      "calibration": {
+        "n": 21865,
+        "base_rate": 0.7163503315801509,
+        "ece": 0.22810845606428323,
+        "brier": 0.19651114353841975,
+        "bins": [
+          {
+            "index": 0,
+            "n": 6165,
+            "mean_score": 0.03829471817432553,
+            "observed": 0.3051094890510949
+          },
+          {
+            "index": 1,
+            "n": 2170,
+            "mean_score": 0.14412878433526916,
+            "observed": 0.5806451612903226
+          },
+          {
+            "index": 2,
+            "n": 1337,
+            "mean_score": 0.24656842906547113,
+            "observed": 0.6843679880329095
+          },
+          {
+            "index": 3,
+            "n": 1092,
+            "mean_score": 0.3484025011207343,
+            "observed": 0.793040293040293
+          },
+          {
+            "index": 4,
+            "n": 872,
+            "mean_score": 0.4492489020987014,
+            "observed": 0.8543577981651376
+          },
+          {
+            "index": 5,
+            "n": 875,
+            "mean_score": 0.5495342208678176,
+            "observed": 0.9074285714285715
+          },
+          {
+            "index": 6,
+            "n": 868,
+            "mean_score": 0.648936822116902,
+            "observed": 0.9412442396313364
+          },
+          {
+            "index": 7,
+            "n": 938,
+            "mean_score": 0.7509822470246226,
+            "observed": 0.9520255863539445
+          },
+          {
+            "index": 8,
+            "n": 1052,
+            "mean_score": 0.8500813178748975,
+            "observed": 0.9752851711026616
+          },
+          {
+            "index": 9,
+            "n": 6496,
+            "mean_score": 0.9824312109170956,
+            "observed": 0.9953817733990148
+          }
+        ]
+      },
+      "rates_at_half": [
+        0.037568526281844566,
+        0.2611336032388664,
+        0.7437858508604207,
+        0.4915345337274926
+      ]
+    }
+  },
+  "generated_scenarios_all_rows": {
+    "sg31/train": {
+      "generate_topic": 250
+    },
+    "sg31/valid": {
+      "generate_topic": 75
+    },
+    "sg31/tune": {
+      "generate_topic": 335
+    },
+    "sg30/cal": {
+      "generate_topic": 657
+    },
+    "sg30/test": {
+      "generate_topic": 1623,
+      "topical_prompt": 1664,
+      "specified_prompt": 1668
+    }
+  },
+  "eligible_generated_routes": {
+    "generate_topic": {
+      "rows": 1237,
+      "desklib": 1187,
+      "paired": 1234,
+      "fakespot": 1226,
+      "raw": 1229,
+      "strict": 1215,
+      "lost": 16,
+      "gained": 2,
+      "both_large_missed_by_stack": 12
+    },
+    "topical_prompt": {
+      "rows": 1360,
+      "desklib": 1346,
+      "paired": 1148,
+      "fakespot": 1359,
+      "raw": 832,
+      "strict": 240,
+      "lost": 594,
+      "gained": 2,
+      "both_large_missed_by_stack": 1108
+    },
+    "Older GPT": {
+      "rows": 2484,
+      "desklib": 2458,
+      "paired": 2105,
+      "fakespot": 2483,
+      "raw": 1550,
+      "strict": 514,
+      "lost": 1045,
+      "gained": 9,
+      "both_large_missed_by_stack": 1947
+    },
+    "Older GPT \u00b7 prompt_response": {
+      "rows": 2297,
+      "desklib": 2282,
+      "paired": 1935,
+      "fakespot": 2296,
+      "raw": 1419,
+      "strict": 374,
+      "lost": 1045,
+      "gained": 0,
+      "both_large_missed_by_stack": 1908
+    },
+    "specified_prompt": {
+      "rows": 1124,
+      "desklib": 1112,
+      "paired": 957,
+      "fakespot": 1124,
+      "raw": 718,
+      "strict": 274,
+      "lost": 451,
+      "gained": 7,
+      "both_large_missed_by_stack": 839
+    },
+    "Older GPT \u00b7 professional_writing": {
+      "rows": 126,
+      "desklib": 115,
+      "paired": 111,
+      "fakespot": 126,
+      "raw": 80,
+      "strict": 84,
+      "lost": 0,
+      "gained": 4,
+      "both_large_missed_by_stack": 34
+    },
+    "Older GPT \u00b7 narrative_prose": {
+      "rows": 61,
+      "desklib": 61,
+      "paired": 59,
+      "fakespot": 61,
+      "raw": 51,
+      "strict": 56,
+      "lost": 0,
+      "gained": 5,
+      "both_large_missed_by_stack": 5
+    }
+  },
+  "paired": {
+    "Human FP": {
+      "families": 6201,
+      "n": 6202,
+      "old": 246,
+      "new": 192,
+      "delta": -0.008706868752015479,
+      "interval95": [
+        -0.011931683060138277,
+        -0.005478093041447532
+      ]
+    },
+    "Generated": {
+      "families": 3712,
+      "n": 3721,
+      "old": 1672,
+      "new": 1729,
+      "delta": 0.015318462778822897,
+      "interval95": [
+        0.010225774621803997,
+        0.020375745142144384
+      ]
+    },
+    "Light": {
+      "families": 1479,
+      "n": 1482,
+      "old": 360,
+      "new": 346,
+      "delta": -0.009446693657219974,
+      "interval95": [
+        -0.023664638269100743,
+        0.006734347523821208
+      ]
+    },
+    "Assisted": {
+      "families": 11798,
+      "n": 11942,
+      "old": 8063,
+      "new": 7860,
+      "delta": -0.016998827667057445,
+      "interval95": [
+        -0.021597154798872645,
+        -0.01264669600544661
+      ]
+    },
+    "Older GPT": {
+      "families": 2484,
+      "n": 2484,
+      "old": 456,
+      "new": 514,
+      "delta": 0.023349436392914653,
+      "interval95": [
+        0.016908212560386472,
+        0.030605877616747174
+      ]
+    },
+    "Moderate": {
+      "families": 10350,
+      "n": 10460,
+      "old": 7703,
+      "new": 7514,
+      "delta": -0.01806883365200765,
+      "interval95": [
+        -0.022468740966717,
+        -0.013681004005759171
+      ]
+    },
+    "Prompt FP": {
+      "families": 1526,
+      "n": 2236,
+      "old": 27,
+      "new": 24,
+      "delta": -0.0013416815742397137,
+      "interval95": [
+        -0.0038687130633261358,
+        0.0009351151321204459
+      ]
+    },
+    "BEEMO FP": {
+      "families": 230,
+      "n": 231,
+      "old": 11,
+      "new": 10,
+      "delta": -0.004329004329004329,
+      "interval95": [
+        -0.017391304347826087,
+        0.008695652173913044
+      ]
+    }
+  },
+  "screens": [
+    {
+      "id": "S01",
+      "route": "prompt_response",
+      "teachers": [
+        0.3099433867407939,
+        0.5483130386337126,
+        0.009116931804706662
+      ],
+      "raw": 0.13604606399357277,
+      "score": 0.03841082905158196,
+      "strict": "Human Written",
+      "eligible": true
+    },
+    {
+      "id": "S02",
+      "route": "narrative_prose",
+      "teachers": [
+        0.8521283037349098,
+        0.9934609946816952,
+        0.9853978457158205
+      ],
+      "raw": 0.9421845133637153,
+      "score": 0.9601995157840836,
+      "strict": "Moderately AI-Assisted",
+      "eligible": true
+    },
+    {
+      "id": "S03",
+      "route": "professional_writing",
+      "teachers": [
+        0.018538468113376113,
+        0.9999125998778298,
+        0.5174631643889794
+      ],
+      "raw": 0.9962252754015739,
+      "score": 0.9992787987985456,
+      "strict": "AI-Generated",
+      "eligible": true
+    },
+    {
+      "id": "S04",
+      "route": "prompt_response",
+      "teachers": [
+        0.9601036927561428,
+        0.06056485738952214,
+        0.9996723647922443
+      ],
+      "raw": 0.027009082240260482,
+      "score": 0.010093915555688067,
+      "strict": "Possible AI / Review",
+      "eligible": false
+    },
+    {
+      "id": "S05",
+      "route": "prompt_response",
+      "teachers": [
+        0.9601036927561428,
+        0.06056485738952214,
+        0.9996723647922443
+      ],
+      "raw": 0.027009082240260482,
+      "score": 0.010093915555688067,
+      "strict": "Possible AI / Review",
+      "eligible": false
+    }
+  ],
+  "cpu_vs_gpu_screens": {
+    "n": 5,
+    "mean_pp": 0.0030708888600923523,
+    "max_pp": 0.00793643495343721,
+    "label_changes": 0
+  },
+  "limitations": "Family bootstrap, 1000 draws per cohort. Unknown authors and source dependence remain. Ten-bin ECE and Brier depend on the artificial benchmark mix. No refitting."
+}
