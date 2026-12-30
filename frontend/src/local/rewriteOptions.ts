@@ -119,6 +119,19 @@ function timeShift(s:string) {
   return upper(m[2])+', '+lower(m[1])+'.'
 }
 
+// Only convert simple past passives with an explicit human agent. A time
+// ("by noon") or instrument ("by hand") must never become the actor.
+const agent = /^(The|A|An|Our|Their|My) ([a-z-]+(?: [a-z-]+){0,3}) (?:was|were) ([a-z]{3,}ed|written|built|sent|taken|seen|given|chosen|made|found|held|led|kept|read|paid) by (us|them|him|her|me|you|(?:the|our|their|an?|my) (?:[a-z-]+ )?(?:staff|team|teams|committee|board|group|crew|panel|jury|agency|company|department|management|(?:researcher|engineer|reviewer|editor|author|writer|technician|analyst|scientist|student|teacher|supervisor|coordinator|manager|organizer|designer|consultant|auditor|inspector|architect|director|investigator|developer|operator|nurse|doctor|worker|resident|volunteer|participant)s?))\.$/
+const actor:Record<string,string> = {us:'We',them:'They',him:'He',her:'She',me:'I',you:'You'}
+const past:Record<string,string> = {written:'wrote',taken:'took',seen:'saw',given:'gave',chosen:'chose'}
+function activeVoice(s:string) {
+  const m = agent.exec(s)
+  if (!m || /\b(?:and|or|not|never|no|only|all|each|every|by|as|with|to|from|in|on)\b/.test(m[2])) return s
+  const [,article,item,verb,person] = m
+  if (/^(?:me|him|her|them|us)$/.test(person) && /^(?:Our|Their|My)$/.test(article)) return s
+  return (actor[person] ?? upper(person))+' '+(past[verb] ?? verb)+' '+lower(article)+' '+item+'.'
+}
+
 function variants(text:string, style:Style, voice:Voice) {
   const locked = protectedText(text, voice)
   const chunks:string[][] = [[],[],[],[]]
@@ -130,7 +143,8 @@ function variants(text:string, style:Style, voice:Voice) {
     // comparison. Never run transformations inside quotes, links or code.
     if (/[\x60“”‘"<>[\]]|https?:|www\.|@|(?:^|\s)'[^']+'/i.test(source)) continue
     const gap = text.slice(cursor,start)
-    const a = clauses(source,style,false)
+    const direct = activeVoice(source)
+    const a = clauses(direct,style,false)
     const b = clauses(source,style,true)
     const c = timeShift(source)
     const opts = [

@@ -102,6 +102,13 @@ def check(base):
         open_panel(fixture("G01"))
         uncertain = comparison()
         assert "No clear family match" in uncertain and uncertain != initial
+        panel.get_by_text("Compare passage halves and model versions").click()
+        table = panel.get_by_role("table", name="Style scores by passage half")
+        expect(table.locator("tbody tr")).to_have_count(5)
+        expect(table).to_contain_text("Gemini 2.5 Flash")
+        for col in (2, 3):
+            scores = table.locator(f"tbody td:nth-child({col})").all_text_contents()
+            assert len(scores) == 5 and abs(sum(float(v.strip("<>%")) for v in scores) - 100) < .51
         for width in [320, 390, 768, 1440]:
             page.set_viewport_size({"width": width, "height": 945})
             assert page.evaluate("""() => document.documentElement.scrollWidth <= innerWidth &&

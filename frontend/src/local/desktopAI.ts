@@ -61,7 +61,7 @@ async function list(provider: Desktop, signal: AbortSignal): Promise<string[]> {
   for (const row of records) {
     const name = ollama ? row?.name ?? row?.model : row?.id
     if (!localName(name) || row?.remote_host || row?.remote_model ||
-        /(?:^|[\/_.:-])(?:embedding|embed|embeddings|rerank|reranker)(?:$|[\/_.:-])/i.test(name)) continue
+        /(?:^|[\/_.:-])(?:embeddinggemma|embedding|embed|embeddings|rerank|reranker)(?:$|[\/_.:-])/i.test(name)) continue
     result.add(name)
     if (result.size >= 512) break
   }

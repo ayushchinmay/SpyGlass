@@ -21,7 +21,7 @@ if(import.meta.env.PROD && 'serviceWorker' in navigator){
 type Payload = {
   skipPaired?:boolean;book?:BookReport
   text:string; context?:string; profile_id?:string|null; save?:boolean; title?:string; options:Options
-  label:Sample['label']|'skip';scope?:Sample['scope'];tag?:string;style:Style;phrase?:boolean;provider:Provider
+  label:Sample['label']|'skip';scope?:Sample['scope'];tag?:string;style:Style;phrase?:boolean;paraphrase?:boolean;provider:Provider
   model:string; port:number; enhance?:boolean; whole?:boolean; humanize?:boolean
 } & Partial<Pick<Profile,'name'|'notes'|'esl'|'whitelist'>>
 

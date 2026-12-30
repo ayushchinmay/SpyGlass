@@ -87,18 +87,14 @@ export function attribute(text: string, model: FamilyModel) {
     : null
   // A single distinctive passage can dominate the pooled scores. Check both
   // halves independently before naming a family. Never alter the five shares.
-  if (!reason) {
-    const starts = Array.from(text.matchAll(words), m => m.index)
+  const starts = Array.from(text.matchAll(words), m => m.index)
+  const halves: (typeof ranked)[] = []
+  if (starts.length < 100) reason ??= 'At least 100 original words are needed.'
+  else {
     const cut = starts[Math.floor(starts.length / 2)]
-    if (starts.length < 100) reason = 'At least 100 original words are needed.'
-    else {
-      const halves = [text.slice(0, cut).trim(), text.slice(cut).trim()]
-      const stable = halves.every(part => {
-        const top = rank(part, model).ranked[0]
-        return top.i === first.i && top.score >= .9
-      })
-      if (!stable) reason = 'The same family needs at least 90% of the style score in both halves of the passage.'
-    }
+    halves.push(rank(text.slice(0, cut).trim(), model).ranked, rank(text.slice(cut).trim(), model).ranked)
+    const stable = halves.every(([top]) => top.i === first.i && top.score >= .9)
+    if (!stable) reason ??= 'The same family needs at least 90% of the style score in both halves of the passage.'
   }
-  return { ranked, accepted: reason === null, margin, reason }
+  return { ranked, accepted: reason === null, margin, reason, halves }
 }

@@ -106,6 +106,19 @@ function hedges(s: string) {
   return s.toLowerCase().match(/\b(?:may|might|could|possibly|probably|perhaps|apparently|roughly|approximately|estimated|likely|unlikely|potentially|allegedly|at least|at most|up to|more than|less than|fewer than)\b/gu) ?? []
 }
 
+// Keep time limits distinct from permanence, even when neither sentence
+// contains a numeric duration. Accept common equivalent ways of saying each.
+function timeLimits(s: string) {
+  const terms = s.toLowerCase().replace(/\s+/g, ' ').match(
+    /\b(?:permanent(?:ly)?|forever|for good(?=[.,;!?]|$)|indefinitely|temporar(?:y|ily)|for now|for the time being|for (?:the (?:rest of the )?|this |that |a |one )(?:hour|day|night|morning|afternoon|evening|weekend|week|month|year)|until further notice)\b/g
+  ) ?? []
+  return terms.map(term => {
+    if (/^(?:permanent|forever|for good)/.test(term)) return 'permanent'
+    if (/^(?:temporar|for now|for the time being)/.test(term)) return 'temporary'
+    return term.replace(/^for (?:one|a) /,'for one ')
+  })
+}
+
 function protectedPhrases(s: string) {
   return s.match(/“[^”\n]+”|"[^"\n]+"|‘[^’\n]+’|(?<!\w)'[^'\n]+'(?!\w)|\x60{3}[\s\S]*?\x60{3}|\x60[^\x60\n]+\x60|\[[^\]\r\n]+\]|(?:https?:\/\/|www\.)\S+|[\w.+-]{1,64}@[\w.-]+/gu) ?? []
 }
@@ -127,7 +140,7 @@ function names(s: string) {
 // there is also substantive prose to revise. All candidates are still checked.
 export function factualRuns(input:string, terms:string[]=[]){
   const plain=[{text:input,keep:false}]
-  if(!Intl.Segmenter || input.length<100) return plain
+  if(!Intl.Segmenter) return plain
   const parts=Array.from(new Intl.Segmenter('en',{granularity:'sentence'}).segment(input),s=>s.segment)
   if(parts.length<2) return plain
   const runs:{text:string;keep:boolean}[]=[]
@@ -148,6 +161,7 @@ export function preservationIssues(before: string, after: string, protectedTerms
   if (!same(units(before), units(after))) warnings.push('A measurement, currency or comparison sign changed.')
   if (!same(negatives(before), negatives(after)) || shiftedNegation(before, after)) warnings.push('A negative statement may have changed meaning.')
   if (!same(hedges(before), hedges(after))) warnings.push('A qualifier changed. Check how certain the claim sounds.')
+  if (!same(timeLimits(before), timeLimits(after))) warnings.push('A time limit changed. Check the duration and whether the change is permanent.')
   if (!same(protectedPhrases(before), protectedPhrases(after))) warnings.push('A quote, citation, code sample or link changed.')
   const missing = [...names(before)].filter(n => !after.includes(n))
   const added = [...names(after)].filter(n => !before.includes(n))

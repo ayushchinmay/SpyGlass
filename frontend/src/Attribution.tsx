@@ -14,6 +14,11 @@ const terms = standalone && import.meta.env.PROD ? './optional-models/MODEL_LICE
 const fileURL = 'https://github.com/ayushchinmay/SpyGlass/releases/download/v2.2.0/maa.bin'
 type Model = Awaited<ReturnType<typeof decodeAttribution>>
 const nameOf = (family:string) => family === 'GPT' ? 'OpenAI (GPT)' : family
+// Each family in the pinned MAABench training split has just one reference version.
+const reference: Record<string,string> = {
+  GPT: 'GPT‑5', Claude: 'Claude Opus 4.6', Gemini: 'Gemini 2.5 Flash',
+  Mistral: 'Mistral Small 24B Instruct 2501', Llama: 'Llama 3 70B Instruct',
+}
 const share = (v:number) => v < .001 ? '<0.1%' : v > .999 ? '>99.9%' : pct(v, 1)
 
 function Scores({ result, edited }: { result:ReturnType<typeof attribute>; edited:boolean }) {
@@ -22,7 +27,7 @@ function Scores({ result, edited }: { result:ReturnType<typeof attribute>; edite
       <strong>{result.accepted ? 'Closest style · ' + nameOf(result.ranked[0].family) : 'No clear family match'}</strong>
       <span>Experimental</span>
     </div>
-    <p>{result.reason ?? 'Both halves favor this style. Even consistent scores can point to the wrong family, especially for older models.'}</p>
+    <p>{result.reason ?? 'Both halves resemble the ' + reference[result.ranked[0].family] + ' reference. Other versions can look very different.'}</p>
     <div className="family-chart">
       {result.ranked.map(row => <div className="rank" key={row.family}>
         <span>{nameOf(row.family)}</span>
@@ -31,6 +36,20 @@ function Scores({ result, edited }: { result:ReturnType<typeof attribute>; edite
       </div>)}
     </div>
     <p>These five scores share 100% of the comparison. They measure relative style similarity. They cannot tell you who wrote the text or how much each AI wrote.</p>
+    <details className="family-import family-reference">
+      <summary>Compare passage halves and model versions</summary>
+      {result.halves.length === 2 && <>
+        <p>SpyGlass splits the text at the middle word and scores each half separately. A match requires the same family to reach 90% in both halves and pass the whole-text checks.</p>
+        <table aria-label="Style scores by passage half">
+          <thead><tr><th scope="col">Reference version</th><th scope="col">First half</th><th scope="col">Second half</th></tr></thead>
+          <tbody>{result.ranked.map(row => <tr key={row.family}>
+            <th scope="row">{reference[row.family]}</th>
+            {result.halves.map((half,i) => <td key={i}>{share(half.find(x => x.i === row.i)!.score)}</td>)}
+          </tr>)}</tbody>
+        </table>
+      </>}
+      <p>MAA1 learned from one version per family. On 904 known GPT‑3.5 passages from GRADTEX, it suggested a different family 188 times and found no clear match 716 times. It never correctly named GPT in that test.</p>
+    </details>
     {edited && <p className="notice">Edits make this comparison less reliable. The classifier learned from complete AI drafts.</p>}
   </div>
 }

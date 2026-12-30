@@ -349,6 +349,11 @@ textarea.manuscript::selection { background: color-mix(in srgb, var(--accent) 25
 .family-setup p svg { display: inline; width: 16px; height: 16px; margin-right: 6px; color: var(--accent); vertical-align: text-bottom; }
 .family .btn { white-space: normal; padding: 8px 10px; }
 .family-import summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+.family-reference p, .family-reference table { margin-top: 10px; }
+.family-reference table { width: 100%; table-layout: fixed; font-size: 12px; font-variant-numeric: tabular-nums; }
+.family-reference th, .family-reference td { border-bottom: 1px solid var(--line); padding: 6px 0; text-align: right; }
+.family-reference th:first-child { text-align: left; width: 46%; padding-right: 6px; }
+.family-reference tbody th { font-weight: 500; }
 .family-import .btn, .family footer button { margin-top: 9px; }
 .family footer { border-top: 1px solid var(--line); padding-top: 12px; font-size: 12px; line-height: 1.7; }
 .rank { display: grid; grid-template-columns: 100px minmax(0, 1fr) 66px; font-weight: 550; font-variant-numeric: tabular-nums; align-items: center; }

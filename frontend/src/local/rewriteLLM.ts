@@ -5,7 +5,7 @@ import { rewritePrompt, rewriteContext } from './editingPrompts'
 import { factualRuns } from './editingEvidence'
 
 export type RewriteMessages = [{ role: 'system'; content: string }, { role: 'user'; content: string }]
-type Request = Pick<Config, 'provider' | 'model' | 'port'> & { text: string; style: Style; phrase?: boolean }
+type Request = Pick<Config, 'provider' | 'model' | 'port'> & { text: string; style: Style; phrase?: boolean; paraphrase?: boolean }
 
 // Prefer paragraph and sentence boundaries. Keep surrounding whitespace outside
 // the prompt so adjacent pieces cannot accidentally run together.
@@ -28,7 +28,7 @@ export async function rewriteLLM(request: Request, voice: Voice, signal: AbortSi
   const { provider, model, text, style, phrase } = request
   if (!desktop(provider)) throw Error('Select a local provider in Settings.')
   const context = await verifyDesktop(request, provider, signal)
-  const system = rewritePrompt(style, phrase, voice.traits)
+  const system = rewritePrompt(style, phrase, voice.traits, request.paraphrase)
   const limit=Math.min(2100,Math.floor(context/2))
   const runs=factualRuns(text,voice.whitelist).flatMap(run=>run.keep ? [run] :
     Array.from(pieces(run.text,limit),part=>({text:part,keep:false})))

@@ -10,6 +10,7 @@ import {
 } from './api'
 import { compare, flaggedLines, numbers, preservationIssues, revisionIssues, targets, type ComparisonScore } from './local/editingEvidence'
 import { focusedRules } from './local/editing'
+import { discover, ports, type Desktop } from './local/desktopAI'
 import { getPaired, subscribePaired } from './local/paired'
 import { Busy, Disclosure, Empty, IconButton, Setting, Toggle } from './ui'
 import './editing.css'
@@ -349,6 +350,51 @@ export function Paraphrase(props: ParaphraseProps) {
   return <ParaphrasePanel key={detector.key} {...props} report={detector.report} />
 }
 
+type RewriteEngine = { provider: Desktop; model: string; port: number }
+
+function LocalRewritePicker({ active, change, disabled }: {
+  active: RewriteEngine | null; change: (value: RewriteEngine | null) => void; disabled: boolean
+}) {
+  const [found, setFound] = useState<RewriteEngine[]>()
+  const [searching, setSearching] = useState(false)
+  const discovery = useRef<AbortController | null>(null)
+  useEffect(() => () => discovery.current?.abort(), [])
+  async function find() {
+    const c = new AbortController()
+    discovery.current = c
+    setSearching(true)
+    try {
+      const models = await discover(c.signal)
+      if (c.signal.aborted) return
+      const options = (['ollama','llamacpp'] as const).flatMap(provider =>
+        models[provider].map(model => ({provider,model,port:ports[provider]})))
+      setFound(options)
+      if (active && !options.some(x => x.model === active.model && x.provider === active.provider)) change(null)
+    } catch {
+      if (!c.signal.aborted) setFound([])
+    } finally { if (!c.signal.aborted) setSearching(false) }
+  }
+  return <div className="mt-3 grid gap-2 min-w-0">
+    <button type="button" className="text-btn" disabled={searching || disabled} onClick={find}>
+      <RefreshCw className={searching ? 'animate-spin' : ''}/>{searching ? 'Looking on this device…' : found ? 'Check again' : 'Find a local model for broader rewrites'}
+    </button>
+    {found?.length ? <label className="small grid gap-1 min-w-0">Rewrite engine for this tab
+      <select className="field w-full min-w-0" disabled={searching || disabled}
+        value={active ? found.findIndex(x => x.model === active.model && x.provider === active.provider) : -1}
+        onChange={e => change(found[Number(e.target.value)] ?? null)}>
+        <option value="-1">Fast Offline Rules (Basic)</option>
+        {found.map((x,i) => <option key={x.provider+x.model} value={i}>{providerLabel[x.provider]} · {x.model}</option>)}
+      </select>
+    </label> : null}
+    <p className="small muted" role={found ? 'status' : undefined}>
+      {!found ? 'Checks Ollama and llama.cpp on this computer. No text is sent during discovery.' :
+        !found.length ? 'No compatible local model found. Start Ollama or llama.cpp and check browser permissions in Settings.' :
+        active ? 'Paraphrase sends the selected writing and any active voice examples to this local model. Your saved settings stay the same.' :
+        'Choose an installed model for sentence-level rewrites. No download required.'}
+    </p>
+  </div>
+}
+
 function ParaphrasePanel({ text, replace, profile, selection, clearSelection, config, settings, notify,
   context, report, useRules }: ParaphraseProps) {
   const [style, setStyle] = useState<Style>('concise')
@@ -362,7 +408,11 @@ function ParaphrasePanel({ text, replace, profile, selection, clearSelection, co
   const abort = useRef<AbortController | null>(null)
   const span = selection ?? { start: 0, end: text.length }
   const input = text.slice(span.start, span.end)
-  const { provider, model, port, engines } = config
+  const [localChoice, setLocalChoice] = useState<RewriteEngine | null>(null)
+  const canChoose = standalone && config.provider === 'rules'
+  const { provider, model, port } = canChoose && localChoice ? localChoice : config
+  const { engines } = config
+  useEffect(() => { setLocalChoice(null) }, [config.provider])
   const offlineRules = standalone && provider === 'rules'
   const issues = useMemo(() => finished ? revisionIssues(text, span, output, profile?.whitelist) : [],
     [finished, text, span.start, span.end, output, profile])
@@ -371,7 +421,7 @@ function ParaphrasePanel({ text, replace, profile, selection, clearSelection, co
   useEffect(() => {
     setError(''); setOutput(''); setVersions([]); setScores(undefined); setPending(false); setComparing(false); setFinished(false)
     return () => abort.current?.abort()
-  }, [text, span.start, span.end, style, config, profile?.id, profile?.version, context])
+  }, [text, span.start, span.end, style, config, profile?.id, profile?.version, context, localChoice])
 
   function cancel() {
     abort.current?.abort()
@@ -390,6 +440,7 @@ function ParaphrasePanel({ text, replace, profile, selection, clearSelection, co
     let alternatives:string[] = []
     try {
       if (!version) await stream('paraphrase/stream', { text: input, provider, model, port, style, profile_id,
+        ...(standalone ? {paraphrase:true} : {}),
         ...(standalone && !selection ? {context,whole:true} : {}), phrase: count(input)<7 }, signal, ev => {
         if (ev.type === 'token') { candidate += ev.text; setOutput(candidate) }
         if (ev.type === 'done') alternatives = ev.alternatives ?? []
@@ -439,6 +490,7 @@ function ParaphrasePanel({ text, replace, profile, selection, clearSelection, co
           className="pill" onClick={() => setStyle(key)}>{key[0].toUpperCase() + key.slice(1)}</button>)}
       </div>
       <p className="muted small">{styles[style]}</p>
+      {canChoose && <LocalRewritePicker active={localChoice} change={setLocalChoice} disabled={pending || comparing}/>}
       {provider === 'rules' ? <p className="notice">Offline rules adjust clauses and wording. {offlineRules && 'Re-roll cycles through distinct options when available. '}Check the meaning before applying an edit.</p>
         : <p className="small muted mt-2">{model} · Local port {port}
           {standalone && ' · Sentences containing numbers, negations and qualifications may stay unchanged to protect the facts.'}</p>}
@@ -451,7 +503,7 @@ function ParaphrasePanel({ text, replace, profile, selection, clearSelection, co
         <p>{error}</p>
         {!finished && <div className="flex items-center gap-3 mt-2">
           <button className="text-btn" onClick={settings}>Open settings</button>
-          {provider !== 'rules' && <button className="text-btn" onClick={useRules}>Use Fast Offline Rules (Basic)</button>}
+          {provider !== 'rules' && <button className="text-btn" onClick={() => localChoice ? setLocalChoice(null) : useRules()}>Use Fast Offline Rules (Basic)</button>}
         </div>}
       </div>}
     </section>
@@ -464,7 +516,7 @@ function ParaphrasePanel({ text, replace, profile, selection, clearSelection, co
       {finished && offlineRules && <p className="small muted mb-2" role="status">{versions.length > 1 ?
         'Option '+(versions.indexOf(output)+1)+' of '+versions.length : versions.length === 1 ?
         'One option available. Try another style for a different revision.' :
-        'No safe change found. Try a complete sentence or choose a local language model in Settings.'}</p>}
+        'No safe change found. Try a complete sentence or use Find a local model above.'}</p>}
       <Comparison before={input} after={output} finished={finished} />
       {comparing && <div className="scope"><LoaderCircle className="animate-spin" />Re-scanning rewrite
         <button className="text-btn ml-auto" onClick={cancel}>Stop</button></div>}

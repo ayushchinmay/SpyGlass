@@ -25,7 +25,7 @@ window.fetch = (resource, init) => {
   switch (url.pathname) {
     case '/api/tags': return json({models:[
       {name:'fixture:1b'}, {name:'fixture:2b'}, {name:'hidden:cloud'}, {name:'external',remote_host:'remote'},
-      {name:'nomic-embed-text'}]})
+      {name:'nomic-embed-text'}, {name:'embeddinggemma:latest'}]})
     case '/v1/models': return json({data:[{id:'model.gguf'}]})
     case '/api/show': return json({model_info:{family:'qwen'},details:{format:'gguf'},remote_host:window.unsafe?'remote':'',
       capabilities:window.embedding?['embedding']:['completion']})
@@ -49,6 +49,58 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(BUILD), **kwargs)
+
+
+def temporary_picker(browser, origin):
+    with browser.new_context(service_workers="block", viewport={"width": 390, "height": 915},
+                             reduced_motion="reduce") as context:
+        page = context.new_page()
+        errors = []
+        page.set_default_timeout(10000)
+        page.add_init_script(MOCK)
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        context.route("**/*", lambda r: r.continue_() if r.request.url.startswith(origin)
+                      else (errors.append(r.request.url), r.abort()))
+
+        def dialog(d):
+            if d.type == "confirm" and d.message.startswith("Replace this document?"):
+                d.accept()
+            else:
+                errors.append(d.type)
+                d.dismiss()
+
+        page.on("dialog", dialog)
+        page.goto(origin)
+        page.locator(".score-area").wait_for()
+        assert "SG-2.3" in page.locator(".score-area .detector-link").inner_text()
+        button = lambda name: page.get_by_role("button", name=name, exact=True).first
+        button("New").click()
+        editor = page.get_by_label("Document text", exact=True)
+        draft = "The road closed for the night."
+        editor.fill(draft)
+        assert editor.input_value() == draft and not page.locator(".score-area").count()
+        button("Paraphrase").click()
+        assert page.evaluate("calls.length") == 0
+        button("Find a local model for broader rewrites").click()
+        picker = page.get_by_label("Rewrite engine for this tab")
+        picker.select_option(label="Ollama · fixture:2b")
+        assert picker.locator("option").count() == 4
+        assert sorted(page.evaluate("calls.map(c => c.path)")) == ["/api/tags", "/v1/models"]
+        assert page.evaluate("calls.every(c => !c.body) && document.documentElement.scrollWidth <= innerWidth")
+        page.evaluate("window.candidate = 'The road closed permanently.'")
+        assert editor.input_value() == draft and not page.locator(".comparison").count()
+        button("Paraphrase text").click()
+        page.get_by_test_id("rewrite-delta").wait_for()
+        assert page.evaluate("JSON.parse(calls.at(-1).body).model") == "fixture:2b"
+        assert page.evaluate("JSON.parse(JSON.parse(calls.at(-1).body).messages[1].content).manuscript") == draft
+        assert "A time limit changed" in page.locator(".paraphrase").inner_text()
+        assert button("Replace").is_disabled() and editor.input_value() == draft
+        picker.select_option(value="-1")
+        page.locator(".comparison").wait_for(state="detached")
+        button("Settings").click()
+        assert page.get_by_label("Local provider").input_value() == "rules"
+        assert not errors, errors
+        print("Temporary local model, metadata-only discovery and duration protection passed.")
 
 
 def exercise(browser, origin):
@@ -229,6 +281,7 @@ if __name__ == "__main__":
         browser = pw.chromium.launch(headless=True, executable_path=str(EDGE) if EDGE.is_file() else None,
                                      args=["--disable-gpu", "--disable-sync", "--disable-background-networking"])
         try:
+            temporary_picker(browser, f"http://127.0.0.1:{server.server_port}/")
             exercise(browser, f"http://127.0.0.1:{server.server_port}/")
             offline_rules(browser, f"http://127.0.0.1:{server.server_port}/")
         finally:
