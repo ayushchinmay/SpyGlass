@@ -1,8 +1,13 @@
-SpyGlass SG-2.1 statistical model
+SpyGlass SG-2.2 statistical model
 Copyright (c) 2026 SpyGlass contributors
 
-The SpyGlass contributors make their original contributions to the statistical
-parameters available under Creative Commons Attribution 4.0 International.
+The SG-2.2 combined browser detector and newly fitted response classifier,
+register and calibration are offered for noncommercial use under Creative
+Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0).
+https://creativecommons.org/licenses/by-nc/4.0/
+
+The earlier unchanged base parameters (words, characters, structure) retain
+the contributors' Creative Commons Attribution 4.0 International terms.
 https://creativecommons.org/licenses/by/4.0/
 Credit SpyGlass contributors and retain the credits below. Source software has
 a separate MIT license. No external model checkpoint is in this file.
@@ -14,6 +19,21 @@ and fitted thresholds and a separate sentence model. The sources retain their
 respective terms. No raw corpus, user samples or saved documents are included.
 
 Training, validation, or human operating-point references
+
+* BEEMO, Artemova et al., Toloka and collaborators. Revision
+  9c014107fe9b85c4c784c1ce3a43b0b7b0a6d162. For SG-2.2 the contributors
+  transformed selected responses into hashed features, fitted statistical
+  classifiers and estimated reference quantiles. No prompts are inputs.
+  Human answers from No Robots (Hugging Face H4) are CC BY-NC 4.0.
+  The selected generation and expert revision pairs use Zephyr-7B-beta
+  (MIT), Mistral-7B-Instruct-v0.1 and Mixtral-8x7B-Instruct-v0.1 (Apache
+  2.0), with expert edits under the terms described on the dataset card.
+  https://huggingface.co/datasets/toloka/beemo
+  https://huggingface.co/datasets/HuggingFaceH4/no_robots
+  https://creativecommons.org/licenses/by-nc/4.0/legalcode.en
+  https://huggingface.co/HuggingFaceH4/zephyr-7b-beta
+  https://huggingface.co/mistralai/Mistral-7B-Instruct-v0.1
+  https://huggingface.co/mistralai/Mixtral-8x7B-Instruct-v0.1
 
 * GRADTEX, elisabeth-pl-pl, CC BY 4.0. Derived from MAGE, Li et al.,
   Apache 2.0. The edited scenarios supply coarse ordinal targets.
