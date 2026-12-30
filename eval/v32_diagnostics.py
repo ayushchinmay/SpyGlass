@@ -60,14 +60,14 @@ def analyze():
             check(p['eligible']==b['eligible'],'eligibility')
             if not p['eligible']:continue
             level=r['level']
-            g=r['source']=='GRADTEX'
+            g=name=='test' and r['source']=='GRADTEX'
             groups=[]
             if g:
                 groups.append(('GRADTEX human','Light','Moderate','Generated')[level])
                 if level in [1,2]:groups.append('Assisted')
                 if r['scenario'] in OLDER:groups.append('Older GPT')
             if name=='style' and level:groups.append('Style')
-            if not level:
+            if name=='test' and not level:
                 groups.append('All human')
                 if r['register']=='prompt_response':groups.append('Human responses')
                 if r['source']=='BEEMO':groups.append('BEEMO')
@@ -91,8 +91,12 @@ def analyze():
                 paired[k].append((r.get('cluster') or r['group'],orig,fire))
     y,raw,shifted=np.transpose(calibration_rows)
     doc=read(REPORT/'v32-development.json')
-    check(count['Generated']['n']==report['models']['union']['matrix']['strict']['Generated']['eligible']['n'],
-          'coverage')
+    for name,totals in count.items():
+        cohort={'BEEMO':'BEEMO human','Human responses':'Prompt responses'}.get(name,name)
+        for key,column in [('local','previous'),('union','current')]:
+            ref=report['models'][key]['matrix']['strict'][cohort]['eligible']
+            check(totals['n']==ref['n'] and totals[column]==ref['fpr']['k']+ref['any_ai']['k'],
+                  'alert and denominator mismatch for '+name)
     record=dict(audit_sha256=sha(REPORT/'v32-audit.json'),cohorts=count,by_predicted_register=routes,
                 delta={k:difference(v) for k,v in paired.items()},screens_cpu_gpu=screens(),
                 raw_reliability=calibration(y,raw),strict_reliability=calibration(y,shifted),verification=verify(),

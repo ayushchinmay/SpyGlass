@@ -48,7 +48,8 @@ The [prior environment](V3_1_LOCAL.md) supplies the frozen checkpoints, source f
 .venv\Scripts\python.exe -B scripts/sg32_features.py test style screens
 .venv\Scripts\python.exe -B scripts/sg32_local.py --check-screens
 .venv\Scripts\python.exe -B -m eval.v32_audit
-.venv\Scripts\python.exe -B -m pytest -q tests
+.venv\Scripts\python.exe -B -m pytest -q tests --junitxml=data/sg32/pytest.xml
+.venv\Scripts\python.exe -B -m eval.v32_diagnostics
 ```
 
-The held-out jobs verify the freeze before scoring. The two unchanged 3.1 prediction streams are reused only after hash and order validation. The original Desklib and all SG-3C windows are scored afresh. The audit checks the union rule on every document and mode, verifies the earlier comparison rows and writes aggregate results. Exit code 1 with a completed audit means the detection gate is still closed. A traceback means execution failed.
+The held-out jobs verify the freeze before scoring. The two unchanged 3.1 prediction streams are reused only after hash and order validation. The original Desklib and all SG-3C windows are scored afresh. The audit checks the union rule on every document and mode, verifies the earlier comparison rows and writes aggregate results. Exit code 1 with a completed audit means the detection gate is still closed. A traceback means execution failed. The diagnostic command also checks the original [MAGE snapshot metadata](https://huggingface.co/api/datasets/yaful/MAGE/revision/342663f0a2b775455c023f5d36a1341ff0ec5402) saved as `data/sg32/mage-meta.json`. See the [full audit](V3_2_AUDIT.md) for the decision and remaining limitations.

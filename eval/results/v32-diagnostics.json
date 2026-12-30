@@ -1,0 +1,918 @@
+{
+  "audit_sha256": "8f161b362aa2b4a6758aed389cde1a44c446cfcbaa97fa5867d2936b3b32b48c",
+  "cohorts": {
+    "GRADTEX human": {
+      "n": 6202,
+      "previous": 192,
+      "current": 152,
+      "new_hits": 50,
+      "lost": 90,
+      "raw": 865,
+      "at_half_to_human": 416,
+      "high_to_human": 14,
+      "at_half_to_review": 297,
+      "both_at_half": 65,
+      "only_a_at_half": 96,
+      "only_b_at_half": 704,
+      "review": 347,
+      "human": 5703
+    },
+    "All human": {
+      "n": 12237,
+      "previous": 312,
+      "current": 249,
+      "new_hits": 87,
+      "lost": 150,
+      "raw": 1582,
+      "at_half_to_human": 897,
+      "high_to_human": 123,
+      "at_half_to_review": 436,
+      "both_at_half": 189,
+      "only_a_at_half": 344,
+      "only_b_at_half": 1049,
+      "review": 518,
+      "human": 11470
+    },
+    "Generated": {
+      "n": 3721,
+      "previous": 1729,
+      "current": 2663,
+      "new_hits": 1028,
+      "lost": 94,
+      "raw": 3651,
+      "at_half_to_human": 561,
+      "high_to_human": 405,
+      "at_half_to_review": 427,
+      "both_at_half": 3163,
+      "only_a_at_half": 372,
+      "only_b_at_half": 116,
+      "review": 427,
+      "human": 631
+    },
+    "Light": {
+      "n": 1482,
+      "previous": 346,
+      "current": 349,
+      "new_hits": 76,
+      "lost": 73,
+      "raw": 896,
+      "at_half_to_human": 288,
+      "high_to_human": 7,
+      "at_half_to_review": 259,
+      "both_at_half": 101,
+      "only_a_at_half": 23,
+      "only_b_at_half": 772,
+      "review": 273,
+      "human": 860
+    },
+    "Assisted": {
+      "n": 11942,
+      "previous": 7860,
+      "current": 8266,
+      "new_hits": 771,
+      "lost": 365,
+      "raw": 10364,
+      "at_half_to_human": 1069,
+      "high_to_human": 120,
+      "at_half_to_review": 1029,
+      "both_at_half": 5476,
+      "only_a_at_half": 150,
+      "only_b_at_half": 4738,
+      "review": 1086,
+      "human": 2590
+    },
+    "Older GPT": {
+      "n": 2484,
+      "previous": 514,
+      "current": 1509,
+      "new_hits": 1024,
+      "lost": 29,
+      "raw": 2423,
+      "at_half_to_human": 537,
+      "high_to_human": 398,
+      "at_half_to_review": 377,
+      "both_at_half": 2030,
+      "only_a_at_half": 370,
+      "only_b_at_half": 23,
+      "review": 377,
+      "human": 598
+    },
+    "Moderate": {
+      "n": 10460,
+      "previous": 7514,
+      "current": 7917,
+      "new_hits": 695,
+      "lost": 292,
+      "raw": 9468,
+      "at_half_to_human": 781,
+      "high_to_human": 113,
+      "at_half_to_review": 770,
+      "both_at_half": 5375,
+      "only_a_at_half": 127,
+      "only_b_at_half": 3966,
+      "review": 813,
+      "human": 1730
+    },
+    "Human responses": {
+      "n": 2236,
+      "previous": 24,
+      "current": 23,
+      "new_hits": 10,
+      "lost": 11,
+      "raw": 404,
+      "at_half_to_human": 353,
+      "high_to_human": 104,
+      "at_half_to_review": 28,
+      "both_at_half": 108,
+      "only_a_at_half": 204,
+      "only_b_at_half": 92,
+      "review": 29,
+      "human": 2184
+    },
+    "BEEMO": {
+      "n": 231,
+      "previous": 10,
+      "current": 8,
+      "new_hits": 2,
+      "lost": 4,
+      "raw": 50,
+      "at_half_to_human": 33,
+      "high_to_human": 6,
+      "at_half_to_review": 9,
+      "both_at_half": 15,
+      "only_a_at_half": 12,
+      "only_b_at_half": 23,
+      "review": 10,
+      "human": 213
+    },
+    "Style": {
+      "n": 181,
+      "previous": 166,
+      "current": 172,
+      "new_hits": 8,
+      "lost": 2,
+      "raw": 180,
+      "at_half_to_human": 1,
+      "high_to_human": 0,
+      "at_half_to_review": 7,
+      "both_at_half": 89,
+      "only_a_at_half": 0,
+      "only_b_at_half": 91,
+      "review": 7,
+      "human": 2
+    }
+  },
+  "by_predicted_register": {
+    "GRADTEX human / professional_writing": {
+      "n": 2536,
+      "previous": 130,
+      "current": 64,
+      "new_hits": 15,
+      "lost": 81,
+      "raw": 401,
+      "at_half_to_human": 178,
+      "high_to_human": 0,
+      "at_half_to_review": 159,
+      "both_at_half": 37,
+      "only_a_at_half": 29,
+      "only_b_at_half": 335,
+      "review": 159,
+      "human": 2313
+    },
+    "All human / professional_writing": {
+      "n": 3676,
+      "previous": 177,
+      "current": 83,
+      "new_hits": 24,
+      "lost": 118,
+      "raw": 525,
+      "at_half_to_human": 238,
+      "high_to_human": 0,
+      "at_half_to_review": 204,
+      "both_at_half": 49,
+      "only_a_at_half": 64,
+      "only_b_at_half": 412,
+      "review": 204,
+      "human": 3389
+    },
+    "GRADTEX human / prompt_response": {
+      "n": 2119,
+      "previous": 3,
+      "current": 0,
+      "new_hits": 0,
+      "lost": 3,
+      "raw": 249,
+      "at_half_to_human": 238,
+      "high_to_human": 14,
+      "at_half_to_review": 11,
+      "both_at_half": 18,
+      "only_a_at_half": 66,
+      "only_b_at_half": 165,
+      "review": 11,
+      "human": 2108
+    },
+    "All human / prompt_response": {
+      "n": 6421,
+      "previous": 22,
+      "current": 19,
+      "new_hits": 10,
+      "lost": 13,
+      "raw": 715,
+      "at_half_to_human": 659,
+      "high_to_human": 123,
+      "at_half_to_review": 37,
+      "both_at_half": 129,
+      "only_a_at_half": 278,
+      "only_b_at_half": 308,
+      "review": 37,
+      "human": 6365
+    },
+    "Generated / prompt_response": {
+      "n": 2582,
+      "previous": 640,
+      "current": 1566,
+      "new_hits": 1000,
+      "lost": 74,
+      "raw": 2529,
+      "at_half_to_human": 553,
+      "high_to_human": 405,
+      "at_half_to_review": 410,
+      "both_at_half": 2154,
+      "only_a_at_half": 348,
+      "only_b_at_half": 27,
+      "review": 410,
+      "human": 606
+    },
+    "GRADTEX human / narrative_prose": {
+      "n": 1547,
+      "previous": 59,
+      "current": 88,
+      "new_hits": 35,
+      "lost": 6,
+      "raw": 215,
+      "at_half_to_human": 0,
+      "high_to_human": 0,
+      "at_half_to_review": 127,
+      "both_at_half": 10,
+      "only_a_at_half": 1,
+      "only_b_at_half": 204,
+      "review": 177,
+      "human": 1282
+    },
+    "All human / narrative_prose": {
+      "n": 2140,
+      "previous": 113,
+      "current": 147,
+      "new_hits": 53,
+      "lost": 19,
+      "raw": 342,
+      "at_half_to_human": 0,
+      "high_to_human": 0,
+      "at_half_to_review": 195,
+      "both_at_half": 11,
+      "only_a_at_half": 2,
+      "only_b_at_half": 329,
+      "review": 277,
+      "human": 1716
+    },
+    "Light / professional_writing": {
+      "n": 615,
+      "previous": 188,
+      "current": 147,
+      "new_hits": 16,
+      "lost": 57,
+      "raw": 351,
+      "at_half_to_human": 76,
+      "high_to_human": 0,
+      "at_half_to_review": 128,
+      "both_at_half": 40,
+      "only_a_at_half": 16,
+      "only_b_at_half": 295,
+      "review": 128,
+      "human": 340
+    },
+    "Assisted / professional_writing": {
+      "n": 4512,
+      "previous": 3460,
+      "current": 3326,
+      "new_hits": 92,
+      "lost": 226,
+      "raw": 3940,
+      "at_half_to_human": 205,
+      "high_to_human": 0,
+      "at_half_to_review": 409,
+      "both_at_half": 2034,
+      "only_a_at_half": 61,
+      "only_b_at_half": 1845,
+      "review": 409,
+      "human": 777
+    },
+    "Older GPT / prompt_response": {
+      "n": 2297,
+      "previous": 374,
+      "current": 1351,
+      "new_hits": 996,
+      "lost": 19,
+      "raw": 2249,
+      "at_half_to_human": 530,
+      "high_to_human": 398,
+      "at_half_to_review": 368,
+      "both_at_half": 1885,
+      "only_a_at_half": 347,
+      "only_b_at_half": 17,
+      "review": 368,
+      "human": 578
+    },
+    "Moderate / narrative_prose": {
+      "n": 3474,
+      "previous": 2926,
+      "current": 3009,
+      "new_hits": 130,
+      "lost": 47,
+      "raw": 3176,
+      "at_half_to_human": 0,
+      "high_to_human": 0,
+      "at_half_to_review": 167,
+      "both_at_half": 1852,
+      "only_a_at_half": 21,
+      "only_b_at_half": 1303,
+      "review": 210,
+      "human": 255
+    },
+    "Assisted / narrative_prose": {
+      "n": 3866,
+      "previous": 3076,
+      "current": 3182,
+      "new_hits": 166,
+      "lost": 60,
+      "raw": 3435,
+      "at_half_to_human": 0,
+      "high_to_human": 0,
+      "at_half_to_review": 253,
+      "both_at_half": 1869,
+      "only_a_at_half": 22,
+      "only_b_at_half": 1544,
+      "review": 310,
+      "human": 374
+    },
+    "Moderate / prompt_response": {
+      "n": 3089,
+      "previous": 1316,
+      "current": 1729,
+      "new_hits": 489,
+      "lost": 76,
+      "raw": 2703,
+      "at_half_to_human": 652,
+      "high_to_human": 113,
+      "at_half_to_review": 322,
+      "both_at_half": 1529,
+      "only_a_at_half": 61,
+      "only_b_at_half": 1113,
+      "review": 322,
+      "human": 1038
+    },
+    "Assisted / prompt_response": {
+      "n": 3564,
+      "previous": 1324,
+      "current": 1758,
+      "new_hits": 513,
+      "lost": 79,
+      "raw": 2989,
+      "at_half_to_human": 864,
+      "high_to_human": 120,
+      "at_half_to_review": 367,
+      "both_at_half": 1573,
+      "only_a_at_half": 67,
+      "only_b_at_half": 1349,
+      "review": 367,
+      "human": 1439
+    },
+    "Human responses / prompt_response": {
+      "n": 2119,
+      "previous": 19,
+      "current": 16,
+      "new_hits": 7,
+      "lost": 10,
+      "raw": 388,
+      "at_half_to_human": 351,
+      "high_to_human": 104,
+      "at_half_to_review": 21,
+      "both_at_half": 107,
+      "only_a_at_half": 200,
+      "only_b_at_half": 81,
+      "review": 21,
+      "human": 2082
+    },
+    "Light / prompt_response": {
+      "n": 475,
+      "previous": 8,
+      "current": 29,
+      "new_hits": 24,
+      "lost": 3,
+      "raw": 286,
+      "at_half_to_human": 212,
+      "high_to_human": 7,
+      "at_half_to_review": 45,
+      "both_at_half": 44,
+      "only_a_at_half": 6,
+      "only_b_at_half": 236,
+      "review": 45,
+      "human": 401
+    },
+    "Moderate / professional_writing": {
+      "n": 3897,
+      "previous": 3272,
+      "current": 3179,
+      "new_hits": 76,
+      "lost": 169,
+      "raw": 3589,
+      "at_half_to_human": 129,
+      "high_to_human": 0,
+      "at_half_to_review": 281,
+      "both_at_half": 1994,
+      "only_a_at_half": 45,
+      "only_b_at_half": 1550,
+      "review": 281,
+      "human": 437
+    },
+    "Generated / narrative_prose": {
+      "n": 523,
+      "previous": 517,
+      "current": 514,
+      "new_hits": 5,
+      "lost": 8,
+      "raw": 520,
+      "at_half_to_human": 0,
+      "high_to_human": 0,
+      "at_half_to_review": 6,
+      "both_at_half": 465,
+      "only_a_at_half": 2,
+      "only_b_at_half": 53,
+      "review": 6,
+      "human": 3
+    },
+    "Generated / professional_writing": {
+      "n": 616,
+      "previous": 572,
+      "current": 583,
+      "new_hits": 23,
+      "lost": 12,
+      "raw": 602,
+      "at_half_to_human": 8,
+      "high_to_human": 0,
+      "at_half_to_review": 11,
+      "both_at_half": 544,
+      "only_a_at_half": 22,
+      "only_b_at_half": 36,
+      "review": 11,
+      "human": 22
+    },
+    "Light / narrative_prose": {
+      "n": 392,
+      "previous": 150,
+      "current": 173,
+      "new_hits": 36,
+      "lost": 13,
+      "raw": 259,
+      "at_half_to_human": 0,
+      "high_to_human": 0,
+      "at_half_to_review": 86,
+      "both_at_half": 17,
+      "only_a_at_half": 1,
+      "only_b_at_half": 241,
+      "review": 100,
+      "human": 119
+    },
+    "Older GPT / professional_writing": {
+      "n": 126,
+      "previous": 84,
+      "current": 97,
+      "new_hits": 23,
+      "lost": 10,
+      "raw": 113,
+      "at_half_to_human": 7,
+      "high_to_human": 0,
+      "at_half_to_review": 9,
+      "both_at_half": 87,
+      "only_a_at_half": 21,
+      "only_b_at_half": 5,
+      "review": 9,
+      "human": 20
+    },
+    "Older GPT / narrative_prose": {
+      "n": 61,
+      "previous": 56,
+      "current": 61,
+      "new_hits": 5,
+      "lost": 0,
+      "raw": 61,
+      "at_half_to_human": 0,
+      "high_to_human": 0,
+      "at_half_to_review": 0,
+      "both_at_half": 58,
+      "only_a_at_half": 2,
+      "only_b_at_half": 1,
+      "review": 0,
+      "human": 0
+    },
+    "Human responses / narrative_prose": {
+      "n": 54,
+      "previous": 5,
+      "current": 6,
+      "new_hits": 2,
+      "lost": 1,
+      "raw": 8,
+      "at_half_to_human": 0,
+      "high_to_human": 0,
+      "at_half_to_review": 2,
+      "both_at_half": 0,
+      "only_a_at_half": 1,
+      "only_b_at_half": 7,
+      "review": 3,
+      "human": 45
+    },
+    "Human responses / professional_writing": {
+      "n": 63,
+      "previous": 0,
+      "current": 1,
+      "new_hits": 1,
+      "lost": 0,
+      "raw": 8,
+      "at_half_to_human": 2,
+      "high_to_human": 0,
+      "at_half_to_review": 5,
+      "both_at_half": 1,
+      "only_a_at_half": 3,
+      "only_b_at_half": 4,
+      "review": 5,
+      "human": 57
+    },
+    "BEEMO / prompt_response": {
+      "n": 198,
+      "previous": 8,
+      "current": 6,
+      "new_hits": 2,
+      "lost": 4,
+      "raw": 45,
+      "at_half_to_human": 33,
+      "high_to_human": 6,
+      "at_half_to_review": 6,
+      "both_at_half": 14,
+      "only_a_at_half": 12,
+      "only_b_at_half": 19,
+      "review": 6,
+      "human": 186
+    },
+    "BEEMO / narrative_prose": {
+      "n": 19,
+      "previous": 2,
+      "current": 2,
+      "new_hits": 0,
+      "lost": 0,
+      "raw": 3,
+      "at_half_to_human": 0,
+      "high_to_human": 0,
+      "at_half_to_review": 1,
+      "both_at_half": 0,
+      "only_a_at_half": 0,
+      "only_b_at_half": 3,
+      "review": 2,
+      "human": 15
+    },
+    "BEEMO / professional_writing": {
+      "n": 14,
+      "previous": 0,
+      "current": 0,
+      "new_hits": 0,
+      "lost": 0,
+      "raw": 2,
+      "at_half_to_human": 0,
+      "high_to_human": 0,
+      "at_half_to_review": 2,
+      "both_at_half": 1,
+      "only_a_at_half": 0,
+      "only_b_at_half": 1,
+      "review": 2,
+      "human": 12
+    },
+    "Style / professional_writing": {
+      "n": 20,
+      "previous": 20,
+      "current": 20,
+      "new_hits": 0,
+      "lost": 0,
+      "raw": 20,
+      "at_half_to_human": 0,
+      "high_to_human": 0,
+      "at_half_to_review": 0,
+      "both_at_half": 2,
+      "only_a_at_half": 0,
+      "only_b_at_half": 18,
+      "review": 0,
+      "human": 0
+    },
+    "Style / prompt_response": {
+      "n": 40,
+      "previous": 26,
+      "current": 33,
+      "new_hits": 8,
+      "lost": 1,
+      "raw": 40,
+      "at_half_to_human": 1,
+      "high_to_human": 0,
+      "at_half_to_review": 6,
+      "both_at_half": 6,
+      "only_a_at_half": 0,
+      "only_b_at_half": 34,
+      "review": 6,
+      "human": 1
+    },
+    "Style / narrative_prose": {
+      "n": 121,
+      "previous": 120,
+      "current": 119,
+      "new_hits": 0,
+      "lost": 1,
+      "raw": 120,
+      "at_half_to_human": 0,
+      "high_to_human": 0,
+      "at_half_to_review": 1,
+      "both_at_half": 81,
+      "only_a_at_half": 0,
+      "only_b_at_half": 39,
+      "review": 1,
+      "human": 1
+    }
+  },
+  "delta": {
+    "GRADTEX human": {
+      "families": 6201,
+      "n": 6202,
+      "old": 192,
+      "new": 152,
+      "delta": -0.0064495324089003546,
+      "interval95": [
+        -0.009998387356877922,
+        -0.0029022895840051595
+      ]
+    },
+    "All human": {
+      "families": 10714,
+      "n": 12237,
+      "old": 312,
+      "new": 249,
+      "delta": -0.0051483206668301055,
+      "interval95": [
+        -0.007638825773361456,
+        -0.002615566542510839
+      ]
+    },
+    "Generated": {
+      "families": 3712,
+      "n": 3721,
+      "old": 1729,
+      "new": 2663,
+      "delta": 0.25100779360386993,
+      "interval95": [
+        0.23472374674356947,
+        0.2665589660743134
+      ]
+    },
+    "Light": {
+      "families": 1479,
+      "n": 1482,
+      "old": 346,
+      "new": 349,
+      "delta": 0.0020242914979757085,
+      "interval95": [
+        -0.013538119532034338,
+        0.01818273831431726
+      ]
+    },
+    "Assisted": {
+      "families": 11798,
+      "n": 11942,
+      "old": 7860,
+      "new": 8266,
+      "delta": 0.03399765533411489,
+      "interval95": [
+        0.02827359152441441,
+        0.039622413067436996
+      ]
+    },
+    "Older GPT": {
+      "families": 2484,
+      "n": 2484,
+      "old": 514,
+      "new": 1509,
+      "delta": 0.4005636070853462,
+      "interval95": [
+        0.38163244766505633,
+        0.4207024959742351
+      ]
+    },
+    "Moderate": {
+      "families": 10350,
+      "n": 10460,
+      "old": 7514,
+      "new": 7917,
+      "delta": 0.03852772466539197,
+      "interval95": [
+        0.03275360962556465,
+        0.04452098147780881
+      ]
+    },
+    "Human responses": {
+      "families": 1526,
+      "n": 2236,
+      "old": 24,
+      "new": 23,
+      "delta": -0.0004472271914132379,
+      "interval95": [
+        -0.0037600514391209015,
+        0.0031076232560241688
+      ]
+    },
+    "BEEMO": {
+      "families": 230,
+      "n": 231,
+      "old": 10,
+      "new": 8,
+      "delta": -0.008658008658008658,
+      "interval95": [
+        -0.030303030303030304,
+        0.008695652173913044
+      ]
+    },
+    "Style": {
+      "families": 181,
+      "n": 181,
+      "old": 166,
+      "new": 172,
+      "delta": 0.03314917127071823,
+      "interval95": [
+        0.0,
+        0.06629834254143646
+      ]
+    }
+  },
+  "screens_cpu_gpu": {
+    "cases": 5,
+    "comparisons": 15,
+    "changes": 0,
+    "mean_pp": 0.02818571610944112,
+    "max_pp": 0.1557631136480886
+  },
+  "raw_reliability": {
+    "n": 21865,
+    "base_rate": 0.7163503315801509,
+    "ece": 0.0291654124900959,
+    "brier": 0.08125385410341326,
+    "bins": [
+      {
+        "index": 0,
+        "n": 3058,
+        "mean_score": 0.03702459936882341,
+        "observed": 0.09417920209287116
+      },
+      {
+        "index": 1,
+        "n": 1369,
+        "mean_score": 0.14647353956392953,
+        "observed": 0.24324324324324326
+      },
+      {
+        "index": 2,
+        "n": 926,
+        "mean_score": 0.24773371731679428,
+        "observed": 0.3250539956803456
+      },
+      {
+        "index": 3,
+        "n": 868,
+        "mean_score": 0.3485803528937339,
+        "observed": 0.4043778801843318
+      },
+      {
+        "index": 4,
+        "n": 764,
+        "mean_score": 0.4477776166325266,
+        "observed": 0.4908376963350785
+      },
+      {
+        "index": 5,
+        "n": 697,
+        "mean_score": 0.5508878308759455,
+        "observed": 0.5968436154949784
+      },
+      {
+        "index": 6,
+        "n": 683,
+        "mean_score": 0.6512305958953988,
+        "observed": 0.6852122986822841
+      },
+      {
+        "index": 7,
+        "n": 783,
+        "mean_score": 0.7516191004649165,
+        "observed": 0.7931034482758621
+      },
+      {
+        "index": 8,
+        "n": 1061,
+        "mean_score": 0.8539570009531029,
+        "observed": 0.8755890669180019
+      },
+      {
+        "index": 9,
+        "n": 11656,
+        "mean_score": 0.9878309916716237,
+        "observed": 0.9935655456417296
+      }
+    ]
+  },
+  "strict_reliability": {
+    "n": 21865,
+    "base_rate": 0.7163503315801509,
+    "ece": 0.19471155459885714,
+    "brier": 0.1606099389784315,
+    "bins": [
+      {
+        "index": 0,
+        "n": 6451,
+        "mean_score": 0.026504483886228964,
+        "observed": 0.2638350643311115
+      },
+      {
+        "index": 1,
+        "n": 1493,
+        "mean_score": 0.145449153516439,
+        "observed": 0.5545880776959142
+      },
+      {
+        "index": 2,
+        "n": 980,
+        "mean_score": 0.2471182795415153,
+        "observed": 0.7051020408163265
+      },
+      {
+        "index": 3,
+        "n": 786,
+        "mean_score": 0.3487737002237982,
+        "observed": 0.7786259541984732
+      },
+      {
+        "index": 4,
+        "n": 692,
+        "mean_score": 0.44875255846154477,
+        "observed": 0.8179190751445087
+      },
+      {
+        "index": 5,
+        "n": 788,
+        "mean_score": 0.5510477207743569,
+        "observed": 0.8959390862944162
+      },
+      {
+        "index": 6,
+        "n": 816,
+        "mean_score": 0.651482464267919,
+        "observed": 0.9436274509803921
+      },
+      {
+        "index": 7,
+        "n": 997,
+        "mean_score": 0.7519671421269927,
+        "observed": 0.9628886659979939
+      },
+      {
+        "index": 8,
+        "n": 1504,
+        "mean_score": 0.854344092987641,
+        "observed": 0.9827127659574468
+      },
+      {
+        "index": 9,
+        "n": 7358,
+        "mean_score": 0.9771904026633682,
+        "observed": 0.9989127480293558
+      }
+    ]
+  },
+  "verification": {
+    "python": {
+      "tests": 114,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "xml_sha256": "9040a0f967abc8aff80124495c39df552259c1622e141ce3c5da980cd960d6fe"
+    },
+    "prior_declarations": "97f5f94eab69fdda77fad4778d19a637bce10b6bba5140c058fabc79cbb2d5fc",
+    "mage_revision": "342663f0a2b775455c023f5d36a1341ff0ec5402",
+    "mage_declaration": "apache-2.0",
+    "python_packages_added": 0,
+    "publication_authorized": false
+  },
+  "source_count": 9,
+  "new_local_bytes": 471791578
+}
