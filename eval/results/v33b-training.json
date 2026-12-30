@@ -1,0 +1,113 @@
+{
+  "sha256": "e12abd24cb9e0fd603d71047ff63eeffedec419fa2eca8aef2359595681f54e8",
+  "source": "bd2b653192e555ea15595569d72b1f7b82c5dc1ade2741b6f90673e31588e686",
+  "base": "f5f42feb1dadbe87b4bcbcc4dc21c78246e400caff366bda18ccadba7ab63802",
+  "fitted_casual": 771,
+  "spaced_hyphen": [
+    303,
+    371
+  ],
+  "seed": 33097,
+  "pool_max_change": 0.07445318251848221,
+  "pairs": {
+    "generated": 120,
+    "quality": 99,
+    "accepted": 99,
+    "hyphen": 8,
+    "veto": {
+      "vectors": 62667,
+      "candidates": 99,
+      "candidate_edges": 0,
+      "excluded_components": 0,
+      "cosine": 0.85,
+      "max_df": 0.02
+    },
+    "source": "bd2b653192e555ea15595569d72b1f7b82c5dc1ade2741b6f90673e31588e686",
+    "generator": "qwen3.5:4b",
+    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+    "mirrors": "84bfa11f620bab0c26eccb7f36f9a2cff2823bb3472b473a832a4e9cef1d59ab",
+    "gate": "b834361d024db8f60f2480db9d15478dda6897dc7ed252ea0a033e61d2d0d984"
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "auc": 0.9330923937078441,
+      "mae": 0.09510545536818876,
+      "rank": 0.9874326750448833
+    },
+    {
+      "epoch": 2,
+      "auc": 0.9340120255036741,
+      "mae": 0.092342087936494,
+      "rank": 0.9856373429084381
+    },
+    {
+      "epoch": 3,
+      "auc": 0.9364721869957036,
+      "mae": 0.08629872487762633,
+      "rank": 0.9820466786355476
+    },
+    {
+      "epoch": 4,
+      "auc": 0.9368910002020846,
+      "mae": 0.09074380247499643,
+      "rank": 0.9856373429084381
+    },
+    {
+      "epoch": 5,
+      "auc": 0.9372219504980362,
+      "mae": 0.08811758006663735,
+      "rank": 0.9874326750448833
+    },
+    {
+      "epoch": 6,
+      "auc": 0.9381620836396332,
+      "mae": 0.08951441775062716,
+      "rank": 0.9838420107719928
+    },
+    {
+      "epoch": 7,
+      "auc": 0.9383729546246644,
+      "mae": 0.08294413164912186,
+      "rank": 0.9874326750448833
+    },
+    {
+      "epoch": 8,
+      "auc": 0.9388210554678553,
+      "mae": 0.0828603596543171,
+      "rank": 0.9874326750448833
+    },
+    {
+      "epoch": 9,
+      "auc": 0.9392925864204943,
+      "mae": 0.08436798915896929,
+      "rank": 0.9874326750448833
+    },
+    {
+      "epoch": 10,
+      "auc": 0.9383553820425784,
+      "mae": 0.08894993154458698,
+      "rank": 0.9838420107719928
+    }
+  ],
+  "selected": 8,
+  "groups": {
+    "moderate": 1400,
+    "informal": 765,
+    "light": 3200,
+    "BEEMO": 240,
+    "OASST": 240,
+    "Re3": 90,
+    "mirror": 98
+  },
+  "windows": 22466,
+  "train_families": 5418,
+  "validation_pairs": 557,
+  "edit_targets": 4214,
+  "budget": {
+    "peak_gib": 0.43,
+    "free_gib": 14.16,
+    "rss_gib": 2.08
+  },
+  "script": "a19720c0eadf80b269370d2424bda3782f6fde80f16939ebd0a58e3f166e84d2"
+}

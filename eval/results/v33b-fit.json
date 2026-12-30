@@ -1,0 +1,94 @@
+{
+  "model_sha256": "c6a05bc9488cae48a7e063c3a87542994eefb99f1d05e3797c68db0121ff9eec",
+  "lineage": {
+    "data/sg32/model.json": "a20fde100a4f56fce3da970607c3071d81e698d649a52d2838e19485537d96e6",
+    "data/sg32/freeze.json": "6ddd57c1d168feff9720cfcb5d77dae3789278ade926a5bdb78fc27f5cf2c7fa",
+    "data/sg32/cal.npz": "d4395641d179015987eb6fb6538bc9ac752acd761443f165b2e02cedb0d507ef",
+    "data/sg32/development.jsonl": "238680aff95ea5fad1d1273e19c40fa3b3c5ca4d9e7c387d47b2c9e454b136e4",
+    "backend/detection/teacher33.py": "3e917a05782215c73311ccc9952f9414a82c66f16eca76390d799a00798f0b85",
+    "scripts/sg33_fit.py": "bcab7644a841ae0f35c2c0ef931272734eb02c95f65a80efe065c51eb3dc0474",
+    "data/sg33/b/reader.safetensors": "e12abd24cb9e0fd603d71047ff63eeffedec419fa2eca8aef2359595681f54e8",
+    "data/sg33/b/cal.npz": "b9b1d13066c179643de9470aa005fc9d7fb6555024ed4e9907410f9afb544591",
+    "data/sg33/b/training.json": "cc338873059364681dd220a99d41bb051dbefd6e699859a35ad89ad60033b2ea",
+    "data/sg33/b/pairs.json": "6c5dbe2a949ad837a08af84d9f75d2bb555fbba9a90333b1f9fd3e8949051fab",
+    "data/sg33/b/extra.json": "84bfa11f620bab0c26eccb7f36f9a2cff2823bb3472b473a832a4e9cef1d59ab",
+    "scripts/sg33_bfit.py": "968fe794cceac55c54be1618d135e3aa2c8bd9f6870dada60a0d4276dcf6888e",
+    "scripts/sg33_train.py": "a19720c0eadf80b269370d2424bda3782f6fde80f16939ebd0a58e3f166e84d2",
+    "scripts/sg33_mil.py": "288d74382d7e1e1a5b0fa4aff5620110a5226a1987486d0f84bdc974fb03e723",
+    "scripts/sg33_pairs.py": "89e0f84d9f91b3ec50d446f7644c6fdc94fb98af3e5e635fd1e4d8b6d90f5e2b",
+    "data/sg33/a/model.json": "cf841cb040ff03d1ccd1130ad13b6d452f2bf2ea72576c5d95b34415f8a9ff27",
+    "eval/results/v33a-audit.json": "b834361d024db8f60f2480db9d15478dda6897dc7ed252ea0a033e61d2d0d984"
+  },
+  "limits": [
+    0.031,
+    0.045,
+    0.043
+  ],
+  "counts": {
+    "control": [
+      [
+        7,
+        85,
+        3,
+        89,
+        2884
+      ],
+      [
+        2,
+        3,
+        1,
+        4,
+        108
+      ],
+      [
+        3,
+        7,
+        1,
+        9,
+        609
+      ]
+    ],
+    "recall": [
+      [
+        876,
+        79,
+        74,
+        881,
+        1174
+      ],
+      [
+        260,
+        344,
+        231,
+        373,
+        461
+      ],
+      [
+        5,
+        109,
+        4,
+        110,
+        236
+      ],
+      [
+        164,
+        383,
+        156,
+        391,
+        463
+      ],
+      [
+        10,
+        209,
+        10,
+        209,
+        219
+      ]
+    ],
+    "prompt_grid_ceiling": 15
+  },
+  "details": {
+    "frozen_a": "cf841cb040ff03d1ccd1130ad13b6d452f2bf2ea72576c5d95b34415f8a9ff27",
+    "oof_folds": 5
+  }
+}

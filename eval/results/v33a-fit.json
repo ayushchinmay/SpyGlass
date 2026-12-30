@@ -1,0 +1,144 @@
+{
+  "model_sha256": "cf841cb040ff03d1ccd1130ad13b6d452f2bf2ea72576c5d95b34415f8a9ff27",
+  "lineage": {
+    "data/sg32/model.json": "a20fde100a4f56fce3da970607c3071d81e698d649a52d2838e19485537d96e6",
+    "data/sg32/freeze.json": "6ddd57c1d168feff9720cfcb5d77dae3789278ade926a5bdb78fc27f5cf2c7fa",
+    "data/sg32/cal.npz": "d4395641d179015987eb6fb6538bc9ac752acd761443f165b2e02cedb0d507ef",
+    "data/sg32/development.jsonl": "238680aff95ea5fad1d1273e19c40fa3b3c5ca4d9e7c387d47b2c9e454b136e4",
+    "backend/detection/teacher33.py": "3e917a05782215c73311ccc9952f9414a82c66f16eca76390d799a00798f0b85",
+    "scripts/sg33_fit.py": "bcab7644a841ae0f35c2c0ef931272734eb02c95f65a80efe065c51eb3dc0474",
+    "data/sg30/strict/train.jsonl": "bd2b653192e555ea15595569d72b1f7b82c5dc1ade2741b6f90673e31588e686"
+  },
+  "limits": [
+    0.031,
+    0.045,
+    0.043
+  ],
+  "counts": {
+    "control": [
+      [
+        7,
+        86,
+        4,
+        89,
+        2884
+      ],
+      [
+        2,
+        3,
+        1,
+        4,
+        108
+      ],
+      [
+        3,
+        6,
+        1,
+        8,
+        609
+      ]
+    ],
+    "recall": [
+      [
+        876,
+        282,
+        274,
+        884,
+        1174
+      ],
+      [
+        260,
+        335,
+        230,
+        365,
+        461
+      ],
+      [
+        5,
+        82,
+        3,
+        84,
+        236
+      ],
+      [
+        164,
+        370,
+        157,
+        377,
+        463
+      ],
+      [
+        10,
+        200,
+        10,
+        200,
+        219
+      ]
+    ],
+    "prompt_grid_ceiling": 21
+  },
+  "details": {
+    "tail": [
+      [
+        [
+          0,
+          483
+        ],
+        [
+          0,
+          918
+        ],
+        [
+          37,
+          1316
+        ]
+      ],
+      [
+        [
+          0,
+          126
+        ],
+        [
+          0,
+          227
+        ],
+        [
+          13,
+          319
+        ]
+      ]
+    ],
+    "pilot": {
+      "tail": [
+        [
+          [
+            0,
+            483
+          ],
+          [
+            0,
+            918
+          ],
+          [
+            111,
+            1316
+          ]
+        ],
+        [
+          [
+            1,
+            126
+          ],
+          [
+            1,
+            227
+          ],
+          [
+            19,
+            319
+          ]
+        ]
+      ]
+    }
+  }
+}
