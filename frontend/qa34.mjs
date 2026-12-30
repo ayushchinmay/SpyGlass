@@ -19,7 +19,11 @@ try{
   const page=await context.newPage()
   page.setDefaultTimeout(18000)
   const errors=[]
-  page.on('dialog',dialog=>dialog.accept())
+  page.on('dialog',dialog=>{
+    if(dialog.type()==='confirm'&&dialog.message().startsWith('Replace this document?'))return dialog.accept()
+    errors.push('Unexpected '+dialog.type())
+    return dialog.dismiss()
+  })
   page.on('pageerror', e=>errors.push(e.message))
   await page.goto(url+'#results',{waitUntil:'domcontentloaded',timeout:60000})
   const dialog=page.locator('dialog.research34')
@@ -64,18 +68,50 @@ try{
       await btn('New').click()
       const input=page.getByLabel('Document text',{exact:true})
       assert.equal(await input.inputValue(),'')
+      assert.equal(await page.locator('.score-area').count(),0)
       await page.evaluate(text=>{const clipboardData=new DataTransfer();clipboardData.setData('text/plain',text);document.body.dispatchEvent(new ClipboardEvent('paste',{bubbles:true,cancelable:true,clipboardData}))},item.text)
       assert.equal((await input.inputValue())===item.text,true,'Paste did not exactly match the requested item')
       await btn('Analyze text').click()
       await page.locator('.score-area').waitFor()
       assert.equal(await page.locator('.score-area').getAttribute('data-mode'),'balanced')
+      assert.match(await page.locator('.score-area .detector-link').innerText(),/SG-2\.3/i)
       const verdict=await page.locator('.score-area h2').textContent()
       const signal=await page.locator('.score-gauge strong').textContent()
       records.push({id:item.id,verdict,signal})
     }
     if(!live){
       assert.ok(new Set(records.map(r=>r.signal)).size>1)
-      writeFileSync('eval/results/v34-browser-balanced.json',JSON.stringify({engine:'Quick scan, Balanced',offline:true,records},null,2)+'\n')
+      const draft='“We’re due at six,” she said. There’s no point in arguing about who took the last train. I’ll meet you at the station after work. '.repeat(5).trim()
+      const pairs=[]
+      for(const text of [draft,draft.replace(/[“”]/gu,'"').replace(/’/gu,"'")]){
+        await btn('New').click()
+        const input=page.getByLabel('Document text',{exact:true})
+        assert.equal(await input.inputValue(),'')
+        const area=page.locator('.score-area')
+        assert.equal(await area.count(),0)
+        await input.fill(text)
+        assert.equal(await input.inputValue(),text)
+        await btn('Analyze text').click()
+        await area.waitFor()
+        assert.match(await area.locator('.detector-link').innerText(),/SG-2\.3/i)
+        const data=[]
+        for(const mode of ['balanced','strict','conservative','balanced']){
+          await page.locator('.sensitivity-compact select').selectOption(mode)
+          await page.locator('.score-area[data-mode="'+mode+'"]').waitFor()
+          const meters=page.getByTestId('quick-evidence').locator('meter')
+          await meters.first().waitFor()
+          const scores=await meters.evaluateAll(nodes=>nodes.map(n=>n.value))
+          assert.equal(scores.length,3)
+          assert.equal(scores[0],Number(await area.getAttribute('data-binary')))
+          assert.ok(scores[0]>=scores[1]&&scores[1]>=scores[2])
+          data.push([await area.locator('h2').textContent(),scores])
+        }
+        assert.deepEqual(data[0],data.at(-1))
+        assert.equal(await input.inputValue(),text)
+        pairs.push(data)
+      }
+      assert.deepEqual(pairs[0],pairs[1])
+      writeFileSync('eval/results/quick-typography-browser.json',JSON.stringify({engine:'Quick scan, Balanced',offline:true,records},null,2)+'\n')
     }
     console.log('offline scans',records.length)
   }

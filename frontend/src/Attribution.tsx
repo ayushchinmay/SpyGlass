@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Download, Network, Trash2, Upload } from 'lucide-react'
-import { pct, standalone, type Report } from './api'
+import { pct, standalone, type Report, type Band } from './api'
 import { Disclosure } from './ui'
+import { maskSources } from './local/noise'
+import { features, personalBand } from './local/personal'
+import { usePersonal } from './PersonalFeedback'
 import { attribute, decodeAttribution, maxAttributionBytes } from './local/maa'
 
 const published = standalone && import.meta.env.VITE_PUBLISH_MAA === 'true'
@@ -10,7 +13,9 @@ const asset = new URL('optional-models/maa.bin', site)
 const cacheId = 'spyglass-attribution:' + site.href + ':maa1'
 const card = 'https://huggingface.co/datasets/ming9999/maabench'
 
-function FamilyAnalysis({ report }: { report: Report }) {
+export function FamilyAnalysis({ band, count, text, expanded=false }: {
+  band:Band; count:number; text:string; expanded?:boolean
+}) {
   const [selected, setSelected] = useState(false)
   const [consent, setConsent] = useState(false)
   const [available, setAvailable] = useState(false)
@@ -18,9 +23,7 @@ function FamilyAnalysis({ report }: { report: Report }) {
   const [error, setError] = useState('')
   const [result, setResult] = useState<ReturnType<typeof attribute>>()
   const picker = useRef<HTMLInputElement>(null)
-  const lines = report.lines.filter(line => !line.excluded)
-  const count = lines.reduce((n, line) => n + line.words, 0)
-  const eligible = count >= 100 && ['Moderately AI-Assisted', 'AI-Generated'].includes(report.band)
+  const eligible = count >= 100 && ['Moderately AI-Assisted', 'AI-Generated'].includes(band)
   const storage = globalThis.isSecureContext && !!globalThis.caches && !!crypto.subtle
   useEffect(() => {
     if (!storage) return
@@ -51,7 +54,7 @@ function FamilyAnalysis({ report }: { report: Report }) {
       const model = await decodeAttribution(data)
       if (file || !available) await cache.put(asset.href, new Response(data))
       setAvailable(true)
-      setResult(attribute(lines.map(line => line.text).join('\n'), model))
+      setResult(attribute(maskSources(text), model))
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not compare these model families.')
     } finally { setBusy(false) }
@@ -67,12 +70,13 @@ function FamilyAnalysis({ report }: { report: Report }) {
     } catch { setError('Could not remove the cached model from this browser.') }
   }
 
-  return <Disclosure title="Model family comparison" icon={Network}>
+  return <Disclosure title="Model family comparison" icon={Network} expanded={expanded}>
+    {expanded && <p><strong>{available?'MAA1 saved on this device':published?'Optional model · 2.63 MB download':'Optional model · Import maa.bin'}</strong><br/>{count.toLocaleString()} original words · {band}</p>}
     {!eligible ? <p>{count < 100 ? 'At least 100 original words are needed.' :
       'There is insufficient evidence for a family comparison.'} This tool runs only on moderate assistance or AI-generated alerts.</p> :
       !storage ? <p>Open SpyGlass in a secure browser with offline storage to compare families.</p> : <>
         <p>Compare patterns with GPT, Claude, Gemini, Mistral and Llama. A different model, human writing or mixed edits can resemble any of them.</p>
-        {report.band === 'Moderately AI-Assisted' && <p className="notice">This text may be edited. The comparison model was trained on complete model outputs. A match here is especially uncertain.</p>}
+        {band === 'Moderately AI-Assisted' && <p className="notice">This text may be edited. The comparison model was trained on complete model outputs. A match here is especially uncertain.</p>}
         <label className="grid gap-2">Comparison model
           <select className="max-w-full min-w-0" value={selected ? 'maa1' : 'off'} disabled={busy} onChange={e => {
             setSelected(e.target.value === 'maa1'); setConsent(false); setResult(undefined); setError('')
@@ -126,6 +130,10 @@ function FamilyAnalysis({ report }: { report: Report }) {
   </Disclosure>
 }
 
-export function Attribution({ report }: { report: Report }) {
-  return <FamilyAnalysis key={report.id} report={report} />
+export function Attribution({report,expanded=false}:{report:Report;expanded?:boolean}){
+  const adjusted=usePersonal(features(report))
+  const band=personalBand(report,adjusted.signal)
+  const lines=report.lines.filter(l=>!l.excluded)
+  return <FamilyAnalysis key={report.id+band} band={band} expanded={expanded}
+    count={lines.reduce((n,l)=>n+l.words,0)} text={lines.map(l=>l.text).join('\n')}/>
 }

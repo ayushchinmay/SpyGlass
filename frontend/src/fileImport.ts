@@ -2,10 +2,10 @@
  * Plain-text extraction for the static site. Only the requested page contents
  * or the main Word XML part are read. Nothing is inserted as markup.
  */
-const MAX_BYTES = 8 * 1024 * 1024
-const MAX_CHARS = 60_000
-const MAX_XML = 12 * 1024 * 1024
-const MAX_PAGES = 150
+import { BOOK_LIMIT as MAX_CHARS } from './local/bookPlan'
+const MAX_BYTES = 32 * 1024 * 1024
+const MAX_XML = 24 * 1024 * 1024
+const MAX_PAGES = 2000
 
 class ImportError extends Error {}
 
@@ -16,7 +16,7 @@ function decode(bytes: Uint8Array) {
 }
 
 function checkLength(size: number) {
-  if (size > MAX_CHARS) throw new ImportError('Use an excerpt of at most 60,000 characters.')
+  if (size > MAX_CHARS) throw new ImportError('Split this manuscript into volumes of up to 3,000,000 characters.')
 }
 
 async function docxText(bytes: Uint8Array) {
@@ -75,7 +75,7 @@ async function pdfText(bytes: Uint8Array) {
   })
   try {
     const doc = await task.promise
-    if (doc.numPages > MAX_PAGES) throw new ImportError('Use a PDF with at most 150 pages.')
+    if (doc.numPages > MAX_PAGES) throw new ImportError('Use a PDF with at most 2,000 pages.')
     const pages: string[] = []
     let units = 0
     for (let pageNumber = 1; pageNumber <= doc.numPages; pageNumber++) {
@@ -107,7 +107,7 @@ async function pdfText(bytes: Uint8Array) {
 }
 
 export async function importLocal(file: File): Promise<{ text: string; title: string }> {
-  if (file.size > MAX_BYTES) throw new ImportError('Choose a file up to 8 MiB.')
+  if (file.size > MAX_BYTES) throw new ImportError('Choose a file up to 32 MiB.')
   const extension = file.name.match(/\.(txt|md|docx|pdf)$/i)?.[1].toLowerCase()
   if (!extension) throw new ImportError('Use TXT, MD, DOCX or PDF.')
   try {
@@ -115,7 +115,7 @@ export async function importLocal(file: File): Promise<{ text: string; title: st
     const raw = extension === 'docx' ? await docxText(data) : extension === 'pdf' ? await pdfText(data) : decode(data)
     const text = raw.replace(/\r\n?/g, '\n')
     if (!text.trim() || text.includes('\0')) throw new ImportError('No readable text. Scanned PDFs need OCR first.')
-    checkLength(Array.from(text).length)
+    checkLength(text.length)
     return { text, title: file.name.slice(0, -(extension.length + 1)).slice(0, 150) || 'Untitled document' }
   } catch (err) {
     if (err instanceof ImportError) throw err

@@ -13,6 +13,7 @@ export function LicenseDetails() {
       <section className="form-block">
         <h3>Application and data</h3>
         <p>The SpyGlass source code is MIT. The bundled SG-2.3 detector and the optional MAA1 family classifier carry separate CC BY-NC 4.0 noncommercial terms. Keep the relevant credits and modification notices.</p>
+        <p>SpyGlass contributors trained MAA1 on MAABench by Minseok Ko, Hyunseok Lee, Woomin Song, Beomjun Kim, Jinwoo Shin and Kunwoong Kim (KAIST). The 2.63 MB model is a separate, opt-in download.</p>
         {import.meta.env.PROD && <nav aria-label="Licenses" className="license-links">
           {standalone && <a href="./LICENSE.txt" target="_blank" rel="noopener noreferrer">Application license</a>}
           <a href="./THIRD_PARTY_NOTICES.txt" target="_blank" rel="noopener noreferrer">Dashboard licenses and font notices</a>

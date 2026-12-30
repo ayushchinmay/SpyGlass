@@ -1,5 +1,5 @@
 import {
-  useEffect, useLayoutEffect, useRef, useState, memo,
+  useEffect, useLayoutEffect, useRef, useState, useMemo, memo,
   type DragEvent, type RefObject,
 } from 'react'
 import {
@@ -7,7 +7,9 @@ import {
   LoaderCircle, Plus, Redo2, RefreshCw, Save, ScanText, SlidersHorizontal,
   Sparkles, SpellCheck, Square, Undo2, Upload, WandSparkles, X, ZoomIn, ZoomOut,
 } from 'lucide-react'
-import { ACCEPT, LIMIT, api, count, errorText, normal, signalPct, stream, tone,
+import { words as scoredWords } from './local/detectorFeatures'
+import { BOOK_LIMIT } from './local/bookPlan'
+import { ACCEPT, api, count, errorText, normal, signalPct, stream, tone,
   type Config, type Doc, type Line, type Notify, type Report, type Span, type Synonyms } from './api'
 import { Busy, IconButton, Toggle } from './ui'
 import './thesaurus.css'
@@ -214,7 +216,7 @@ const Mirror = memo(function Mirror({ text, lines, selected, highlights, mirrorR
 export function Editor(props: {
   doc: Doc; setTitle: (val: string) => void; edit: (text: string, rescan?: boolean) => void
   isDirty: boolean; openDocument: (file?: File) => void; save: () => void
-  scan: () => void; cancel: () => void; scanning: boolean; report: Report | null
+  scan: () => void; cancel: () => void; bookMode:boolean; scanning: boolean; report: Report | null
   history: (dir: number) => void; canUndo: boolean; canRedo: boolean
   inspect: (i: number, focus?: boolean) => void; viewLine: () => void; active: number | null
   selection: Selection | null; select: (sel: Selection | null) => void
@@ -236,9 +238,9 @@ export function Editor(props: {
   const [overflow, setOverflow] = useState(false)
   const [hover, setHover] = useState<{ x: number; y: number; index: number } | null>(null)
   const lines = report?.lines
-  const words = report?.words ?? count(doc.text)
-  const characters = Array.from(doc.text).length
-  const over = characters > LIMIT
+  const words = useMemo(()=>report?.words ?? (props.bookMode?(doc.text.match(scoredWords)?.length??0):count(doc.text)),[doc.text,report,props.bookMode])
+  const characters = useMemo(()=>doc.text.length-(doc.text.match(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g)?.length??0),[doc.text])
+  const over = doc.text.length > BOOK_LIMIT
   const close = () => { if (selection?.show) select({ ...selection, show: false }) }
   const sync = () => {
     const el = editor.current
@@ -410,7 +412,7 @@ export function Editor(props: {
     </div>
     {selection?.show && <Thesaurus key={selection.start + ':' + selection.end} selection={selection}
       editor={editor}
-      word={doc.text.slice(selection.start, selection.end)} preceding={doc.text.slice(0, selection.start)}
+      word={doc.text.slice(selection.start, selection.end)} preceding={doc.text.slice(Math.max(0,selection.start-40), selection.start)}
       swap={(w, extra = 0) => props.replace({ ...selection, start: selection.start - extra }, w)}
       close={close} rewrite={() => { close(); props.paraphrase() }} humanize={() => { close(); props.humanize() }}
       config={props.config} profileId={props.profileId} />}
@@ -422,7 +424,7 @@ export function Editor(props: {
     </div> : <div className="legend advice"><SpellCheck />Select a word for synonyms or a passage to paraphrase.</div>}
     <div className="editor-foot">
       <div className={'counts' + (over ? ' error-text' : '') + (active != null ? ' line-selected' : '')}>
-        <span>{words.toLocaleString()} words</span><span>{characters.toLocaleString()}{over ? ' / 60,000' : ''} characters</span>
+        <span>{words.toLocaleString()} words</span><span>{characters.toLocaleString()}{over ? ' / 3,000,000' : ''} characters</span>
       </div>
       {active != null && lines?.[active] && <button className="text-btn view-line" onClick={props.viewLine}>
         Line {active + 1} · {lines[active].excluded ? 'Excluded' : signalPct(lines[active].score)} ↓
@@ -431,7 +433,7 @@ export function Editor(props: {
         aria-label="Scan context" title="Scan context" onClick={props.context}>{props.hasContext ? <SlidersHorizontal /> : <Plus />}<span>Context</span></button>
       <button className="btn primary analyze" disabled={!scanning && (!doc.text.trim() || over)}
         onClick={scanning ? props.cancel : props.scan} title={scanning ? 'Stop analysis' : 'Analyze text (Ctrl+Enter)'}>
-        {scanning ? <><Square />Stop</> : <><ScanText />Analyze text</>}
+        {scanning ? <><Square />Stop</> : <><ScanText />{props.bookMode?'Analyze book':'Analyze text'}</>}
       </button>
     </div>
     {dragging && <div className="drop-hint"><Upload />Drop to open in SpyGlass</div>}

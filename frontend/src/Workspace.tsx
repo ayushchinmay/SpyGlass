@@ -52,7 +52,7 @@ export function HistoryView({ revision, load, notify, hasText, save }: {
             {item.band ? <History /> : <FileText />}
             <span className="min-w-0"><b className="block truncate">{item.title}</b>
               <span className="small muted">{dateLabel(item.created_at)} · {item.words} words</span>
-              <span className="small accent block">{item.band ? signalPct(item.score) + ' · ' + item.band : 'Draft'}</span>
+              <span className="small accent block">{item.chapters ? 'Book report · '+item.chapters+' sections' : item.band ? signalPct(item.score) + ' · ' + item.band : 'Draft'}</span>
             </span>
           </button>
           <IconButton label="Delete saved copy" icon={Trash2} onClick={() => remove(item)} />

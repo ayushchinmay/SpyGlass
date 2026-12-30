@@ -1,5 +1,7 @@
 # SpyGlass against Pangram, GPTZero and ZeroGPT
 
+This report records 3.4.0. The [unreleased decision rule](V3_4_1_BALANCED.md) was replayed on the same inputs and removed after a [broader audit](QUICK_RELIABILITY.md).
+
 **Quick scan catches more AI at a substantial cost to human writers.** In the 299-document comparison, Quick Strict found 11 more raw AI drafts than Pangram did and falsely flagged 13 more human texts. SpyGlass 3.4 Local reduced those 13 false alerts to two, but found 40 fewer raw drafts than Pangram. Neither SpyGlass engine is ready to establish authorship.
 
 Quick Strict is labeled **Aggressive (higher false alerts)** in SpyGlass 3.4. **Balanced** is now the browser default. The tables use the original model outputs with no personal adjustments.

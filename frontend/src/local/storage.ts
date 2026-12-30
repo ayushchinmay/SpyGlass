@@ -1,4 +1,5 @@
 /** Private per-browser records. Keep them out of the service worker and network requests. */
+import { quickInput } from './noise'
 import type { SavedDoc, Profile, HistoryItem } from '../api'
 
 export type Fact={version?:string;score:number;features:number[];design:number[]}
@@ -52,7 +53,7 @@ export function summary(p:Portfolio):Profile{
   return data
 }
 export async function key(text:string){
-  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text.trim().toLowerCase().replace(/\s+/gu,' ')))
+  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(quickInput(text).trim().toLowerCase().replace(/\s+/gu,' ')))
   return [...new Uint8Array(digest)].map(v=>v.toString(16).padStart(2,'0')).join('')
 }
 export function documents(p:Portfolio,exclude?:string) {

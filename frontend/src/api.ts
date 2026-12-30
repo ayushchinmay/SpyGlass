@@ -12,6 +12,7 @@ export type Engine = {
   detail: string; raw?: number | null
 }
 export type Report = {
+  quickEvidence?: { substantial:number; generation:number }
   sensitivity?: import('./local/pairedCore').Mode
   provisional?:boolean
   extent?:number
@@ -37,10 +38,11 @@ export type Model = {
 }
 export type Status = { models: Model[]; offline: boolean; version: string }
 export type HistoryItem = {
+  chapters?:number
   id: string; title: string; words: number; score: number | null
   band: Band | null; created_at: string; profile_id: string | null
 }
-export type SavedDoc = { id: string; title: string; text: string; profile_id: string | null; result: Report | null }
+export type SavedDoc = { id: string; title: string; text: string; profile_id: string | null; result: Report | null; book?: import('./local/bookPlan').BookReport }
 export type Suggestion = Span & { original: string; replacement: string | null; reason: string; category: string }
 export type Options = { contractions: boolean; casual: boolean; region: 'US' | 'UK' | 'keep'; relaxed: boolean }
 export type Synonyms = {
@@ -52,7 +54,7 @@ export type Provider = 'ollama' | 'llamacpp' | 'rules'
 export type Config = { provider: Provider; model: string; port: number; engines: string[]; history: boolean }
 export type Doc = { title: string; text: string; example?: boolean }
 export type Notify = (message: string, error?: boolean) => void
-export type Panel = 'overview' | 'lines' | 'humanize' | 'paraphrase' | 'history'
+export type Panel = 'overview' | 'lines' | 'fingerprint' | 'humanize' | 'paraphrase' | 'history'
 export type StreamMessage =
   | { type: 'engine'; engine: Engine } | { type: 'progress'; message: string }
   | { type: 'result'; result: Report } | { type: 'error'; message: string }
@@ -119,10 +121,7 @@ export async function stream(
 }
 
 export async function readFile(file: File) {
-  if (standalone) return (await import('./fileImport')).importLocal(file)
-  const body = new FormData()
-  body.append('file', file)
-  return api<{ title: string; text: string }>('import', body)
+  return (await import('./fileImport')).importLocal(file)
 }
 
 export const pct = (v: number | null, decimals = 0) => v == null ? '—' : (v * 100).toFixed(decimals) + '%'
@@ -151,7 +150,7 @@ export function tone(band: Band | undefined) {
     default: return 'neutral'
   }
 }
-export const LIMIT = 60_000
+export { SCAN_LIMIT as LIMIT } from './local/bookPlan'
 export const ACCEPT = '.txt,.md,.docx,.pdf'
 export const defaultConfig: Config = {
   provider: standalone ? 'rules' : 'ollama', port: 11434, model: 'qwen3.5:4b', engines: [], history: false,

@@ -4,7 +4,9 @@
 
 ## Try it
 
-1. Analyze at least 100 words of original English prose. An **AI-Generated** or **Moderately AI-Assisted** verdict unlocks **Overview → Model family comparison**. Excluded context stays out of the comparison.
+The **Fingerprint** tab is always visible between Lines (or Passages) and Humanize. For a manuscript, choose an eligible passage in the selector or use **AI fingerprinting** beneath that passage. The comparison uses that passage alone. A family estimate for one paragraph cannot establish which tools were used elsewhere in a book.
+
+1. Analyze at least 100 words of original English prose. An **AI-Generated** or **Moderately AI-Assisted** verdict unlocks comparison in **Fingerprint**. Excluded context stays out of the comparison.
 2. Choose **SpyGlass MAA1 · Non-Commercial Research**, read the terms and confirm noncommercial use. Choose **Download & compare** to fetch about 2.63 MB. To work entirely offline, import the separately downloaded [maa.bin](https://github.com/ayushchinmay/SpyGlass/releases/download/v2.2.0/maa.bin) through the same menu.
 3. Review the leading family and runner-up. An ambiguous result says **No clear family match**. Select **Remove family model** to clear these weights from browser storage. The detector and local history are separate.
 

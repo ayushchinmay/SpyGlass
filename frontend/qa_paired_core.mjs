@@ -22,6 +22,21 @@ for(const [score,extent,verdict] of [[.399,.05,'Lightly AI-Assisted'],[.885,.64,
   assert.equal(r.band,verdict)
   assert.equal(r.involvement,score)
 }
+// Changing the review mode must use the original result, even across round trips.
+const medium={lines:[{words:160}],score:.7,involvement:.3,intensity:.5,span_fraction:.42,
+  band:'Inconclusive',confidence:'Low',disagreement:.12,thresholds:{'0.05':.90,'0.02':.93},
+  engines:['words','characters','structure'].map((id,i)=>({id,score:.6,contribution:i===0?-.1:.3}))}
+for(const words of [159,160,300]){
+  const r={...medium,lines:[{words}]}
+  const original=instantMode(r,'balanced')
+  assert.equal(original.band,'Inconclusive')
+  assert.equal(original.score,r.score)
+  assert.equal(original.involvement,r.involvement)
+  assert.deepEqual(instantMode(instantMode(original,'strict'),'balanced'),original)
+}
+const high={...medium,score:.96,band:'Moderately AI-Assisted'}
+assert.equal(instantMode(high,'balanced').band,high.band)
+assert.equal(instantMode({...high,score:.91},'balanced').band,'Inconclusive')
 const block='test '.repeat(65).trim()
 assert.deepEqual(paragraphs(block+'\n\nHeading'),[])
 assert.deepEqual(paragraphs('Heading\n\n'+block+'\r\n\r\n'+block+'\n\nEnd.').map(x=>x.words),[66,66])

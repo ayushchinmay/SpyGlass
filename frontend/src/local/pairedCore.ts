@@ -21,6 +21,8 @@ export function alertBand(score:number,extent:number,generated:boolean):Band {
   return score>=.35?'Lightly AI-Assisted':'Human Written'
 }
 const countWords=(r:Report)=>r.lines.reduce((n,l)=>n+(l.excluded?0:l.words),0)
+export const balancedCut=(r:Report)=>(r.thresholds['0.05']+r.thresholds['0.02'])/2
+
 export function instantMode(r:Report,mode:Mode):Report {
   const base=r.instantBase??{band:r.band,involvement:r.involvement??null,confidence:r.confidence}
   const n=countWords(r)
@@ -28,7 +30,7 @@ export function instantMode(r:Report,mode:Mode):Report {
   const eligible=base.involvement!=null
   const extent=base.involvement??r.intensity
   const high=alertBand(r.score,extent,r.intensity>=.70)
-  const cutoff=mode==='balanced'?(r.thresholds['0.05']+r.thresholds['0.02'])/2:r.thresholds['0.02']
+  const cutoff=mode==='balanced'?balancedCut(r):r.thresholds['0.02']
   const band=mode==='strict' && (eligible||provisional)
     ? provisional && high==='Human Written' ? 'Inconclusive' : high
     : eligible && r.score<=cutoff && base.band!=='Human Written' ? 'Inconclusive' : base.band

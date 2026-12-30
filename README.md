@@ -1,6 +1,6 @@
 # SpyGlass
 
-[**Open SpyGlass**](https://ayushchinmay.github.io/SpyGlass/) · [Download for offline use](https://github.com/ayushchinmay/SpyGlass/releases/download/v3.4.0/SpyGlass-3.4-offline.zip) · [UI gallery](docs/GALLERY.md) · [3.4 results](https://ayushchinmay.github.io/SpyGlass/#results) | [Audit](docs/V3_4_AUDIT.md)
+[**Open SpyGlass**](https://ayushchinmay.github.io/SpyGlass/) · [Download 3.4.0 for offline use](https://github.com/ayushchinmay/SpyGlass/releases/download/v3.4.0/SpyGlass-3.4-offline.zip) · [UI gallery](docs/GALLERY.md) · [3.4 results](https://ayushchinmay.github.io/SpyGlass/#results) | [Audit](docs/V3_4_AUDIT.md)
 
 SpyGlass is a private, offline screening and rewriting studio for English prose. **Results are statistical estimates and can be wrong. Do not use as definitive proof of authorship.** Paste a draft, see which sentences drew the detector's attention, inspect the evidence and try a revision. The default tools run in the browser. There is no account, API key or inference server to set up.
 
@@ -8,7 +8,9 @@ SpyGlass is a private, offline screening and rewriting studio for English prose.
 
 **Balanced** is the new browser default. It favors fewer false alerts and can miss subtle edits. A saved sensitivity choice is preserved. **Aggressive (higher false alerts)** is the former Quick Strict mode. The third option is Conservative. [Read the release notes and license notices](https://github.com/ayushchinmay/SpyGlass/releases/tag/v3.4.0).
 
-In a [matched comparison with Pangram, GPTZero and ZeroGPT](docs/V3_4_COMPARISON.md), Balanced flagged 0 of 71 human passages and caught 54 of 144 raw AI drafts. Aggressive flagged 13 of 71 human passages and caught 129 of 144 raw AI drafts. Zero observed errors in a small sample does not establish a zero error rate. These figures use the original settings without personal feedback.
+**Browser reliability update.** The [3,095-passage audit](docs/QUICK_RELIABILITY.md) compares the original 3.4.0 release, two rejected decision rules and the current formatting fix. The new scoring copy treats curly and straight quotes consistently across all three Quick modes. The editor preserves the original text. Human alerts rose from 6 to 11 of 1,180 while exact matches across the four categories fell from 1,216 to 1,209.
+
+In the original 3.4.0 [matched comparison with Pangram, GPTZero and ZeroGPT](docs/V3_4_COMPARISON.md), Balanced flagged 0 of 71 human passages and caught 54 of 144 raw AI drafts. Aggressive flagged 13 of 71 human passages and caught 129 of 144 raw AI drafts. Zero observed errors in a small sample does not establish a zero error rate. These figures use the original settings without personal feedback.
 
 ### Local Feedback
 
@@ -54,6 +56,8 @@ See the [plan and data gaps](docs/V3_PLAN.md), [training and scoring steps](scri
 
 ## What you can do
 
+**Books and fingerprinting on GitHub Pages** · Paste or import a manuscript and choose **Analyze book**. The [book report](docs/BOOKS.md) shows independent passage scores, chapter averages, peaks and a map in reading order. Use **Fingerprint** to compare one eligible document or book passage with five model families. The original 3.4.0 ZIP predates book analysis and has the comparison under **Overview → Model family comparison**.
+
 | Tool | How to use it |
 |---|---|
 | Sentence analysis | Browse individual scores, confidence, highlights and rhythm. Inspect which patterns pushed the prediction in either direction. |
@@ -61,7 +65,7 @@ See the [plan and data gaps](docs/V3_PLAN.md), [training and scoring steps](scri
 | Thesaurus | Select a word for a floating list of quick synonyms. Use More for additional senses or select a phrase. Check the sense before replacing it. |
 | Paraphrase | Compare Creative, Concise, Technical, Academic and Conversational revisions side by side. Review changed numbers, quotations and names before accepting. |
 | Profiles and history | Save a draft or add verified examples to a local author profile. Inspect changes and roll back feedback. A style match is only a comparison to the supplied samples. |
-| Model authorship attribution | On a moderate or generated alert with at least 100 original words, expand **Model family comparison**. The optional [MAA1 classifier](docs/ATTRIBUTION.md) compares GPT, Claude, Gemini, Mistral and Llama and can decline to give a match. |
+| Model authorship attribution | On a moderate or generated alert with at least 100 original words, open **Fingerprint** and choose a comparison model. The optional [MAA1 classifier](docs/ATTRIBUTION.md) compares GPT, Claude, Gemini, Mistral and Llama and can decline to give a match. |
 
 [![Side-by-side revision and full-document rescan](docs/gallery/rewrite.png)](docs/GALLERY.md)
 

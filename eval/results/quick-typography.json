@@ -1,0 +1,60 @@
+{
+  "selection": "df8b7d8333c9c7599c706356936e500688b36121bc2769682ff450a2daf579e8",
+  "stamp": {
+    "model": "d0a341b8f7b401e5d42e1e09f58f4ef8d6e051e737d316b0535b783801586141",
+    "code": "0b1e0f0e5ac272e33ae7124c29e7166db8c24ce154868dc4c4898b7c9411b6e8",
+    "protocol": "2789aada2c983163a3634909656ad7e8ab2a14302ea8139aa417cd046a855a71"
+  },
+  "pairs": 557,
+  "changed": {
+    "balanced": {
+      "before": 111,
+      "after": 0
+    },
+    "strict": {
+      "before": 118,
+      "after": 0
+    },
+    "conservative": {
+      "before": 103,
+      "after": 0
+    }
+  },
+  "labels": [
+    "Human Written",
+    "Lightly AI-Assisted",
+    "Moderately AI-Assisted",
+    "AI-Generated",
+    "Inconclusive"
+  ],
+  "totals": {
+    "0": [
+      1021,
+      1,
+      10,
+      0,
+      148
+    ],
+    "1": [
+      195,
+      19,
+      27,
+      1,
+      135
+    ],
+    "2": [
+      233,
+      11,
+      111,
+      10,
+      235
+    ],
+    "3": [
+      319,
+      6,
+      253,
+      58,
+      302
+    ]
+  }
+}

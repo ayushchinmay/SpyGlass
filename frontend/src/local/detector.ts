@@ -1,5 +1,6 @@
 /** Offline browser counterpart to detection/stats.py, localize.py and scan.py. */
 import type { Band, Engine, Line, Report, Span, Tier } from '../api'
+import { factVersion, plainQuotes, quickInput } from './noise'
 import { dimension, fingerprint, mean, normalize, project, spans, supported, words } from './detectorFeatures'
 
 type Thresholds = Record<string, number>
@@ -131,8 +132,13 @@ function predict(text: string, cfg: Model) {
 
 export async function example(text: string) {
   const cfg = await model()
-  const { ps, features, design } = predict(text, cfg)
-  return { version: cfg.version, score: ps[0], features, design }
+  const { ps, features, design } = predict(quickInput(text), cfg)
+  return { version: factVersion, score: ps[0], features, design }
+}
+
+// Document-only reference pass for the offline audit. Skips sentence localization.
+export async function referenceScores(masked: string) {
+  return predict(masked, await model()).ps
 }
 
 type Prediction = ReturnType<typeof predict>
@@ -266,6 +272,17 @@ function localize(text: string, p: number, n: number, cfg: Model) {
   return { estimate: sigmoid(parts.reduce((s, v) => s + v, 0) + cfg.line.offset * damping), parts }
 }
 
+// The router masks links first. Normalize quotes only on the scoring copy.
+export async function detectQuick(text: string, context = '', profile?: DetectorProfile | null): Promise<Report> {
+  const input=plainQuotes(text)
+  const result=await detect(input,plainQuotes(context),profile)
+  if(input!==text){
+    for(const line of result.lines)line.text=text.slice(line.start,line.end)
+  }
+  return result
+}
+
+// Core for already preprocessed inputs and the historical replay.
 export async function detect(text: string, context = '', profile?: DetectorProfile | null): Promise<Report> {
   const start = performance.now()
   const cfg = await model()
@@ -372,6 +389,7 @@ export async function detect(text: string, context = '', profile?: DetectorProfi
   const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), v => v.toString(16).padStart(2, '0')).join('')
   return {
     id, score, intensity, involvement, span_fraction: enough?support:null, band: decision, confidence: tier(count, doc.disagreement, decision),
+    quickEvidence: enough ? { substantial: doc.ps[1], generation: doc.ps[2] } : undefined,
     calibrated: count >= 80 && !unsupported && !profile, words: text.match(words)?.length ?? 0,
     lines, engines, warnings, elapsed_ms: Math.round((performance.now() - start) * 10) / 10,
     voice_match: doc.match, disagreement: doc.disagreement, intercept: doc.intercept,

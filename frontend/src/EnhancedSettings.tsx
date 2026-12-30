@@ -21,7 +21,7 @@ export function Sensitivity({compact=false}:{compact?:boolean}){
         onClick={()=>setSensitivity(key)}>{modeName[key]}</button>)}
     </div>
     <p>{value==='strict'?'Formerly Quick Strict. Flags weaker signals and can mislabel human writing.':
-      value==='balanced'?'Default. Requires stronger evidence and may leave subtle edits inconclusive.':
+      value==='balanced'?'Default. Fewer false alerts than Aggressive. Can miss generated text and subtle edits.':
       'Requires the strongest evidence. More AI edits may go undetected.'}
       {' '}Use results for review only. They cannot prove who wrote a passage.</p>
   </section>

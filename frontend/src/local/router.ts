@@ -5,7 +5,8 @@ import { enhance } from './neural'
 import { pairedScan } from './paired'
 import { instantMode } from './pairedCore'
 import { sensitivity } from './sensitivity'
-import { maskSources } from './noise'
+import { factVersion, maskSources } from './noise'
+import { BOOK_LIMIT, type BookReport } from './bookPlan'
 import { compare, flaggedLines, preservationIssues } from './editingEvidence'
 import { suggest,lookup,ruleRewrite,humanizeSelection,type Voice } from './editing'
 import { get,all,drop,saveDoc,saveProfile,key,documents,summary,type History,type Portfolio,type Sample,type Fact } from './storage'
@@ -18,7 +19,7 @@ if(import.meta.env.PROD && 'serviceWorker' in navigator){
     .catch(()=>console.warn('Offline caching is unavailable in this browser.'))
 }
 type Payload = {
-  skipPaired?:boolean
+  skipPaired?:boolean;book?:BookReport
   text:string; context?:string; profile_id?:string|null; save?:boolean; title?:string; options:Options
   label:Sample['label']|'skip';scope?:Sample['scope'];tag?:string;style:Style;phrase?:boolean;provider:Provider
   model:string; port:number; enhance?:boolean; whole?:boolean; humanize?:boolean
@@ -53,13 +54,18 @@ function task<T>(op:string,text:string,context='',docs: Sample[]=[],signal?:Abor
     worker!.postMessage({id,op,text,context,docs:docs.map(({key,label,fact})=>({key,label,fact})),base:root.href})
   })
 }
+export async function bookReferences(id:string,text:string){
+  // Exclude the current book. Never copy the underlying profile texts to the worker.
+  return documents(await portfolio(id),await key(text)).map(({key,label,fact})=>({key,label,fact}))
+}
 async function portfolio(id:string){
   const profile=await get<Portfolio>('profiles',id)
   if(!profile) throw Error('That profile was deleted. Choose another profile.')
   // Older reference features use a different structure transform. Recompute
   // locally on read and persist on the next explicit profile change.
   for (const sample of profile.events) {
-    if (sample.scope==='document' && sample.fact?.version!=='SG-2.3') {
+    if (sample.scope==='document' && sample.fact?.version!==factVersion) {
+      sample.key=await key(sample.text)
       sample.fact=await task<Fact>('example',sample.text)
     }
   }
@@ -131,10 +137,10 @@ async function change(id:string,action:string,data:Payload,signal?:AbortSignal){
   return summary(p)
 }
 async function retain(data:Payload,result:Report|null){
-  check(data.text)
-  const id=result?.id??crypto.randomUUID()
+  if(!data.text.trim() || data.text.length>BOOK_LIMIT)throw Error('Save a document of up to 3,000,000 characters.')
+  const id=result?.id??data.book?.id??crypto.randomUUID()
   await saveDoc({id,title:data.title?.trim()||data.text.trim().split('\n')[0].slice(0,70),
-    text:data.text,profile_id:data.profile_id??null,result,words:result?.words??data.text.trim().split(/\s+/u).length,
+    text:data.text,profile_id:data.profile_id??null,result,book:data.book,words:result?.words??data.text.trim().split(/\s+/u).length,
     score:result?.involvement??null,band:result?.band??null,created_at:stamp()})
   return {id}
 }
@@ -174,7 +180,7 @@ export async function localRequest(path:string,payload?:unknown,signal?:AbortSig
       return doc
     }
     const rows=await all<History>('history')
-    return {items:rows.map(({id,title,words,band,score,created_at,profile_id})=>({id,title,words,band,score,created_at,profile_id}))
+    return {items:rows.map(({id,title,words,band,score,created_at,profile_id,book})=>({id,title,words,band,score,created_at,profile_id,chapters:book?.sections.length}))
       .sort((a,b)=>b.created_at.localeCompare(a.created_at))}
   }
   if(section==='profiles'){

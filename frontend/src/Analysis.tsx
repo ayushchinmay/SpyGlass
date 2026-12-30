@@ -12,7 +12,7 @@ import {
 import { Badge, Disclosure, IconButton, Toggle } from './ui'
 import { Attribution } from './Attribution'
 import { setRegister } from './local/paired'
-import { recalibrate, classify, policyScores, registers, type RegisterChoice } from './local/pairedCore'
+import { balancedCut, recalibrate, classify, policyScores, registers, type RegisterChoice } from './local/pairedCore'
 import { RatingBar, usePersonal } from './PersonalFeedback'
 import { features, personalBand } from './local/personal'
 import { modeName } from './local/sensitivity'
@@ -57,7 +57,7 @@ function Ring({ score, band, legacy, strict }: { score: number | null; band: Ban
       <path d={path(1)} fill="var(--track)" />
       <path className="meter" d={path(score??0)} fill="var(--swatch)" />
     </svg>
-    <div><strong>{score===null?'—':<>{signalPct(score).slice(0, -1)}<span>%</span></>}</strong><small>{legacy?'AI signal':strict?'Review score':'AI involvement'}</small></div>
+    <div><strong>{score===null?'—':<>{signalPct(score).slice(0, -1)}<span>%</span></>}</strong><small>{legacy?'AI signal':strict?'Review score':'Edit extent'}</small></div>
   </div>
 }
 
@@ -153,6 +153,19 @@ function RegisterPicker({ report, updateReport }: { report: Report; updateReport
   </div>
 }
 
+function QuickEvidence({report}:{report:Report}){
+  if(!report.quickEvidence)return null
+  const {substantial,generation}=report.quickEvidence
+  return <>
+    <div className="class-probs" data-testid="quick-evidence">
+      {Object.entries({'Any AI help':report.score,'Substantial edits or generation':substantial,'Generation':generation})
+        .map(([label,value])=><div key={label}><span>{label}</span>
+          <meter min={0} max={1} value={value} aria-label={label}/><b>{signalPct(value,1)}</b></div>)}
+    </div>
+    <p>These overlapping signals share evidence. Their average gives the edit intensity ({decimal(report.intensity)}). They are measured before personal feedback and can underestimate fully generated drafts.</p>
+  </>
+}
+
 function PairedEvidence({ report }: { report:Report }) {
   const p = report.paired!
   const curve = p.curves[p.register]
@@ -191,17 +204,21 @@ function SecondOpinionResult({ report }: { report:Report }) {
   </div>
 }
 
-export function Overview({ report, updateReport, inspect, active, settings, feedback, guide }: {
+export function Overview({ report, updateReport, inspect, active, settings, feedback, guide, bookScan }: {
   updateReport: (next: Report) => void
   report: Report; inspect: (i: number) => void; active: number | null
-  settings: () => void; feedback: React.ReactNode; guide: () => void
+  settings: () => void; feedback: React.ReactNode; guide: () => void; bookScan:()=>void
 }) {
-  const { score, engines, warnings, voice_match, conformal, ranks } = report
+  const { score, engines, voice_match, conformal, ranks } = report
   const x=features(report)
   const adjusted=usePersonal(x)
   const eligible=report.involvement!=null && !report.provisional
   const band=eligible?personalBand(report,adjusted.signal):report.band
-  const confidence=band===report.band?report.confidence:'Low'
+  const warnings=report.warnings.filter(w=>band==='Inconclusive'||!w.startsWith('The evidence is too mixed'))
+  const quickBalanced=eligible && !report.paired && report.sensitivity==='balanced'
+  const shortLines=report.lines.filter(l=>!l.excluded && l.words>0)
+  const verseLike=eligible && shortLines.length>=12 && shortLines.filter(l=>l.words<=9).length>=.8*shortLines.length
+  const confidence=band===report.band && !verseLike?report.confidence:'Low'
   const { paired } = report
   const baseEngines = engines.filter(e => e.id !== 'desklib')
   const max = Math.max(...baseEngines.map(e => Math.abs(e.contribution)))
@@ -230,7 +247,9 @@ export function Overview({ report, updateReport, inspect, active, settings, feed
       <div title={paired ? 'Absolute gap between neural and statistical AI signals.' : 'Variation between engine estimates. Higher values indicate less agreement.'}>
         <span>Disagreement</span><strong>{pct(report.disagreement, 1)}</strong>
       </div>
-      {report.extent!=null && <div><span>Involvement</span><strong>{signalPct(report.extent,1)}</strong></div>}
+      {report.extent!=null && (paired||report.sensitivity==='strict'
+        ? <div><span>Involvement</span><strong>{signalPct(report.extent,1)}</strong></div>
+        : <div title="Strength of writing patterns associated with AI use"><span>AI signal</span><strong>{signalPct(adjusted.signal,1)}</strong></div>)}
       {voice_match != null && <div title="Style similarity to your human references"><span>Voice match</span><strong>{pct(voice_match)}</strong></div>}
     </div>
     <div className="score-notes">
@@ -238,10 +257,13 @@ export function Overview({ report, updateReport, inspect, active, settings, feed
         : report.involvement===null
         ? 'An extent estimate needs at least 80 words of original English prose.'
         : report.involvement===undefined ? 'This saved scan used an earlier binary score. Analyze again to estimate involvement.'
+        : verseLike ? 'Many short lines make this estimate less reliable. Poetry and lists can resemble AI writing. Review the text in context.'
+        : quickBalanced && band==='Inconclusive' ? 'The signal alone is too weak for a verdict, or the supporting evidence is mixed. Open Engine breakdown to see why.'
         : report.sensitivity==='strict' ? 'Aggressive shows the higher of the two AI measures. This review score can flag human writing. It cannot prove authorship or measure the share of AI words.'
         : paired ? 'The ring estimates editing intensity. The verdict uses the separate signal for any AI use. Neither proves authorship.'
         : 'Screening only. The ring estimates editing extent. The verdict uses a separate AI signal. Neither proves authorship.'}</p>
       <button className="text-btn small mt-2" onClick={guide}>How to read these results</button>
+      <button className="text-btn small mt-2 ml-3" onClick={bookScan}>Analyze by section</button>
       {warnings.length > 0 && <details className="warning-list" open>
         <summary><TriangleAlert />{warnings.length === 1 ? 'Analysis caution' : warnings.length + ' analysis cautions'}</summary>
         {warnings.map((w, i) => <p key={i}>{w}</p>)}
@@ -251,7 +273,9 @@ export function Overview({ report, updateReport, inspect, active, settings, feed
     <Disclosure title="Engine breakdown" icon={BarChart3} expanded>
       <div className="section-head"><b>Signal for any AI use</b><b>{signalPct(score,1)}</b></div>
       {paired ? <PairedEvidence report={report} /> : <>
-        <p>This is the original signal before personal feedback. Even a small edit can affect it.</p>
+        {quickBalanced && <p>The {adjusted.signal!==score?'personal':'original'} signal is {adjusted.signal>balancedCut(report)?'above':'at or below'} the Balanced alert threshold of {signalPct(balancedCut(report),1)}. A result below the threshold can still be uncertain.</p>}
+        {report.quickEvidence && <QuickEvidence report={report} />}
+        {!report.quickEvidence && <p>This is the original signal before personal feedback. Even a small edit can affect it.</p>}
         {report.span_fraction!=null && <p>Sentence evidence, weighted by length <b>{pct(report.span_fraction,1)}</b></p>}
         <div className="micro muted axis-labels"><span>Detector</span><span>Human ← → AI</span><span>Log-odds</span></div>
         {baseEngines.map((engine, i) => <EngineRow key={engine.id + i} engine={engine} max={max} />)}

@@ -451,7 +451,7 @@ function ParaphrasePanel({ text, replace, profile, selection, clearSelection, co
       <Comparison before={input} after={output} finished={finished} />
       {comparing && <div className="scope"><LoaderCircle className="animate-spin" />Re-scanning rewrite
         <button className="text-btn ml-auto" onClick={cancel}>Stop</button></div>}
-      {scores && <><p className="small muted mb-2">Full document · change in percentage points</p><Delta result={scores} rewrite /></>}
+      {scores && <><p className="small muted mb-2">{selection && selection.start===0 && selection.end===text.length?'Selected passage':'Full document'} · change in percentage points</p><Delta result={scores} rewrite /></>}
       {finished && <><PreservationCheck input={input} output={output} issues={issues} />
         <p className="small muted my-3">{input === output ? 'No changes were made.' :
         'Check names, numbers, citations and meaning before accepting.'}</p>

@@ -1,6 +1,6 @@
 import type { Report } from '../api'
 import type { Mode, Register } from './pairedCore'
-import { alertBand } from './pairedCore'
+import { alertBand, balancedCut } from './pairedCore'
 
 export type Target='human'|'assisted'|'generated'|'review'
 export type Features={
@@ -70,7 +70,7 @@ export function personalBand(r:Report,p:number){
   }
   // Preserve the underlying verdict and severity unless the alert boundary is crossed.
   const low=r.thresholds['0.05'],high=r.thresholds['0.02']
-  const cut=r.sensitivity==='conservative'?high:r.sensitivity==='balanced'?(low+high)/2:low
+  const cut=r.sensitivity==='conservative'?high:r.sensitivity==='balanced'?balancedCut(r):low
   if(p>cut && r.score<=cut)return 'Lightly AI-Assisted'
   if(p<=cut && r.score>cut && target(r.band)!=='human')return 'Inconclusive'
   return r.band
