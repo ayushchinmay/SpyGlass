@@ -1,7 +1,7 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { Download, Trash2, FolderOpen, Server } from 'lucide-react'
 import { Toggle } from './ui'
-import { cancelNeural, checkNeural, enableNeural, getNeural, installNeural, removeNeural, subscribeNeural } from './local/neural'
+import {desklib, ettin} from './local/neural'
 import { repository } from './local/neuralFiles'
 import { checkPaired, enablePaired, getPaired, installPaired, removePaired, subscribePaired } from './local/paired'
 import './detectors.css'
@@ -83,6 +83,7 @@ export function EnhancedSettings() {
         {p.error && <div role="alert" className="notice error">{p.error}</div>}
       </div>
     </section>
+    <SecondOpinion compact />
     <SecondOpinion />
     <section className="form-block">
       <h3 className="flex gap-2 items-center"><Server size={17} />Local Research Server</h3>
@@ -91,34 +92,41 @@ export function EnhancedSettings() {
   </>
 }
 
-function SecondOpinion() {
+function SecondOpinion({compact=false}:{compact?:boolean}) {
+  const { cancelNeural, checkNeural, enableNeural, getNeural, installNeural, removeNeural, subscribeNeural } = compact ? ettin : desklib
   const s = useSyncExternalStore(subscribeNeural, getNeural)
-  useEffect(() => { void checkNeural() }, [])
+  useEffect(() => { void checkNeural() }, [checkNeural])
   return <section className="form-block">
     <div className="section-head">
-      <h3>Independent Second Opinion</h3>
-      <Toggle label="Desklib second opinion" value={s.enabled} change={enableNeural}
+      <h3>{compact ? 'Check inconclusive scans' : 'Independent Second Opinion'}</h3>
+      <Toggle label={compact?'Ettin conditional review':'Desklib second opinion'} value={s.enabled} change={enableNeural}
         disabled={!s.supported || s.busy || (!s.ready && !s.enabled)} />
     </div>
+    {compact ? <>
+      <p>Run Ettin 68M only when a manual Instant Offline scan in Balanced mode is inconclusive. Requires 80 original English words. No desktop app or account needed.</p>
+      <p className="notice">Experimental. In testing, 31 of 75 inconclusive human passages scored at least 50% on Ettin. It can also miss edits. It never changes the verdict or highlights.</p>
+      <p><a className="accent" href="https://huggingface.co/Deckard618/textdet" target="_blank" rel="noreferrer">Ettin 68M</a> · MIT · WebAssembly · First 512 tokens</p>
+    </> : <>
     <p>Add Desklib to the engine breakdown for English scans of 80+ words. This experimental score leaves the verdict and highlights unchanged.</p>
     <p className="notice">High false alert risk. At a 50% cutoff the original FP32 model flagged 70 of 120 human prompt responses. The browser conversion can also make confident mistakes.</p>
     <p><a className="accent" href={'https://huggingface.co/' + repository} target="_blank" rel="noreferrer">Desklib DeBERTa</a> · MIT · INT8 weights, FP32 activations · WebGPU or WASM</p>
+    </>}
     {!s.supported ? <p className="notice">A secure browser with offline storage is required.</p> :
       s.busy ? <div className="browser-progress" role="status">
         <progress aria-label="Neural detector download" max={1} value={s.progress || undefined} />
         <span>{s.message} · {Math.round(s.progress * 100)}%</span>
         <button className="text-btn" type="button" onClick={cancelNeural}>Cancel</button>
       </div> : <>
-        {!s.ready ? <p>Download about 562 MB from Hugging Face and this site once. Your writing stays in this browser. Allow extra memory for inference. A scan may take a minute. Installation enables this opinion for future manual scans.</p> :
+        {!s.ready ? <p>Download about {compact ? '110' : '562'} MB from Hugging Face and this site once. Your writing stays in this browser. Allow extra memory for inference. A scan may take a minute. Installation enables this opinion for future manual scans.</p> :
           <p>Saved in this browser. Changes apply immediately. Memory is released after each scan.</p>}
         {s.message && <p role="status">{s.message}</p>}
         {s.scanning ? <button type="button" className="text-btn" onClick={cancelNeural}>Cancel neural analysis</button> :
           <div className="flex flex-wrap gap-3 items-center">
             <button type="button" className="btn secondary" onClick={installNeural}>
-              <Download />{s.ready ? 'Verify & enable' : 'Download & enable'}
+              <Download />{s.ready ? 'Verify & enable' : compact ? 'Download & enable Ettin' : 'Download & enable'}
             </button>
             {s.partial && <button type="button" className="text-btn danger" onClick={removeNeural}>
-              <Trash2 />Remove Desklib
+              <Trash2 />Remove {compact?'Ettin':'Desklib'}
             </button>}
           </div>}
       </>}

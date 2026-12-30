@@ -15,6 +15,7 @@ import { balancedCut, recalibrate, classify, policyScores, registers, type Regis
 import { RatingBar, usePersonal } from './PersonalFeedback'
 import { features, personalBand } from './local/personal'
 import { modeName } from './local/sensitivity'
+import { needsReview } from './local/neural'
 
 export function Feedback({ text, scope, profile, profiles, update, notify }: {
   text: string; scope: 'line' | 'document'; profile?: Profile
@@ -203,7 +204,8 @@ function SecondOpinionResult({ report }: { report:Report }) {
   </div>
 }
 
-export function Overview({ report, updateReport, inspect, active, settings, feedback, guide, bookScan, fingerprint }: {
+export function Overview({ report, updateReport, inspect, active, settings, feedback, guide, bookScan, fingerprint, review }: {
+  review: React.ReactNode
   updateReport: (next: Report) => void
   report: Report; inspect: (i: number) => void; active: number | null
   settings: () => void; feedback: React.ReactNode; guide: () => void; bookScan:()=>void; fingerprint:()=>void
@@ -223,7 +225,7 @@ export function Overview({ report, updateReport, inspect, active, settings, feed
   const max = Math.max(...baseEngines.map(e => Math.abs(e.contribution)))
   return <div className="overview">
     {standalone && !paired && <button className="quick-scan" type="button" onClick={settings}>
-      <strong>Quick statistical scan</strong> Enable Neural for subtle or casual AI <SlidersHorizontal />
+      <strong>Quick statistical scan</strong> Optional neural checks <SlidersHorizontal />
     </button>}
     {paired && <RegisterPicker report={report} updateReport={updateReport} />}
     <div className="score-area" data-binary={score} data-mode={report.sensitivity} data-extent={report.extent}>
@@ -263,12 +265,20 @@ export function Overview({ report, updateReport, inspect, active, settings, feed
         : 'Screening only. The ring estimates editing extent. The verdict uses a separate AI signal. Neither proves authorship.'}</p>
       <button className="text-btn small mt-2" onClick={guide}>How to read these results</button>
       <button className="text-btn small mt-2 ml-3" onClick={bookScan}>Analyze by section</button>
+      {standalone && band==='Inconclusive' && needsReview(report) && (
+        report.ettin ? <div className="ettin-review" aria-label="Ettin review" role="status">
+          <b>Ettin 68M · {signalPct(report.ettin.score,1)} AI signal</b>
+          The verdict remains inconclusive. This score cannot measure how much was edited. Even high scores can occur on human writing.
+          {report.ettin.truncated ? ' Only the first 512 tokens were checked.' : ' Checked '+report.ettin.tokens+' tokens.'}
+        </div> : <button className="text-btn small mt-2" onClick={settings}>Ettin second opinion settings</button>
+      )}
       {warnings.length > 0 && <details className="warning-list" open>
         <summary><TriangleAlert />{warnings.length === 1 ? 'Analysis caution' : warnings.length + ' analysis cautions'}</summary>
         {warnings.map((w, i) => <p key={i}>{w}</p>)}
       </details>}
     </div>
     {report.lines.length > 0 && <Heatmap lines={report.lines} active={active} inspect={inspect} />}
+    {review}
     <Disclosure title="Engine breakdown" icon={BarChart3} expanded>
       <div className="section-head"><b>Signal for any AI use</b><b>{signalPct(score,1)}</b></div>
       {paired ? <PairedEvidence report={report} /> : <>

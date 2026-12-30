@@ -26,7 +26,9 @@ self.addEventListener('fetch',event=>{
   const optional = /^assets\/neural\.worker-[\w-]+\.js$/.test(key.slice(root.length))
   if (optional) {
     const name = 'spyglass-neural:' + root + ':desklib-405494a4-ort-1311'
+    const compact = 'spyglass-neural:' + root + ':ettin-8b677e1b-ort-1311'
     event.respondWith((async () => (await caches.match(key, {cacheName:name})) ||
+      (await caches.match(key, {cacheName:compact})) ||
       fetch(new Request(key,{credentials:'omit',redirect:'error'})))())
     return
   }

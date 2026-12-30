@@ -17,6 +17,7 @@ import { instantMode, recalibrate } from './local/pairedCore'
 import { Sensitivity } from './EnhancedSettings'
 import { Editor, type Selection } from './Editor'
 import { Feedback, LineInspector, Overview } from './Analysis'
+import { PassageReview, type Draft } from './PassageReview'
 import { Humanize, Paraphrase } from './Editing'
 import { Context, HistoryView, Settings } from './Workspace'
 import { Busy, Empty, IconButton, Toast } from './ui'
@@ -93,6 +94,7 @@ export default function App() {
   const [dirty, setDirty] = useState(false)
   const [context, setContext] = useState('')
   const [report, setReport] = useState<Report | null>(null)
+  const [draftComparison,setDraftComparison] = useState<Draft>({original:''})
   const [book,setBook]=useState<BookReport|null>(null)
   const [place,setPlace]=useState<Location|null>(null)
   const autoBook=useMemo(()=>suggestBook(doc.text),[doc.text])
@@ -242,6 +244,7 @@ export default function App() {
   }, [editingText, profileId, profile, options])
 
   function setDocument(next: Doc, saved?: Report | null) {
+    setDraftComparison({original:''})
     clearAnalysis(); setDoc(next); setDirty(false); setContext(''); setPanel('overview')
     undoStack.current = []; redoStack.current = []; lastInput.current = 0
     if (saved) setReport(saved)
@@ -422,6 +425,9 @@ export default function App() {
         feedback={feedback('line', report.lines[active ?? 0]?.text ?? '')} suggestions={suggestions}
         humanize={() => changePanel('humanize')} />
     return <Overview guide={openGuide} fingerprint={()=>changePanel('fingerprint')} bookScan={()=>analyze(doc,true,false,true)} report={report} updateReport={setReport} inspect={inspect} active={active} settings={settings}
+      review={standalone && <PassageReview report={report} text={doc.text} inspect={inspect}
+        previous={undoStack.current.at(-1)?.example ? undefined : undoStack.current.at(-1)?.text}
+        draft={draftComparison} setDraft={setDraftComparison}/>}
       feedback={feedback('document', doc.text)} />
   }
   return <>

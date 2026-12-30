@@ -35,6 +35,7 @@ export function LicenseDetails() {
       </section>
       <section className="form-block">
         <h3>Optional local tools</h3>
+        <p>The optional <a href="https://huggingface.co/Deckard618/textdet" target="_blank" rel="noreferrer">Deckard618 Ettin 68M classifier</a> uses an Ettin encoder from Johns Hopkins University Center for Language and Speech Processing (2025). <a href="https://huggingface.co/Deckard618/textdet/blob/8b677e1bd3bc6421ae710352cda13ca65502147b/ettin-68m/LICENSE-ettin-68m.txt" target="_blank" rel="noreferrer">MIT license</a>. Weights download separately from Hugging Face.</p>
         <p>Desklib DeBERTa and its separate ONNX conversion declare MIT. Local rewrite models come from your own Ollama or llama.cpp server. Check the terms of each installed model. The earlier browser rewrite conversion was removed because it lacked a separate license declaration.</p>
       </section>
     </Drawer>}

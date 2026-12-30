@@ -1,0 +1,24 @@
+.passage-review, .draft-review { font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+.passage-review h4 { color: var(--ink); font-size: 14px; font-weight: 650; }
+.passage-review details summary { color: var(--accent); cursor: pointer; font-weight: 600; }
+.passage-review details p { margin-top: 8px; }
+.review-entry {
+  display: grid; width: 100%; gap: 3px; text-align: left;
+  padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line);
+  color: var(--muted); background: var(--soft); font-variant-numeric: tabular-nums;
+}
+.review-entry:hover, .draft-links button:hover { border-color: var(--accent); }
+.review-entry b { display: flex; align-items: center; justify-content: space-between; color: var(--accent); }
+.review-entry svg { width: 15px; height: 15px; }
+.review-excerpt { color: var(--ink); font-family:var(--serif); font-size:14px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.draft-review label { display: grid; gap: 6px; font-weight: 600; color: var(--ink); }
+.draft-review textarea { resize: vertical; min-height: 92px; width: 100%; font-weight: 400; font-family: var(--serif); font-size: 16px; }
+.draft-diff { white-space: pre-wrap; max-height: 310px; overflow: auto; padding: 12px; background: var(--soft); font: 15px/1.65 var(--serif); border-radius: 10px; color: var(--ink); }
+.draft-diff ins { background: var(--tint); color: var(--accent); text-underline-offset: 3px; }
+.draft-diff del { color: var(--danger); text-decoration-line:line-through; }
+.draft-diff del + ins, .draft-diff ins + del { margin-inline-start:.32em; }
+.draft-diff, .review-excerpt { overflow-wrap:anywhere; }
+.draft-links { display: flex; flex-wrap: wrap; gap: 5px; max-height: 145px; overflow: auto; }
+.draft-links button { border: 1px solid var(--edge); color: var(--accent); border-radius: 7px; padding: 5px 8px; font-size: 12px; }
+.ettin-review { background:var(--soft); border:1px solid var(--line); border-radius:10px; font-size:13px; line-height:1.5; padding:12px; margin-top:10px; }
+.ettin-review b { display:block; margin-bottom:4px; }

@@ -16,6 +16,7 @@
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.2.0",
     "@fontsource-variable/source-serif-4": "^5.2.0",
+    "@huggingface/tokenizers": "0.3.0",
     "@huggingface/transformers": "4.4.0",
     "d3-scale": "^4.0.2",
     "d3-shape": "^3.2.0",

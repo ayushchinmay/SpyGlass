@@ -13,6 +13,12 @@ export const files = [
 export const wasm = { size: 28747738, sha: 'ca319e9539cd0f1e291cf56074760121eaf39650f5dbf84b6e52c07f4b2944ec' }
 export const totalBytes = files.reduce((n, f) => n + f.size, wasm.size)
 
-export type Job = { root: string; runtime: string } & ({ action: 'install' } | { action: 'scan'; text: string })
-export type Score = { type: 'result'; device: 'WebGPU' | 'WASM'; score: number; used: number; windows: number }
+export const ettinScope = (root:string) => 'spyglass-neural:' + root + ':ettin-8b677e1b-ort-1311'
+export const ettinFiles = [
+  { path:'tokenizer_config.json', size:193, sha:'ae259bc5a759227111e5401566f666b000d430048c6bade7317bb25fcce6204a' },
+  { path:'tokenizer.json', size:3579416, sha:'c24b1448c7b6762d0e4bf1c0b7b1e74a360039228f9ecf5a96a5fc789c07f49b' },
+  { path:'model.onnx', size:77291480, sha:'d720129864ed3ecb7be5de85acf33d2fd62e5d4f8351de0e4cd1310de03adfe7' },
+].map(x=>({...x,url:'https://huggingface.co/Deckard618/textdet/resolve/8b677e1bd3bc6421ae710352cda13ca65502147b/ettin-68m/'+x.path}))
+export type Job = { root: string; runtime: string; ettin?:boolean } & ({ action: 'install' } | { action: 'scan'; text: string })
+export type Score = { type: 'result'; device: 'WebGPU' | 'WASM'; score: number; used: number; windows: number; truncated?:boolean; tokens?:number }
 export type Reply = Score | { type: 'progress'; progress: number; message: string } | { type: 'error'; message: string }

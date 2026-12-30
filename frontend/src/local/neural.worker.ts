@@ -1,7 +1,8 @@
 // Desklib DeBERTa classifier with weight-only INT8 compression and FP32 activations.
 import { DebertaV2Tokenizer, env, LogLevel } from '@huggingface/transformers'
 import * as ort from 'onnxruntime-web/webgpu'
-import { cacheName, files, totalBytes, wasm, type Job, type Reply, type Score } from './neuralFiles'
+import { cacheName, files, ettinScope, ettinFiles, wasm, type Job, type Reply, type Score } from './neuralFiles'
+import { openEttin } from './ettinCore'
 
 const send = (message: Reply) => self.postMessage(message)
 const progress = (n: number, message: string) => send({ type: 'progress', progress: n, message })
@@ -31,10 +32,12 @@ async function cached(cache: Cache, file: Resource) {
   }
 }
 
-async function install(cache: Cache, runtime: Resource) {
+async function install(cache: Cache, runtime: Resource, compact:boolean) {
+  const assets = [runtime, ...(compact ? ettinFiles : files)]
+  const totalBytes = assets.reduce((sum,f)=>sum+f.size,0)
   let done = 0
-  for (const file of [runtime, ...files]) {
-    const message = file === runtime ? 'Preparing ONNX runtime' : 'Downloading Desklib'
+  for (const file of assets) {
+    const message = file === runtime ? 'Preparing ONNX runtime' : compact ? 'Downloading Ettin' : 'Downloading Desklib'
     progress(done / totalBytes, message)
     if (!await cached(cache, file)) {
       const response = await installFetch(file.url, {
@@ -149,12 +152,24 @@ self.onmessage = async ({ data }: MessageEvent<Job>) => {
     if (url.origin !== location.origin || new URL(data.root).origin !== location.origin ||
         !/\/ort-wasm-simd-threaded\.asyncify(?:-[\w-]+)?\.wasm$/.test(url.pathname)) throw Error('Unexpected runtime')
     const runtime = { ...wasm, url: url.href }
-    const cache = await caches.open(cacheName(data.root))
-    if (data.action === 'install') await install(cache, runtime)
+    const cache = await caches.open(data.ettin ? ettinScope(data.root) : cacheName(data.root))
+    if (data.action === 'install') await install(cache, runtime, !!data.ettin)
     preparing = false
+    const text = data.action === 'install' ? 'The train arrived this morning.' : data.text
+    if (data.ettin) {
+      const read = async (file?:Resource) => {
+        const value = file && await cached(cache,file)
+        if (!value) throw Error('Missing or invalid Ettin file')
+        return value
+      }
+      const model = await openEttin(await read(runtime), name=>read(ettinFiles.find(f=>f.path===name)))
+      try {
+        send({type:'result',device:'WASM',used:1,windows:1,...await model.score(text)})
+      } finally { await model.close() }
+      return
+    }
     await configure(cache, runtime)
     const tokenizer = await DebertaV2Tokenizer.from_pretrained('desklib', { local_files_only: true })
-    const text = data.action === 'install' ? 'The train arrived this morning.' : data.text
     const ids = tokenizer.encode(text, { add_special_tokens: false })
     if ('gpu' in navigator) {
       try { send(await infer(ids, cache, 'webgpu')); return }
