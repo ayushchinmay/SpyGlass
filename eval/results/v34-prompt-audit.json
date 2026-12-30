@@ -1,0 +1,71 @@
+{
+  "inputs": {
+    "test": {
+      "rows": 45456,
+      "source": "e7c6c0e1d989468359c5a317914446f08fcb86bcab94e8e0957f0d16ff6570b5",
+      "cache": "b238968a549c4e60a87bbbd37dfb567e23776e8af678a190f6c8cf4c2788f288"
+    },
+    "style": {
+      "rows": 306,
+      "source": "1c4d1296249c71e676353e6e53a4b0c998b3674de81a19b40e3e1db3a9828a9f",
+      "cache": "d157c2bef6a8a18ce618620f95d8bc9e73b11df49c641962c13df908b839da6b"
+    },
+    "screens": {
+      "rows": 5,
+      "source": "21e5be51b39c5e2f301782f87cebea8bbb39997b99d5675d8908bbb9ca805845",
+      "cache": "0012057d43578c5962c9baa27f9aee5c6cc368576cb973681694631cd8403e26"
+    }
+  },
+  "fit": "588041f4bd80c10db264a18be3dea46f711c611365bca581c02f07ff66dbd908",
+  "groups": {
+    "GRADTEX human": {
+      "n": 6202,
+      "before": 196,
+      "after": 196,
+      "new": 0,
+      "lost": 0
+    },
+    "BEEMO human": {
+      "n": 231,
+      "before": 11,
+      "after": 13,
+      "new": 2,
+      "lost": 0
+    },
+    "Prompt responses": {
+      "n": 2236,
+      "before": 48,
+      "after": 74,
+      "new": 28,
+      "lost": 2
+    },
+    "Generated": {
+      "n": 3721,
+      "before": 3268,
+      "after": 3325,
+      "new": 89,
+      "lost": 32
+    },
+    "Older GPT": {
+      "n": 2484,
+      "before": 2071,
+      "after": 2127,
+      "new": 86,
+      "lost": 30
+    },
+    "Assisted": {
+      "n": 11942,
+      "before": 9113,
+      "after": 9146,
+      "new": 36,
+      "lost": 3
+    },
+    "Light": {
+      "n": 1482,
+      "before": 506,
+      "after": 508,
+      "new": 2,
+      "lost": 0
+    }
+  }
+}

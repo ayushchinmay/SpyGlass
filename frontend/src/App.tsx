@@ -4,6 +4,8 @@ import {
   Settings2, ShieldCheck, Sparkles, Sun, TextCursorInput, UserRound, WandSparkles,
 } from 'lucide-react'
 import { Guide } from './Guide'
+import { Research } from './Research'
+import './research.css'
 import { checkPaired } from './local/paired'
 import { useSensitivity } from './local/sensitivity'
 import { instantMode, recalibrate } from './local/pairedCore'
@@ -54,6 +56,7 @@ function cacheReady() {
 
 export default function App() {
   const [guide, showGuide] = useState(() => location.hash === '#guide')
+  const [research, showResearch] = useState(() => location.hash === '#results')
   useEffect(() => {
     const sync = () => showGuide(location.hash === '#guide')
     window.addEventListener('hashchange', sync)
@@ -365,7 +368,7 @@ export default function App() {
     <header className="app-head">
       <div className="head-content">
         <div className="brand"><img width="38" height="38" src="./spyglass.svg" alt="" />SpyGlass</div>
-        <span className="brand-caption">Writing studio</span>
+        <button className="launch34" title="3.4 Local results" aria-label="3.4 Local results" onClick={()=>showResearch(true)}>3.4 <span>Results</span></button>
         {standalone && <Sensitivity compact />}
         <div className="ml-auto flex items-center gap-1">
           <button className="guide-trigger" aria-label="Guide and FAQ" title="Guide and FAQ" onClick={openGuide}><BookOpen /><span>Guide</span></button>
@@ -420,6 +423,10 @@ export default function App() {
       update={p => { clearAnalysis(); updateProfile(p) }}
       remove={id => setProfiles(profiles.filter(p => p.id !== id))} close={() => setDrawer(null)} mode={drawer} />}
     {guide && <Guide close={closeGuide} />}
+    {research && <Research text={doc.text} example={example.text} close={()=>{
+      if(location.hash==='#results')window.history.replaceState(null,'',location.pathname)
+      showResearch(false)
+    }} />}
     <Toast value={toast} clear={() => setToast(null)} />
   </>
 }

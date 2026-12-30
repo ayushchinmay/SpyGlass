@@ -1,0 +1,61 @@
+{
+  "lineage": {
+    "data/sg34/policy.json": "409f08ca8fe1b92d445b244326e8035133c3a5d04d6dbefb32bfb616b1e12761",
+    "data/sg34/prompt.json": "7a26ec6d505a752ecf34f0784350abd1fbd9cc62c6e69eba6e60c0bd2ac06510",
+    "data/sg34/token.safetensors": "6cce04ebd1980e63089578818fcdce82e6c45623199e3eff98b41931271b78a6",
+    "data/sg34/token-freeze.json": "f177abfb0a066ac10ea01897480e8d5ec1bac94df776c2eee1da441bb1a6cc32",
+    "data/sg34/cal.token.npz": "0ac29fa7fa6b499dd849f117062e6d243fd74ce00ba4bd907c0564019b4dfc8f",
+    "backend/detection/teacher34.py": "c04be92eb913336510018da59739537fb9685aaecc12da246bd333010c24041f",
+    "scripts/sg34_fit.py": "7acb14bb4b65935d06709f4cdeb55df5c3fa433c605c4cc1eed3fd6438b8fdae",
+    "scripts/sg34_prompt.py": "69e091ed1b41c771ff8717ffd36e0de08c53dde7c72160e9921068b130659276",
+    "eval/results/v34-prompt-fit.json": "588041f4bd80c10db264a18be3dea46f711c611365bca581c02f07ff66dbd908",
+    "eval/results/v34-prompt-audit.json": "588dfae7055a55c5eff15e073ec791991d22174a16690edd6153f8310e34d021",
+    "eval/results/v34-floor.json": "4a0663a44b1af20f3a8043600ac24b4cadcd2e43b8c51dc94e27b46b26ccd3e5",
+    "data/sg32/development.jsonl": "238680aff95ea5fad1d1273e19c40fa3b3c5ca4d9e7c387d47b2c9e454b136e4"
+  },
+  "counts": [
+    [
+      52,
+      2884
+    ],
+    [
+      3,
+      108
+    ],
+    [
+      9,
+      609
+    ],
+    [
+      927,
+      1174
+    ],
+    [
+      351,
+      461
+    ],
+    [
+      78,
+      236
+    ],
+    [
+      391,
+      463
+    ],
+    [
+      179,
+      219
+    ]
+  ],
+  "mae": 0.09185296440676365,
+  "boundaries": [
+    0.3399999999999998,
+    0.75
+  ],
+  "cuts": [
+    0.0,
+    0.0,
+    1.0,
+    3.95
+  ]
+}

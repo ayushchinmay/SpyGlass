@@ -1,0 +1,68 @@
+{
+  "rows": [
+    {
+      "name": "Generated recall",
+      "before": "87.83%",
+      "after": "87.58%",
+      "goal": "\u226590.00%",
+      "pass": false
+    },
+    {
+      "name": "Older GPT recall",
+      "before": "83.37%",
+      "after": "85.39%",
+      "goal": "\u226575.00%",
+      "pass": true
+    },
+    {
+      "name": "Assisted recall",
+      "before": "76.31%",
+      "after": "72.83%",
+      "goal": "\u226578.00%",
+      "pass": false
+    },
+    {
+      "name": "Light recall",
+      "before": "34.14%",
+      "after": "28.34%",
+      "goal": "\u226545.00%",
+      "pass": false
+    },
+    {
+      "name": "Style recall",
+      "before": "96.69%",
+      "after": "88.40%",
+      "goal": "\u226580.00%",
+      "pass": true
+    },
+    {
+      "name": "GRADTEX false alerts",
+      "before": "3.16%",
+      "after": "2.39%",
+      "goal": "\u22643.50%",
+      "pass": true
+    },
+    {
+      "name": "BEEMO false alerts",
+      "before": "4.76%",
+      "after": "4.33%",
+      "goal": "\u22644.20%",
+      "pass": false
+    },
+    {
+      "name": "Response false alerts",
+      "before": "2.15%",
+      "after": "2.95%",
+      "goal": "\u22645.00%",
+      "pass": true
+    },
+    {
+      "name": "Exact severity",
+      "before": "36.99%",
+      "after": "51.75%",
+      "goal": "\u226560%",
+      "pass": false
+    }
+  ],
+  "passed": 11
+}

@@ -1,0 +1,95 @@
+{
+  "sha256": "6cce04ebd1980e63089578818fcdce82e6c45623199e3eff98b41931271b78a6",
+  "base": "f5f42feb1dadbe87b4bcbcc4dc21c78246e400caff366bda18ccadba7ab63802",
+  "seed": 34037,
+  "selected": 5,
+  "history": [
+    {
+      "epoch": 1,
+      "auc": 0.9344134048781957,
+      "partial_light_auc": 0.6703682920164673,
+      "token_ap": 0.7173354937636103,
+      "baseline": 0.11747664213180542,
+      "mae": 0.11234335458409245
+    },
+    {
+      "epoch": 2,
+      "auc": 0.9344852758566193,
+      "partial_light_auc": 0.6501788052433856,
+      "token_ap": 0.7346948468578529,
+      "baseline": 0.11747664213180542,
+      "mae": 0.09704732723588298
+    },
+    {
+      "epoch": 3,
+      "auc": 0.9372408317466528,
+      "partial_light_auc": 0.65707540963346,
+      "token_ap": 0.7484608612889787,
+      "baseline": 0.11747664213180542,
+      "mae": 0.09098498826355472
+    },
+    {
+      "epoch": 4,
+      "auc": 0.9388468282697532,
+      "partial_light_auc": 0.6758446716511465,
+      "token_ap": 0.7501611399198046,
+      "baseline": 0.11747664213180542,
+      "mae": 0.09392628560321409
+    },
+    {
+      "epoch": 5,
+      "auc": 0.9419387854933511,
+      "partial_light_auc": 0.6839596147065414,
+      "token_ap": 0.7556423530160299,
+      "baseline": 0.11747664213180542,
+      "mae": 0.08584938143972201
+    },
+    {
+      "epoch": 6,
+      "auc": 0.9407625096894119,
+      "partial_light_auc": 0.6681106788700664,
+      "token_ap": 0.7551517328648688,
+      "baseline": 0.11747664213180542,
+      "mae": 0.08731193209562713
+    },
+    {
+      "epoch": 7,
+      "auc": 0.9421645582004411,
+      "partial_light_auc": 0.6744727240042473,
+      "token_ap": 0.7581051224488432,
+      "baseline": 0.11747664213180542,
+      "mae": 0.08514322407982233
+    }
+  ],
+  "token_counts": {
+    "positive": 766236,
+    "unchanged": 5835373,
+    "human": 4232330
+  },
+  "train_documents": 25278,
+  "validation_documents": 2383,
+  "train_mix": {
+    "GRADTEX": 12041,
+    "moderate": 3380,
+    "light": 4146,
+    "informal": 1617,
+    "OASST": 1385,
+    "Ghostbuster": 355,
+    "BEEMO": 1026,
+    "Re3": 690,
+    "SciDet": 554,
+    "mirror": 84
+  },
+  "vector_index": "afbc313976197813b72e06078bd08ac3f812bf74241804fb28267a75155b55b6",
+  "budget": [
+    0.186,
+    6.807,
+    14.175
+  ],
+  "lineage": {
+    "scripts/sg34_data.py": "5c57b088f1c86369d2f0c532db6ad0587394d9fd7925b19f10b1369e7f9354ed",
+    "scripts/sg34_train.py": "41e8ab077081496f5993045f589ce28bfae7a870c3af7eaeced3e79f632487f2",
+    "scripts/sg34_encode.py": "31c01a4ff23630b26788fc1623596a311e452800a1e70cbac2fa9fd85c1c933b",
+    "scripts/sg34_tokens.py": "23aaa17fe743a369d229153046be4dbe47c3b6ddbf2ed0933ed645ad959316ca"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "rows": 27661,
+  "counts": {
+    "GRADTEX": 13208,
+    "moderate": 3670,
+    "light": 4552,
+    "informal": 1796,
+    "OASST": 1473,
+    "Ghostbuster": 379,
+    "BEEMO": 1111,
+    "Re3": 789,
+    "SciDet": 584,
+    "mirror": 99
+  },
+  "casual": {
+    "mistral": 902,
+    "gemma": 894,
+    "qwen": 99
+  },
+  "source": "bd2b653192e555ea15595569d72b1f7b82c5dc1ade2741b6f90673e31588e686",
+  "mirrors": "84bfa11f620bab0c26eccb7f36f9a2cff2823bb3472b473a832a4e9cef1d59ab",
+  "order": "2e31654f8ad4f07d8078c1f46c8a5de3eb656141e1784506ec3a538cf3170da1"
+}

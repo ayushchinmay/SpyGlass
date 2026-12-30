@@ -1,0 +1,34 @@
+{
+  "model": "7a26ec6d505a752ecf34f0784350abd1fbd9cc62c6e69eba6e60c0bd2ac06510",
+  "prior": [
+    89,
+    4,
+    9
+  ],
+  "controls": [
+    89,
+    4,
+    10
+  ],
+  "eligible": [
+    2884,
+    108,
+    609
+  ],
+  "positives": [
+    928,
+    397
+  ],
+  "response_ceiling": 10,
+  "blend": null,
+  "shift": -0.6230660562278157,
+  "beemo_weight": null,
+  "lineage": {
+    "data/sg33/b/model.json": "c6a05bc9488cae48a7e063c3a87542994eefb99f1d05e3797c68db0121ff9eec",
+    "data/sg32/model.json": "a20fde100a4f56fce3da970607c3071d81e698d649a52d2838e19485537d96e6",
+    "data/sg32/development.jsonl": "238680aff95ea5fad1d1273e19c40fa3b3c5ca4d9e7c387d47b2c9e454b136e4",
+    "data/sg32/cal.npz": "d4395641d179015987eb6fb6538bc9ac752acd761443f165b2e02cedb0d507ef",
+    "scripts/sg34_prompt.py": "69e091ed1b41c771ff8717ffd36e0de08c53dde7c72160e9921068b130659276",
+    "eval/results/v34-floor.json": "4a0663a44b1af20f3a8043600ac24b4cadcd2e43b8c51dc94e27b46b26ccd3e5"
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "engine": "Quick scan, Strict",
+  "offline": true,
+  "records": [
+    {
+      "id": "H01",
+      "verdict": "Lightly AI-Assisted",
+      "signal": "63%"
+    },
+    {
+      "id": "H02",
+      "verdict": "Lightly AI-Assisted",
+      "signal": "48%"
+    },
+    {
+      "id": "H03",
+      "verdict": "Human Written",
+      "signal": "14%"
+    },
+    {
+      "id": "H04",
+      "verdict": "Lightly AI-Assisted",
+      "signal": "52%"
+    },
+    {
+      "id": "H05",
+      "verdict": "Human Written",
+      "signal": "6%"
+    },
+    {
+      "id": "H06",
+      "verdict": "Human Written",
+      "signal": "3%"
+    },
+    {
+      "id": "H07",
+      "verdict": "Human Written",
+      "signal": "19%"
+    },
+    {
+      "id": "H08",
+      "verdict": "Human Written",
+      "signal": "10%"
+    },
+    {
+      "id": "H09",
+      "verdict": "Human Written",
+      "signal": "6%"
+    },
+    {
+      "id": "H10",
+      "verdict": "Human Written",
+      "signal": "30%"
+    },
+    {
+      "id": "L01",
+      "verdict": "AI-Generated",
+      "signal": "95%"
+    },
+    {
+      "id": "L02",
+      "verdict": "Human Written",
+      "signal": "19%"
+    },
+    {
+      "id": "L03",
+      "verdict": "Moderately AI-Assisted",
+      "signal": "82%"
+    },
+    {
+      "id": "L04",
+      "verdict": "Lightly AI-Assisted",
+      "signal": "48%"
+    },
+    {
+      "id": "L05",
+      "verdict": "Lightly AI-Assisted",
+      "signal": "37%"
+    },
+    {
+      "id": "M01",
+      "verdict": "Lightly AI-Assisted",
+      "signal": "62%"
+    },
+    {
+      "id": "M02",
+      "verdict": "Moderately AI-Assisted",
+      "signal": "83%"
+    },
+    {
+      "id": "M03",
+      "verdict": "Moderately AI-Assisted",
+      "signal": "65%"
+    },
+    {
+      "id": "M04",
+      "verdict": "Moderately AI-Assisted",
+      "signal": "87%"
+    },
+    {
+      "id": "M05",
+      "verdict": "Lightly AI-Assisted",
+      "signal": "53%"
+    },
+    {
+      "id": "G01",
+      "verdict": "AI-Generated",
+      "signal": "94%"
+    },
+    {
+      "id": "G02",
+      "verdict": "AI-Generated",
+      "signal": ">99%"
+    },
+    {
+      "id": "G03",
+      "verdict": "AI-Generated",
+      "signal": "99%"
+    },
+    {
+      "id": "G04",
+      "verdict": "AI-Generated",
+      "signal": "98%"
+    },
+    {
+      "id": "G05",
+      "verdict": "AI-Generated",
+      "signal": ">99%"
+    },
+    {
+      "id": "G06",
+      "verdict": "AI-Generated",
+      "signal": "99%"
+    },
+    {
+      "id": "G07",
+      "verdict": "AI-Generated",
+      "signal": ">99%"
+    },
+    {
+      "id": "G08",
+      "verdict": "AI-Generated",
+      "signal": ">99%"
+    },
+    {
+      "id": "G09",
+      "verdict": "Lightly AI-Assisted",
+      "signal": "45%"
+    },
+    {
+      "id": "G10",
+      "verdict": "Moderately AI-Assisted",
+      "signal": "71%"
+    }
+  ]
+}

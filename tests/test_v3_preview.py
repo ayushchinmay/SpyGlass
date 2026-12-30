@@ -39,6 +39,8 @@ def test_preview_uses_read_only_local_origin(tmp_path):
             assert request("/assets/")[0] == request("/%2E%2E/private.txt")[0] == 404
             assert request("/", {"Host":"somewhere.example"})[0] == 403
             assert request("/",method="POST")[0] == 501
+            assert request("/local34",method="POST")[0] == 403
+            assert request("/local34",{"Origin":"https://example.org"},method="POST")[0] == 403
         finally:
             server.shutdown()
             thread.join(timeout=3)
