@@ -1,0 +1,225 @@
+{
+  "inputs": {
+    "cal": {
+      "source_sha256": "334539a9b02af2619aa6f05482c132ad09002572beff7eb1218e6732f097a850",
+      "rows": 13685,
+      "bf16": true,
+      "desklib": "33287b58fe7ed5e593d5baaf378cefdeaf01ca08e9ec402c6c468f25c8dde356",
+      "fakespot": "5c384ddb251013ec4607082bd38df3107ea629d2d7333d2a173bfed187190a2b",
+      "paired": "55f5aa4a18c970ea72cd8776f5c269129f95d0630a599b80cecbd11f838d9433"
+    },
+    "tune": {
+      "source_sha256": "a7139f753f862305731d614675dc11ab7c82b97f8e7f5e39184f2fc0fc2b0d56",
+      "rows": 2300,
+      "bf16": true,
+      "desklib": "f30aed621255a225835ac12a906e39d2d449a189fe540fa6b38a2273bcb15252",
+      "fakespot": "03b6f8072c0b5d6b99f4c98ffa3fb4dc55b04bcbde01d0b0cbf9ccdc14e7ee35",
+      "paired": "e43f648e0956d5c336d18d3519221ec870b336dda6e314c129eaad79206d94af"
+    }
+  },
+  "roles": {
+    "temperature": 2307,
+    "threshold": 6551,
+    "stack": 4827
+  },
+  "eligible": {
+    "temperature": 1821,
+    "threshold": 5144,
+    "stack": 3775
+  },
+  "eligible_tune": 2299,
+  "split_sha256": "cf039c3adee44c9d8e156185eae9a3af2289448e0792d2fd5bffa74247577e00",
+  "tuning": [
+    {
+      "l2": 0.0001,
+      "auc": 0.9501080722562522,
+      "gradtex_auc": 0.9494324509099111,
+      "human_fp": 0.028421052631578948,
+      "light_recall": 0.3010033444816054,
+      "generated_recall": 1.0,
+      "assisted_recall": 0.6543730242360379
+    },
+    {
+      "l2": 0.002,
+      "auc": 0.9501923452069758,
+      "gradtex_auc": 0.9495593168971399,
+      "human_fp": 0.028421052631578948,
+      "light_recall": 0.2976588628762542,
+      "generated_recall": 1.0,
+      "assisted_recall": 0.6533192834562698
+    },
+    {
+      "l2": 0.02,
+      "auc": 0.9502134134446569,
+      "gradtex_auc": 0.949939033845026,
+      "human_fp": 0.02736842105263158,
+      "light_recall": 0.26755852842809363,
+      "generated_recall": 1.0,
+      "assisted_recall": 0.6417281348788199
+    }
+  ],
+  "l2": 0.02,
+  "temperature_fold_diagnostics": {
+    "Desklib-SG31": {
+      "auc": 0.8509106198304173,
+      "gradtex_auc": 0.9026285345824877,
+      "human_fp": 0.13844393592677345,
+      "light_recall": 0.29577464788732394,
+      "generated_recall": 0.9620253164556962,
+      "assisted_recall": 0.650137741046832
+    },
+    "SG-3C any AI": {
+      "auc": 0.9486672353258152,
+      "gradtex_auc": 0.9533520453640312,
+      "human_fp": 0.3295194508009153,
+      "light_recall": 0.8873239436619719,
+      "generated_recall": 1.0,
+      "assisted_recall": 0.9338842975206612
+    },
+    "SG-3C edit intensity": {
+      "auc": 0.9414627427574491,
+      "gradtex_auc": 0.9524000075859584,
+      "human_fp": 0.06979405034324943,
+      "light_recall": 0.2676056338028169,
+      "generated_recall": 1.0,
+      "assisted_recall": 0.7892561983471075
+    },
+    "SG-3C generation": {
+      "auc": 0.9435746751756118,
+      "gradtex_auc": 0.9497563010866885,
+      "human_fp": 0.07208237986270023,
+      "light_recall": 0.23943661971830985,
+      "generated_recall": 1.0,
+      "assisted_recall": 0.7851239669421488
+    },
+    "Fakespot RoBERTa": {
+      "auc": 0.8285045633688464,
+      "gradtex_auc": 0.8815130194010886,
+      "human_fp": 0.3901601830663616,
+      "light_recall": 0.4647887323943662,
+      "generated_recall": 1.0,
+      "assisted_recall": 0.859504132231405
+    },
+    "Structural cues": {
+      "auc": 0.503468136159231,
+      "gradtex_auc": 0.5005243793737792,
+      "human_fp": 0.005720823798627002,
+      "light_recall": 0.0,
+      "generated_recall": 0.0,
+      "assisted_recall": 0.0027548209366391185
+    },
+    "stack": {
+      "auc": 0.9553884481646244,
+      "gradtex_auc": 0.9603481954901477,
+      "human_fp": 0.028604118993135013,
+      "light_recall": 0.36619718309859156,
+      "generated_recall": 1.0,
+      "assisted_recall": 0.7754820936639119
+    }
+  },
+  "active_features": [
+    "Desklib-SG31",
+    "SG-3C any AI",
+    "SG-3C generation",
+    "Fakespot RoBERTa"
+  ],
+  "threshold_fold_counts": {
+    "strict": {
+      "GRADTEX FP": [
+        59,
+        2035
+      ],
+      "BEEMO FP": [
+        4,
+        108
+      ],
+      "prompt FP": [
+        8,
+        620
+      ],
+      "generated": [
+        242,
+        250
+      ],
+      "light": [
+        69,
+        244
+      ],
+      "moderate": [
+        1345,
+        1738
+      ]
+    },
+    "balanced": {
+      "GRADTEX FP": [
+        30,
+        2035
+      ],
+      "BEEMO FP": [
+        3,
+        108
+      ],
+      "prompt FP": [
+        5,
+        620
+      ],
+      "generated": [
+        233,
+        250
+      ],
+      "light": [
+        55,
+        244
+      ],
+      "moderate": [
+        1097,
+        1738
+      ]
+    },
+    "conservative": {
+      "GRADTEX FP": [
+        12,
+        2035
+      ],
+      "BEEMO FP": [
+        1,
+        108
+      ],
+      "prompt FP": [
+        2,
+        620
+      ],
+      "generated": [
+        229,
+        250
+      ],
+      "light": [
+        20,
+        244
+      ],
+      "moderate": [
+        928,
+        1738
+      ]
+    }
+  },
+  "model_sha256": "837c1264bb84628644dfee1eeced66bd8e824435790d482e21d13db30c35de28",
+  "calibration_sha256": "16535cdb03090a5421b55526621f7e6ca7edd059324efa9d20f0358a725e85d0",
+  "lineage": {
+    "data/sg31/desklib/adapter.safetensors": "f433e74d35d337f4e518a2997cece7dedda120325a68105b38d658d1fa971ba3",
+    "data/sg31/desklib/config.json": "361480cf3b443dd159f47915e915097603e653a29b797465d88de2bd5b2eafcc",
+    "data/models/desklib/model.safetensors": "c024a1704c65f5a4bffeda58745c58fc0ed67d6ca07b158b068a257238815265",
+    "data/sg31/fakespot/model.safetensors": "adc87ded15a8fbea26dec51a747adfd59ad1e9021073287e7e5e29209564e56c",
+    "data/sg30/strict/final.safetensors": "f5f42feb1dadbe87b4bcbcc4dc21c78246e400caff366bda18ccadba7ab63802",
+    "data/sg30/strict/export/tokenizer.json": "5124ef2ead1a10a717703bc436de7f353da76d6340e4587719b42b1693707964",
+    "scripts/sg31_desklib_model.py": "b2de40b8905a376e2ee18c573db5b37b26d8220eb26123bfbd24b3daefcac4ae",
+    "scripts/sg31_secondary.py": "eb6b54d69fd87ea65079d0b63d43662513d0f1a2467974c04b9c3938a0969864",
+    "scripts/sg3_clean.py": "1d27e44e945b4aa6718af07e2a9370b4f7a0dee789ca846d204d4d02d01631ef",
+    "scripts/sg3_model.py": "1757ae377af3980638e028a46d797ea7a181bd32d678c68ab4755dcdb07b6c77",
+    "scripts/sg3_score.py": "05b5685d2468b4d4fe362815d227dbf4a9378c0fae7d3fbe4270c16887f2a3f8",
+    "backend/detection/stats.py": "e455cadd228909dae5aa65b3811d17711c6fc76a6bea65b1c29f51232e12b45a",
+    "backend/detection/teacher31.py": "a226a9a92fc1d7960ac241abc4952580dbe89d99e7caaec6966cf59fb1166af4",
+    "scripts/sg31_stack.py": "ebdc2f9100293cf1b455924ac1e9091cdba2679fe609c4679b5e3d4bdafb6b54"
+  },
+  "joint_cut": "macro recall, 0.1 logit spacing"
+}

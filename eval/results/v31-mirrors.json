@@ -1,0 +1,54 @@
+{
+  "mined": 234,
+  "threshold": 0.5,
+  "positives": 98,
+  "model": "qwen3.5:4b",
+  "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+  "by_source": {
+    "BEEMO": 41,
+    "OASST": 35,
+    "GRADTEX": 13,
+    "Re3": 9
+  },
+  "by_register": {
+    "prompt_response": 76,
+    "narrative_prose": 5,
+    "professional_writing": 17
+  },
+  "generated": 98,
+  "kept": 98,
+  "continuations": 34,
+  "mean_relative_length_error": 0.07156923468786433,
+  "vetoed": 0,
+  "leakage": {
+    "reference_vectors": 72821,
+    "max_cosine": 0.5957947857640785,
+    "threshold": 0.85
+  },
+  "training": {
+    "rows": 3656,
+    "sha256": "b74f24bc5fa377b52ac9a7633292aabf88efeffb351e2401d5417bb4a3c36d68",
+    "source": {
+      "GRADTEX": 1975,
+      "BEEMO": 379,
+      "Re3": 59,
+      "OASST": 185,
+      "UltraFeedback": 400,
+      "MAABench": 320,
+      "SciDet": 80,
+      "Ghostbuster": 80,
+      "LocalQwen": 178
+    },
+    "level": {
+      "0": 1508,
+      "1": 390,
+      "2": 360,
+      "3": 1398
+    },
+    "register": {
+      "narrative_prose": 1247,
+      "prompt_response": 1461,
+      "professional_writing": 948
+    }
+  }
+}

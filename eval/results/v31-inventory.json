@@ -1,0 +1,303 @@
+{
+  "packages": {
+    "Jinja2": {
+      "version": "3.1.6",
+      "license": "License :: OSI Approved :: BSD License",
+      "license_metadata_sha256": "a9d12a80ef01f6c56c47128aaa0ce1518ca8c9925333ee56da07691788a2fe26"
+    },
+    "MarkupSafe": {
+      "version": "3.0.4",
+      "license": "BSD-3-Clause",
+      "license_metadata_sha256": "118dbcd2d5c9f9b296a9ede9fcc469c5840f7b98ad2c88461055bf2ceda38037"
+    },
+    "PyYAML": {
+      "version": "6.0.5",
+      "license": "MIT",
+      "license_metadata_sha256": "e5dcffe836b6ec8a58e492419b550e65fb8cbdc308503979e5dacb33ac7ea3b7"
+    },
+    "RapidFuzz": {
+      "version": "3.14.7",
+      "license": "MIT",
+      "license_metadata_sha256": "e5dcffe836b6ec8a58e492419b550e65fb8cbdc308503979e5dacb33ac7ea3b7"
+    },
+    "annotated-doc": {
+      "version": "0.0.7",
+      "license": "MIT",
+      "license_metadata_sha256": "e5dcffe836b6ec8a58e492419b550e65fb8cbdc308503979e5dacb33ac7ea3b7"
+    },
+    "annotated-types": {
+      "version": "0.9.0",
+      "license": "MIT",
+      "license_metadata_sha256": "e5dcffe836b6ec8a58e492419b550e65fb8cbdc308503979e5dacb33ac7ea3b7"
+    },
+    "anyio": {
+      "version": "4.17.0",
+      "license": "MIT",
+      "license_metadata_sha256": "e5dcffe836b6ec8a58e492419b550e65fb8cbdc308503979e5dacb33ac7ea3b7"
+    },
+    "certifi": {
+      "version": "2026.11.20",
+      "license": "MPL-2.0",
+      "license_metadata_sha256": "09962c1dc23fac80a0e5a88b2eb7051b74a6443a568ca2a045a4ec2fb82aeee5"
+    },
+    "charset-normalizer": {
+      "version": "3.5.3",
+      "license": "MIT",
+      "license_metadata_sha256": "e5dcffe836b6ec8a58e492419b550e65fb8cbdc308503979e5dacb33ac7ea3b7"
+    },
+    "click": {
+      "version": "8.5.1",
+      "license": "BSD-3-Clause",
+      "license_metadata_sha256": "118dbcd2d5c9f9b296a9ede9fcc469c5840f7b98ad2c88461055bf2ceda38037"
+    },
+    "cloudpickle": {
+      "version": "3.1.3",
+      "license": "BSD-3-Clause",
+      "license_metadata_sha256": "118dbcd2d5c9f9b296a9ede9fcc469c5840f7b98ad2c88461055bf2ceda38037"
+    },
+    "colorama": {
+      "version": "0.4.6",
+      "license": "License :: OSI Approved :: BSD License",
+      "license_metadata_sha256": "a9d12a80ef01f6c56c47128aaa0ce1518ca8c9925333ee56da07691788a2fe26"
+    },
+    "defusedxml": {
+      "version": "0.7.1",
+      "license": "PSFL",
+      "license_metadata_sha256": "0c2f49e924f843224c80690cefd02e03d44fcf8e4e21cb3a8af5ba0b4e0990e0"
+    },
+    "einops": {
+      "version": "0.8.2",
+      "license": "MIT",
+      "license_metadata_sha256": "e5dcffe836b6ec8a58e492419b550e65fb8cbdc308503979e5dacb33ac7ea3b7"
+    },
+    "fastapi": {
+      "version": "0.128.0",
+      "license": "MIT",
+      "license_metadata_sha256": "e5dcffe836b6ec8a58e492419b550e65fb8cbdc308503979e5dacb33ac7ea3b7"
+    },
+    "filelock": {
+      "version": "4.7.0",
+      "license": "MIT",
+      "license_metadata_sha256": "e5dcffe836b6ec8a58e492419b550e65fb8cbdc308503979e5dacb33ac7ea3b7"
+    },
+    "fsspec": {
+      "version": "2026.9.0",
+      "license": "BSD-3-Clause",
+      "license_metadata_sha256": "118dbcd2d5c9f9b296a9ede9fcc469c5840f7b98ad2c88461055bf2ceda38037"
+    },
+    "h11": {
+      "version": "0.16.0",
+      "license": "MIT",
+      "license_metadata_sha256": "e5dcffe836b6ec8a58e492419b550e65fb8cbdc308503979e5dacb33ac7ea3b7"
+    },
+    "httpcore": {
+      "version": "1.0.9",
+      "license": "BSD-3-Clause",
+      "license_metadata_sha256": "118dbcd2d5c9f9b296a9ede9fcc469c5840f7b98ad2c88461055bf2ceda38037"
+    },
+    "httpx": {
+      "version": "0.28.1",
+      "license": "BSD-3-Clause",
+      "license_metadata_sha256": "118dbcd2d5c9f9b296a9ede9fcc469c5840f7b98ad2c88461055bf2ceda38037"
+    },
+    "huggingface_hub": {
+      "version": "0.36.2",
+      "license": "Apache",
+      "license_metadata_sha256": "87ec4027e1c873944291bdd61ee07ed30d74d45cbb418c85ae256e0a18e9e2cc"
+    },
+    "idna": {
+      "version": "3.22",
+      "license": "BSD-3-Clause",
+      "license_metadata_sha256": "118dbcd2d5c9f9b296a9ede9fcc469c5840f7b98ad2c88461055bf2ceda38037"
+    },
+    "iniconfig": {
+      "version": "2.3.1",
+      "license": "MIT",
+      "license_metadata_sha256": "e5dcffe836b6ec8a58e492419b550e65fb8cbdc308503979e5dacb33ac7ea3b7"
+    },
+    "joblib": {
+      "version": "1.6.0",
+      "license": "BSD-3-Clause",
+      "license_metadata_sha256": "118dbcd2d5c9f9b296a9ede9fcc469c5840f7b98ad2c88461055bf2ceda38037"
+    },
+    "mpmath": {
+      "version": "1.3.0",
+      "license": "BSD",
+      "license_metadata_sha256": "49d9777da612e1f4e9269fa9f93ea324a66f9dcc7722ad812de124ef3f266d93"
+    },
+    "networkx": {
+      "version": "3.7",
+      "license": "BSD-3-Clause",
+      "license_metadata_sha256": "118dbcd2d5c9f9b296a9ede9fcc469c5840f7b98ad2c88461055bf2ceda38037"
+    },
+    "numpy": {
+      "version": "2.2.6",
+      "license": "See bundled multi-component notice in distribution metadata",
+      "license_metadata_sha256": "c2c756c00eb6289344b0d93f9c2802d9c0dc70957ae7af4294b9626499b630d9"
+    },
+    "packaging": {
+      "version": "26.4",
+      "license": "Apache-2.0 OR BSD-2-Clause",
+      "license_metadata_sha256": "f83c2e92648be1cbb1637ae2858514e098ea39d79224eb8f79abb92fca93bf69"
+    },
+    "pluggy": {
+      "version": "1.7.0",
+      "license": "MIT",
+      "license_metadata_sha256": "e5dcffe836b6ec8a58e492419b550e65fb8cbdc308503979e5dacb33ac7ea3b7"
+    },
+    "psutil": {
+      "version": "7.2.2",
+      "license": "BSD-3-Clause",
+      "license_metadata_sha256": "118dbcd2d5c9f9b296a9ede9fcc469c5840f7b98ad2c88461055bf2ceda38037"
+    },
+    "pyarrow": {
+      "version": "23.0.1",
+      "license": "Apache-2.0",
+      "license_metadata_sha256": "2af71558e438db0b73a20beab92dc278a94e1bbe974c00c1a33e3ab62d53a608"
+    },
+    "pydantic": {
+      "version": "2.12.5",
+      "license": "MIT",
+      "license_metadata_sha256": "e5dcffe836b6ec8a58e492419b550e65fb8cbdc308503979e5dacb33ac7ea3b7"
+    },
+    "pydantic_core": {
+      "version": "2.41.5",
+      "license": "MIT",
+      "license_metadata_sha256": "e5dcffe836b6ec8a58e492419b550e65fb8cbdc308503979e5dacb33ac7ea3b7"
+    },
+    "pypdf": {
+      "version": "7.4.2",
+      "license": "BSD-3-Clause",
+      "license_metadata_sha256": "118dbcd2d5c9f9b296a9ede9fcc469c5840f7b98ad2c88461055bf2ceda38037"
+    },
+    "pytest": {
+      "version": "8.3.5",
+      "license": "MIT",
+      "license_metadata_sha256": "e5dcffe836b6ec8a58e492419b550e65fb8cbdc308503979e5dacb33ac7ea3b7"
+    },
+    "python-multipart": {
+      "version": "0.0.37",
+      "license": "Apache-2.0",
+      "license_metadata_sha256": "2af71558e438db0b73a20beab92dc278a94e1bbe974c00c1a33e3ab62d53a608"
+    },
+    "regex": {
+      "version": "2026.12.32",
+      "license": "Apache-2.0 AND CNRI-Python",
+      "license_metadata_sha256": "df4fa55cf326e7f8be1c21a38faeaef9839cface29d6559d197b11ce09c37024"
+    },
+    "requests": {
+      "version": "2.34.2",
+      "license": "Apache-2.0",
+      "license_metadata_sha256": "2af71558e438db0b73a20beab92dc278a94e1bbe974c00c1a33e3ab62d53a608"
+    },
+    "safetensors": {
+      "version": "0.8.0",
+      "license": "License :: OSI Approved :: Apache Software License",
+      "license_metadata_sha256": "f5838d65a8d282792e3f70250e28bc2e70267caaea14dee8794106f096d1795e"
+    },
+    "scikit-learn": {
+      "version": "1.7.2",
+      "license": "BSD-3-Clause",
+      "license_metadata_sha256": "118dbcd2d5c9f9b296a9ede9fcc469c5840f7b98ad2c88461055bf2ceda38037"
+    },
+    "scipy": {
+      "version": "1.15.3",
+      "license": "See bundled multi-component notice in distribution metadata",
+      "license_metadata_sha256": "fdc97370baa2dc978acda51304116e4ca8cbeaccd64da774727e73366aca8b85"
+    },
+    "sentencepiece": {
+      "version": "0.2.3",
+      "license": "Apache-2.0",
+      "license_metadata_sha256": "2af71558e438db0b73a20beab92dc278a94e1bbe974c00c1a33e3ab62d53a608"
+    },
+    "setuptools": {
+      "version": "84.2.1",
+      "license": "MIT",
+      "license_metadata_sha256": "e5dcffe836b6ec8a58e492419b550e65fb8cbdc308503979e5dacb33ac7ea3b7"
+    },
+    "starlette": {
+      "version": "0.50.0",
+      "license": "BSD-3-Clause",
+      "license_metadata_sha256": "118dbcd2d5c9f9b296a9ede9fcc469c5840f7b98ad2c88461055bf2ceda38037"
+    },
+    "sympy": {
+      "version": "1.14.0",
+      "license": "BSD",
+      "license_metadata_sha256": "49d9777da612e1f4e9269fa9f93ea324a66f9dcc7722ad812de124ef3f266d93"
+    },
+    "threadpoolctl": {
+      "version": "3.8.0",
+      "license": "BSD-3-Clause",
+      "license_metadata_sha256": "118dbcd2d5c9f9b296a9ede9fcc469c5840f7b98ad2c88461055bf2ceda38037"
+    },
+    "tokenizers": {
+      "version": "0.22.2",
+      "license": "License :: OSI Approved :: Apache Software License",
+      "license_metadata_sha256": "f5838d65a8d282792e3f70250e28bc2e70267caaea14dee8794106f096d1795e"
+    },
+    "torch": {
+      "version": "2.9.1+cpu",
+      "license": "BSD-3-Clause",
+      "license_metadata_sha256": "118dbcd2d5c9f9b296a9ede9fcc469c5840f7b98ad2c88461055bf2ceda38037"
+    },
+    "torch (local CUDA training wheel)": {
+      "version": "2.11.0+cu128",
+      "license": "BSD-3-Clause",
+      "license_metadata_sha256": "118dbcd2d5c9f9b296a9ede9fcc469c5840f7b98ad2c88461055bf2ceda38037"
+    },
+    "tqdm": {
+      "version": "4.70.2",
+      "license": "MPL-2.0 AND MIT",
+      "license_metadata_sha256": "497716e0cebf8fb1944bbac349083f8ba656e10320c3f9811a955fc8786d0cc1"
+    },
+    "transformers": {
+      "version": "4.57.6",
+      "license": "Apache 2.0 License",
+      "license_metadata_sha256": "075e5377ffe49ea3415840cb784d85a27084d48632eff977f849c2892e766840"
+    },
+    "typing-inspection": {
+      "version": "0.4.5",
+      "license": "MIT",
+      "license_metadata_sha256": "e5dcffe836b6ec8a58e492419b550e65fb8cbdc308503979e5dacb33ac7ea3b7"
+    },
+    "typing_extensions": {
+      "version": "4.16.0",
+      "license": "PSF-2.0",
+      "license_metadata_sha256": "606b04e71db9ca7a05d4fcb08cc69001946922a9b909de4932413ea640da9486"
+    },
+    "urllib3": {
+      "version": "2.8.1",
+      "license": "MIT",
+      "license_metadata_sha256": "e5dcffe836b6ec8a58e492419b550e65fb8cbdc308503979e5dacb33ac7ea3b7"
+    },
+    "uvicorn": {
+      "version": "0.34.3",
+      "license": "BSD-3-Clause",
+      "license_metadata_sha256": "118dbcd2d5c9f9b296a9ede9fcc469c5840f7b98ad2c88461055bf2ceda38037"
+    }
+  },
+  "browser_packages": 40,
+  "browser_binaries": 4,
+  "fitting_sources": [
+    "BEEMO",
+    "GRADTEX",
+    "Ghostbuster",
+    "LocalQwen",
+    "MAABench",
+    "OASST",
+    "Re3",
+    "SciDet",
+    "UltraFeedback"
+  ],
+  "teacher_declarations": {
+    "desklib/ai-text-detector-v1.01": "MIT",
+    "fakespot-ai/roberta-base-ai-text-detection-v1": "Apache 2.0",
+    "microsoft/deberta-v3-xsmall": "MIT",
+    "Qwen/Qwen3.5-4B": "Apache 2.0"
+  },
+  "model_notice_sha256": "44b6db16ae08d2fd06a7358fbb747b486eef0058a81ea855fd0ba0548845f1b9",
+  "undeclared": 0,
+  "checked": 112,
+  "publication_authorized": false,
+  "scope": "Declared licenses, source notices and binary inventory only. No Python wheels, corpus text, model weights or desktop runtimes distributed."
+}
