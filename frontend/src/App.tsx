@@ -33,12 +33,13 @@ const initialOptions: Options = { contractions: false, casual: false, relaxed: f
 
 function loadPreferences() {
   const settings = savedSetting('config', defaultConfig)
+  // Desktop connections and WebGPU loads require an explicit choice in each tab.
   if (standalone) return {
     ...defaultConfig,
     provider: settings?.provider === 'browser' ? 'browser' as const : 'rules' as const,
     history: settings?.history === true, engines: [],
   }
-  return settings?.provider === 'browser' ? defaultConfig : settings
+  return ['rules', 'ollama', 'llamacpp'].includes(settings?.provider) ? settings : defaultConfig
 }
 
 function cacheReady() {
@@ -122,7 +123,7 @@ export default function App() {
     if (manual) changePanel('overview')
     try {
       await stream('analyze/stream', {
-        text: value.text, title: value.title || blank.title, save,
+        text: value.text, title: value.title || blank.title, save, ...(standalone ? { enhance: manual } : {}),
         engines: value.example && !manual ? [] : config.engines, profile_id: profileId, context: withoutContext ? '' : context,
       }, c.signal, ev => {
         if (ev.type === 'progress') setProgress(ev.message)
@@ -202,6 +203,10 @@ export default function App() {
     } catch (err) { notify(errorText(err), true) }
   }
   function load(saved: SavedDoc) {
+    if (latest.current !== doc) {
+      notify('Your draft changed while opening the saved copy. Your edits were kept.', true)
+      return
+    }
     if (!canOpen()) return
     setProfileId(profiles.some(p => p.id === saved.profile_id) ? saved.profile_id : null)
     setDocument({ text: saved.text, title: saved.title }, saved.result)
@@ -245,6 +250,21 @@ export default function App() {
       if (innerWidth > 900) editor.current?.focus({ preventScroll: true })
       editor.current?.setSelectionRange(pos, pos)
     })
+  }
+  function replaceSelection(span: Span, value: string) {
+    if (!selection || span.start < selection.start || span.end > selection.end || latest.current.text !== doc.text) return
+    const revised = normal(value)
+    const start = selection.start, end = selection.end + revised.length - (span.end - span.start)
+    edit(splice(doc.text, span, revised), true)
+    setSelection(end > start ? { ...selection, start, end, show: false } : null)
+    requestAnimationFrame(() => {
+      if (innerWidth > 900) editor.current?.focus({ preventScroll: true })
+      editor.current?.setSelectionRange(start, end)
+    })
+  }
+  function openEditing(key: 'humanize' | 'paraphrase') {
+    changePanel(key)
+    if (innerWidth <= 900) requestAnimationFrame(() => inspector.current?.parentElement?.scrollIntoView({ block: 'start' }))
   }
   function bringIntoView(selector: string) {
     const el = editor.current
@@ -338,8 +358,8 @@ export default function App() {
         scanning={scanning} report={report} history={history} canUndo={!!undoStack.current.length} canRedo={!!redoStack.current.length}
         inspect={inspect} viewLine={() => inspector.current?.parentElement?.scrollIntoView({ block: 'start' })}
         active={active} selection={selection} select={setSelection} replace={replace}
-        paraphrase={() => changePanel('paraphrase')} editor={editor} profileId={profileId} config={config}
-        notify={notify} context={() => setDrawer('context')} hasContext={!!context.trim()} preview={preview}
+        paraphrase={() => openEditing('paraphrase')} humanize={() => openEditing('humanize')} editor={editor} profileId={profileId} config={config}
+        notify={notify} context={() => setDrawer('context')} hasContext={!!context.trim()} preview={preview ?? (panel === 'humanize' ? selection : null)}
         example={() => setDocument(example)} />
       <aside className="paper inspector-card" aria-label="Inspector">
         <nav className="tabs" aria-label="Inspector panels">
@@ -350,7 +370,8 @@ export default function App() {
         </nav>
         <div ref={inspector} className="inspector" key={panel}>
           {panel === 'history' ? <HistoryView revision={revision} load={load} notify={notify} hasText={!!doc.text.trim()} save={save} /> :
-            panel === 'humanize' ? <Humanize options={options} pending={checking} suggestions={suggestions} profile={profile}
+            panel === 'humanize' ? <Humanize options={options} pending={checking} suggestions={suggestions} profile={profile} report={report} config={config}
+              selection={selection} clearSelection={() => setSelection(null)} replaceSelection={replaceSelection}
               text={doc.text} context={context} replace={replace} error={checkError} change={o => { setOptions(o); remember('options', o) }}
               highlight={s => { setPreview(s); if (s) requestAnimationFrame(() => bringIntoView('.target')) }} /> :
               panel === 'paraphrase' ? <Paraphrase text={doc.text} profile={profile} selection={selection} config={config}

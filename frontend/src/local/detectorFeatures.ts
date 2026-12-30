@@ -123,7 +123,7 @@ function hash(feature: string) {
 export const dimension = 1 << 18
 const f32 = Math.fround
 
-export function project(text: string, coefficients: Float32Array, char: boolean) {
+export function project(text: string, coefficients: Float32Array, char: boolean, gate?: Int8Array) {
   const bins = new Map<number, number>()
   function add(s: string) {
     const signed = hash(s)
@@ -154,6 +154,17 @@ export function project(text: string, coefficients: Float32Array, char: boolean)
       const weight = coefficients[j * stride + 1 + index]
       scores[j] = f32(scores[j] + f32(weight * value))
     }
+  }
+  if (gate) {
+    const small = new Map<number, number>()
+    for (const [i, x] of bins) small.set(i & 32767, (small.get(i & 32767) ?? 0) + x)
+    let squares = 0, z = 0
+    for (const v of small.values()) squares += v * v
+    const den = Math.sqrt(squares) || 1
+    for (const i of [...small.keys()].sort((a,b) => a-b)) {
+      z = f32(z + f32(f32(small.get(i)! / den) * gate[i + (char ? 32768 : 0)]))
+    }
+    scores.push(z)
   }
   return scores
 }

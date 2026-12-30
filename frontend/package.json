@@ -16,6 +16,8 @@
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.2.0",
     "@fontsource-variable/source-serif-4": "^5.2.0",
+    "@huggingface/transformers": "4.4.0",
+    "@mlc-ai/web-llm": "0.2.89",
     "d3-scale": "^4.0.2",
     "d3-shape": "^3.2.0",
     "diff": "^8.0.2",
@@ -26,6 +28,7 @@
     "react-dom": "^19.2.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "@tailwindcss/vite": "^4.1.15",
     "@types/d3-scale": "^4.0.9",
     "@types/d3-shape": "^3.1.7",

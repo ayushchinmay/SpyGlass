@@ -279,7 +279,7 @@ textarea.manuscript::selection { background: color-mix(in srgb, var(--accent) 25
 .score-gauge > div { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; }
 .score-gauge strong { line-height: 1.08; font-size: clamp(31px, 2.45vw, 43px); letter-spacing: -1.7px; font-weight: 660; }
 .score-gauge strong span { font-size: .62em; margin-left: 1px; font-weight: 600; letter-spacing: -.8px; }
-.score-gauge small { font-weight: 540; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.score-gauge small { font-weight: 540; color: var(--muted); font-size: clamp(10px,.79vw,12px); margin-top: 2px; }
 .score-gauge .meter { animation: float-in .35s ease; }
 .score-area h2 { margin-block: 6px 11px; font-size: clamp(24px, 1.95vw, 32px); font-weight: 660; letter-spacing: -1px; }
 .confidence, .strength, .band { display: inline-flex; align-items: center; }

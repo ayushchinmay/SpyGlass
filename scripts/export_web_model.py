@@ -1,4 +1,4 @@
-"""Pack the fitted SG-2.1 parameters for the standalone browser worker, without retraining."""
+"""Pack the fitted SG-2.2 parameters for the standalone browser worker."""
 import argparse
 import hashlib
 import json
@@ -17,13 +17,16 @@ TARGET = ROOT / "frontend" / "public" / "model" / "spyglass.bin"
 def pack():
     config = json.loads((ART / "calibration.json").read_text(encoding="utf-8"))
     lines = json.loads((ART / "lines.json").read_text(encoding="utf-8"))
-    if lines["version"] != config["version"] or lines["version"] != "SG-2.1":
+    extent = json.loads((ART/"extent.json").read_text(encoding="utf8"))
+    if {extent["version"],lines["version"],config["version"]} != {"SG-2.2"}:
         raise ValueError("Check browser model compatibility before exporting a new calibration.")
-    for name in ("words.npz", "characters.npz", "structure.npz"):
+    for name in ("words.npz", "characters.npz", "structure.npz","register.npz"):
         if hashlib.sha256((ART / name).read_bytes()).hexdigest() != config["sha256"][name]:
             raise ValueError(f"Calibration does not match {name}.")
     # Include only inference fields. Exclude audit cases and any training examples.
-    manifest = {k: config[k] for k in ("k", "weights", "thresholds", "version")}
+    manifest = {k: config[k] for k in ("k", "weights", "thresholds", "version","evidence",
+                  "response_weights","register_scale","register_bias","human_max")}
+    manifest["extent"]=extent["coefficients"]
     manifest["line"] = {k: lines[k] for k in ("offset", "coef", "k", "thresholds")}
     with np.load(ART / "structure.npz", allow_pickle=False) as data:
         manifest.update({k: data[k].tolist() for k in ("center", "spread", "baseline")})
@@ -44,8 +47,11 @@ def pack():
             if array.shape != (3, 2**18 + 1) or not np.isfinite(array).all():
                 raise ValueError(f"Unexpected {name} coefficient layout.")
             body.extend(array.astype("<f4", copy=False).tobytes())
-    # 40-byte header, padded JSON, then six float32 rows beginning with their intercepts.
-    return b"SG21" + struct.pack("<I", metadata_size) + hashlib.sha256(body).digest() + body
+    with np.load(ART/"register.npz",allow_pickle=False) as gate:
+        if gate["coef"].shape != (65536,) or gate["coef"].dtype != np.int8:
+            raise ValueError("Invalid register weights")
+        body.extend(gate["coef"].tobytes())
+    return b"SG22" + struct.pack("<I", metadata_size) + hashlib.sha256(body).digest() + body
 
 
 def verify():

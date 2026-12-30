@@ -1,7 +1,7 @@
 /** Private per-browser records. Keep them out of the service worker and network requests. */
 import type { SavedDoc, Profile, HistoryItem } from '../api'
 
-export type Fact={score:number;features:number[];design:number[]}
+export type Fact={version?:string;score:number;features:number[];design:number[]}
 export type Sample = {
   key:string; text:string; label:'human'|'assisted'|'ai'; scope:'line'|'document'; tag:string; fact?:Fact
 }

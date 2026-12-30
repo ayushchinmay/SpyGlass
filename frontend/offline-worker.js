@@ -21,6 +21,15 @@ self.addEventListener('fetch',event=>{
   url.search=''
   url.hash=''
   const key = url.href===root ? homepage : url.href
+  // Optional workers have their own explicit installation step. Only route
+  // immutable same-site worker paths, never look up a document or API call.
+  const optional = /^assets\/(neural|webllm)\.worker-[\w-]+\.js$/.exec(key.slice(root.length))
+  if (optional) {
+    const name = optional[1] === 'neural' ? 'spyglass-neural:' + root + ':tmr-b9aa251e-ort-1311' : 'spyglass-webllm-runtime-v1'
+    event.respondWith((async () => (await caches.match(key, {cacheName:name})) ||
+      fetch(new Request(key,{credentials:'omit',redirect:'error'})))())
+    return
+  }
   if(!urls.has(key)) return
   event.respondWith((async ()=>{
     const entry=await (await caches.open(id)).match(key)

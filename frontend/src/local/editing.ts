@@ -1,5 +1,6 @@
 import type { Options, Style, Suggestion } from '../api'
 import { plain, styles, contractions, regional, type Glossary } from './editingLexicon'
+import { discourse, reviseStructure } from './editingStructure'
 export { lookup } from './editingDictionary'
 
 export type Voice = { notes: string; whitelist: string[]; traits: string[]; snippets: string[] }
@@ -30,11 +31,22 @@ function protectedText(text: string, voice: Voice) {
   const spans = [
     /\x60{3}[\s\S]*?(?:\x60{3}|$)|\x60[^\x60\n]*\x60|“[^”\n]+”|"[^"\n]+"|‘[^’\n]+’|(?<!\w)'[^'\n]+'(?!\w)|(?:https?:\/\/|www\.)\S+|[\w.+-]{1,64}@[\w.-]+/gu,
     /^[ \t]*>[^\n]+/gmu,
+    /\b(?:[A-Z]{2,}[A-Za-z\d]*|[a-zA-Z]+\d+[\w.-]*|[a-z]+[A-Z]\w*)\b/g,
+    /\b[A-Z][a-z]+(?:[ \t]+(?:of[ \t]+|and[ \t]+|the[ \t]+)?[A-Z][\w’-]*)+\b/g,
+    /\[[^\]\r\n]{1,120}\]|\b\d+(?:[.,:/-]\d+)*(?:[%‰]|\p{L}+)?/gu,
   ]
   const whitelist = voice.whitelist.map(s => s.trim()).filter(Boolean)
   if (whitelist.length) spans.push(terms(whitelist))
   for (const pattern of spans) {
     for (const match of text.matchAll(pattern)) mask.fill(1, match.index, match.index + match[0].length)
+  }
+  for (const m of text.matchAll(/\b[A-Z][a-z]+\b/g)) {
+    const preceding = text.slice(Math.max(0, m.index - 48), m.index)
+    // A capitalized ordinary word in the middle of a sentence can be a
+    // surname, organization or product. Prefer to leave its spelling intact.
+    if (preceding.trim() && !/[.!?\n]["'’”)]*[ \t]*$/.test(preceding)) {
+      mask.fill(1, m.index, m.index + m[0].length)
+    }
   }
   return (start: number, end: number) => mask.subarray(start, end).includes(1)
 }
@@ -115,6 +127,10 @@ export function suggest(text: string, options: Options = defaultOptions, voice: 
       add(start, end, value, category, reason)
     }
   }
+  for (const s of discourse(text, 'advisor', locked, sentenceTarget(voice))) {
+    if (options.casual && s.category === 'Transitions' && /^(?:moreover|additionally|furthermore),/i.test(s.original)) continue
+    add(s.start, s.end, s.replacement, s.category, s.reason)
+  }
   substitute(plain, 'Plain language', 'This more direct expression can make the claim easier to follow.')
   substitute(spelling(text, options.region, locked), 'Spelling',
     options.region === 'keep' ? 'Two spellings appear. This follows the first one.' : 'Match your selected spelling convention.')
@@ -128,6 +144,7 @@ export function suggest(text: string, options: Options = defaultOptions, voice: 
   const leads = /(?:^|(?<=[.!?])|(?<=[.!?]["”]))[ \t]*(moreover|furthermore|additionally|in conclusion|to conclude|however|in summary),[ \t]+([a-z][a-z’'-]*)/gim
   for (const m of text.matchAll(leads)) {
     const start = m.index + m[0].indexOf(m[1]), end = m.index + m[0].length
+    if (changed[start]) continue
     const lead = normalize(m[1])
     if (options.casual && /^(?:however|moreover|furthermore|additionally)$/.test(lead)) {
       add(start, start + m[1].length + 1, lead === 'however' ? 'But' : 'And', 'Transitions',
@@ -210,20 +227,37 @@ export function suggest(text: string, options: Options = defaultOptions, voice: 
   return suggestions.sort((a, b) => a.start - b.start || Number(a.replacement === null) - Number(b.replacement === null) || a.end - b.end)
 }
 
-/** Deterministic phrase-level edits. No prose is sent to a service. */
-export function ruleRewrite(text: string, style: Style, voice: Voice = defaultVoice): string {
-  const locked = protectedText(text, voice)
-  const edits = { ...plain, ...styles[style] }
+function sentenceTarget(voice: Voice) {
+  return Number(voice.traits.join(' ').match(/(\d+(?:\.\d+)?) words(?: per sentence)?\b/i)?.[1] ?? 0)
+}
+
+/** Restructure first so lexical edits can see the revised clause boundaries. */
+export function ruleRewrite(text: string, style: Style, voice: Voice = defaultVoice,
+  pass: 'combined' | 'structure' | 'wording' = 'combined'): string {
   const british = /\b(?:analyse|analysed|colour|behaviour|centre|British English|UK spelling)\b/i
     .test([voice.notes, ...voice.traits, ...voice.snippets].join(' '))
+  // Strip framing before identifying nominalizations and repeated subjects.
+  const average = sentenceTarget(voice)
+  if (pass !== 'wording') {
+    text = reviseStructure(text, style, protectedText(text, voice), average, true)
+    text = reviseStructure(text, style, protectedText(text, voice), average, false)
+  }
+  if (pass === 'structure') return text
+  const locked = protectedText(text, voice)
+  const edits = { ...plain, ...styles[style] }
   const parts: string[] = []
   let cursor = 0, capitalize = false
   for (const m of text.matchAll(terms(Object.keys(edits)))) {
     const key = normalize(m[0])
+    // Mid-sentence occurrences may carry the argument ("she said it is
+    // important to note that …"). Only discourse() removes lead-ins.
+    if (/^(?:moreover,|furthermore,|in conclusion,|it is (?:worth noting|important to note) that)/.test(key)) continue
     let end = m.index + m[0].length
     if (m.index < cursor || locked(m.index, end) || !Object.hasOwn(edits, key)) continue
     if (!safeContraction(key, text.slice(end, end + 48))) continue
     let replacement = edits[key]
+    if (/\bimprove\b/i.test(replacement) && /\bimprove\b[^.!?\n]*$/i.test(text.slice(Math.max(0, m.index - 80), m.index))) continue
+    if (/^(show|shows)$/.test(key) && !/(?:data|studies|study|survey|findings|results|evidence|figures?|measurements?|reports?|charts?|experiments?)\s+$/i.test(text.slice(Math.max(0, m.index - 24), m.index))) continue
     if (!replacement) {
       if (!/[ \t]/.test(text[end] ?? '')) continue
       while (text[end] === ' ' || text[end] === '\t') end++

@@ -1,6 +1,8 @@
-import type { Options, Report, Style, StreamMessage, Profile } from '../api'
+import type { Options, Report, Style, StreamMessage, Profile, Provider } from '../api'
 import type { learn } from './learning'
-import { browserRewrite } from './browserAI'
+import { rewriteLLM } from './rewriteLLM'
+import { enhance } from './neural'
+import { preservationIssues } from './editingEvidence'
 import { suggest,lookup,ruleRewrite,type Voice } from './editing'
 import { get,all,drop,saveDoc,saveProfile,key,documents,summary,type History,type Portfolio,type Sample,type Fact } from './storage'
 
@@ -13,7 +15,8 @@ if(import.meta.env.PROD && 'serviceWorker' in navigator){
 }
 type Payload = {
   text:string; context?:string; profile_id?:string|null; save?:boolean; title?:string; options:Options
-  label:Sample['label']|'skip';scope?:Sample['scope'];tag?:string;style:Style;phrase?:boolean;provider:string
+  label:Sample['label']|'skip';scope?:Sample['scope'];tag?:string;style:Style;phrase?:boolean;provider:Provider
+  model:string; port:number; enhance?:boolean; whole?:boolean
 } & Partial<Pick<Profile,'name'|'notes'|'esl'|'whitelist'>>
 
 let worker:Worker|undefined
@@ -48,6 +51,13 @@ function task<T>(op:string,text:string,context='',docs: Sample[]=[],signal?:Abor
 async function portfolio(id:string){
   const profile=await get<Portfolio>('profiles',id)
   if(!profile) throw Error('That profile was deleted. Choose another profile.')
+  // Older reference features use a different structure transform. Recompute
+  // locally on read and persist on the next explicit profile change.
+  for (const sample of profile.events) {
+    if (sample.scope==='document' && sample.fact?.version!=='SG-2.2') {
+      sample.fact=await task<Fact>('example',sample.text)
+    }
+  }
   return profile
 }
 const stamp=()=>new Date().toISOString()
@@ -114,13 +124,14 @@ async function retain(data:Payload,result:Report|null){
   const id=result?.id??crypto.randomUUID()
   await saveDoc({id,title:data.title?.trim()||data.text.trim().split('\n')[0].slice(0,70),
     text:data.text,profile_id:data.profile_id??null,result,words:result?.words??data.text.trim().split(/\s+/u).length,
-    score:result?.score??null,band:result?.band??null,created_at:stamp()})
+    score:result?.involvement??null,band:result?.band??null,created_at:stamp()})
   return {id}
 }
 async function analyze(data:Payload,signal?:AbortSignal){
   check(data.text)
   const docs=data.profile_id?documents(await portfolio(data.profile_id),await key(data.text)):[]
   const report=await task<Report>('analyze',data.text,data.context??'',docs,signal)
+  if(data.enhance) await enhance(report,signal)
   signal?.throwIfAborted()
   if(data.save) await retain(data,report)
   return report
@@ -130,7 +141,7 @@ export async function localRequest(path:string,payload?:unknown,signal?:AbortSig
   const data=(payload??{}) as Payload
   const verb=method??(payload===undefined?'GET':'POST')
   if(path==='analyze') return analyze(data,signal)
-  if(path==='models/status') return {models:[],offline:true,version:'SG-2.1'}
+  if(path==='models/status') return {models:[],offline:true,version:'SG-2.2'}
   if(path.startsWith('thesaurus?')) return lookup(new URLSearchParams(path.slice(path.indexOf('?')+1)).get('q')??'')
   if(path==='humanize/suggest') return {suggestions:suggest(data.text,data.options,await voice(data))}
   if(path==='feedback'&&data.profile_id) return change(data.profile_id,'feedback',data,signal)
@@ -177,13 +188,25 @@ export async function localStream(path:string,payload:unknown,signal:AbortSignal
     check(data.text)
     const v=await voice(data)
     if(data.provider==='rules'){
-      receive({type:'token',text:ruleRewrite(data.text,data.style,v)})
-    }else if(data.provider==='browser'){
-      for await(const text of browserRewrite(data.text,data.style,v,!!data.phrase,signal)){
-        if(signal.aborted) return
-        receive({type:'token',text})
+      let chosen=ruleRewrite(data.text,data.style,v)
+      // Keep the complete style pass by default. If it raises the signal,
+      // try a narrower edit. Never alter the score, original or profile.
+      if (data.whole && !data.phrase && chosen!==data.text && data.text.length<=6000) {
+        const choices=new Set([chosen,ruleRewrite(data.text,data.style,v,'structure'),ruleRewrite(data.text,data.style,v,'wording')])
+        choices.delete(data.text)
+        if(choices.size>1){
+          const score=async (text:string)=>(await analyze({...data,text,save:false,enhance:false},signal)).involvement
+          const before=await score(data.text)
+          if(before!=null) for(const option of choices){
+            if(preservationIssues(data.text,option).length)continue
+            const after=await score(option)
+            if(after!=null && after<before){chosen=option;break}
+          }
+        }
       }
-    }else throw Error('Choose a browser rewrite option in Settings.')
+      receive({type:'token',text:chosen})
+    }else await rewriteLLM(data,v,signal,text=>{if(text) receive({type:'token',text})})
+    signal.throwIfAborted()
     receive({type:'done',provider:data.provider});return
   }
   throw Error('Unknown operation.')

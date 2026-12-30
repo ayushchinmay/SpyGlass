@@ -1,5 +1,5 @@
 import type { Sample, Fact } from './storage'
-import { matches } from './detector'
+import { matches, alertThreshold } from './detector'
 
 export type State = {refs:number[][];weights:number[];discount:boolean;calibration?:Record<string,number[]>}
 type Document = Sample & {fact:Fact}
@@ -17,7 +17,7 @@ const dot=(x:number[],w:number[])=>x.reduce((acc,v,i)=>acc+v*w[i],0)
 function fit(rows:Document[]){
   const ridge=12/(1+rows.length/60)
   const rate=1/(ridge+.25*rows.reduce((total,{fact})=>total+dot(fact.design,fact.design),0))
-  const low=[-.6,-.25,-.25,-.25,-.15126]
+  const low=[-.6,-.25,-.25,-.25,-.25]
   let w=[0,0,0,0,0]
   for(let i=0;i<400;i++){
     const gradient=w.map(v=>v*ridge)
@@ -56,7 +56,8 @@ export async function learn(rows:Sample[]) {
   state.weights=fit(train)
   const before=validation.map(d=>d.fact.score),after=await Promise.all(validation.map(d=>adjusted(d,state)))
   const brier=(ps:number[])=>mean(ps.map((p,i)=>(p-positive(validation[i]))**2))
-  const fpr=(ps:number[])=>mean(ps.filter((_,i)=>!positive(validation[i])).map(p=>Number(p>.9867200946654695)))
+  const threshold=await alertThreshold()
+  const fpr=(ps:number[])=>mean(ps.filter((_,i)=>!positive(validation[i])).map(p=>Number(p>threshold)))
   metrics.brier_before=brier(before); metrics.brier_after=brier(after)
   metrics.fpr_before=fpr(before); metrics.fpr_after=fpr(after)
   const accepted=metrics.brier_after<=metrics.brier_before && metrics.fpr_after<=metrics.fpr_before

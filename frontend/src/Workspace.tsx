@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import {
   BookUser, Check, CirclePlus, FileText, FolderClock, History, Import, Plus, RefreshCw,
   RotateCcw, Save, Settings2, SlidersHorizontal, Trash2, Undo2, Upload, UserRound,
@@ -10,6 +10,9 @@ import {
 import { Busy, Disclosure, Drawer, Empty, IconButton, Setting, Toggle } from './ui'
 import { providerLabel } from './Editing'
 import { browserAIStatus, prepareBrowserAI } from './local/browserAI'
+import { desktop, discover, ports, type Installed } from './local/desktopAI'
+import { prepareWebLLM, subscribeWebLLM, unloadWebLLM, webLLMState, webLLMSupported } from './local/webllm'
+import { EnhancedSettings } from './EnhancedSettings'
 
 export function HistoryView({ revision, load, notify, hasText, save }: {
   revision: number; load: (doc: SavedDoc) => void; notify: Notify; hasText: boolean; save: () => void
@@ -83,6 +86,32 @@ function BrowserStorage({ ready, cleared }: { ready: boolean; cleared: () => voi
   </>
 }
 
+function BrowserModel() {
+  const { status, progress, error } = useSyncExternalStore(subscribeWebLLM, webLLMState)
+  const supported = webLLMSupported()
+  return <>
+    <p><b>Qwen2.5 1.5B Instruct · 4-bit</b><br />Runs in a private WebGPU worker. Allow about 1 GB of storage and 2 GB of graphics memory.</p>
+    {!supported ? <p className="notice">WebGPU or persistent cache access is unavailable here. Choose another provider.</p> : <>
+      <p>Setup fetches missing files from Hugging Face, its delivery network and GitHub. The browser caches them for offline use. Rewrites and voice references stay on this device.</p>
+      {status === 'loading' ? <>
+        <div className="browser-progress" role="status">
+          <progress max={1} value={progress || undefined} aria-label="WebGPU model preparation" />
+          <span>Preparing WebGPU model{progress ? ' · ' + pct(progress) : '…'}</span>
+        </div>
+        <button className="btn secondary" type="button" onClick={unloadWebLLM}>Cancel setup</button>
+      </> : status === 'ready' || status === 'writing' || status === 'unloading' ? <>
+        <div className="notice success" role="status">{status === 'ready' ? 'WebGPU model ready.' :
+          status === 'writing' ? 'Rewrite in progress.' : 'Unloading model…'} Unloading keeps cached files.</div>
+        <button type="button" className="btn secondary" disabled={status === 'unloading'} onClick={unloadWebLLM}>Unload model</button>
+      </> : <>
+        {error && <p role="alert" className="notice error">{error}</p>}
+        <button type="button" className="btn secondary" onClick={prepareWebLLM}>Load or download WebGPU model</button>
+      </>}
+      <p>Reopen Settings to load the cached model after a reload. Clearing site data removes cached files and saved writing.</p>
+    </>}
+  </>
+}
+
 export function Settings({ config, status, refresh, apply, close, offlineReady, cleared }: {
   config: Config; status?: Status; refresh: () => void; apply: (v: Config) => void; close: () => void
   offlineReady: boolean; cleared: () => void
@@ -108,8 +137,51 @@ export function Settings({ config, status, refresh, apply, close, offlineReady, 
     } catch (err) { setSetupError(errorText(err)) }
     finally { setInstalling(false) }
   }
-  const waiting = standalone && draft.provider === 'browser' && (availability !== 'available' || installing)
-  const providers: Provider[] = standalone ? ['rules', 'browser'] : ['ollama', 'llamacpp', 'rules']
+  const [installed, setInstalled] = useState<Installed>(() => ({
+    ollama: standalone && config.provider === 'ollama' ? [config.model] : [],
+    llamacpp: standalone && config.provider === 'llamacpp' ? [config.model] : [],
+  }))
+  const [searching, setSearching] = useState(false)
+  const [searched, setSearched] = useState(false)
+  const search = useRef<AbortController | null>(null)
+  const gpu = useSyncExternalStore(subscribeWebLLM, webLLMState)
+  const providers: Provider[] = standalone ? ['rules', 'ollama', 'llamacpp', 'webllm', 'browser'] : ['ollama', 'llamacpp', 'rules']
+  const local = desktop(draft.provider) ? draft.provider : null
+  const waiting = searching || !!(standalone && (
+    (draft.provider === 'browser' && (availability !== 'available' || installing)) ||
+    (draft.provider === 'webllm' && !['ready','writing'].includes(gpu.status)) ||
+    (local && !installed[local].includes(draft.model))
+  ))
+  useEffect(() => () => {
+    search.current?.abort()
+    if (webLLMState().status === 'loading') unloadWebLLM()
+  }, [])
+  function choose(provider: Provider, models = installed) {
+    if (!desktop(provider)) {
+      setDraft({ ...draft, provider })
+      return
+    }
+    const model = (provider === draft.provider && models[provider].includes(draft.model) ? draft.model : models[provider][0])
+      ?? (standalone ? '' : provider === 'ollama' ? 'qwen3.5:4b' : 'local')
+    setDraft({ ...draft, provider, model, port: ports[provider] })
+  }
+  async function searchModels() {
+    const c = new AbortController()
+    search.current = c
+    setSearching(true)
+    setSearched(false)
+    try {
+      const models = await discover(c.signal)
+      if (c.signal.aborted) return
+      setInstalled(models)
+      const next = local && models[local].length ? local : models.ollama.length ? 'ollama' : models.llamacpp.length ? 'llamacpp' : null
+      if (next) choose(next, models)
+    } catch {
+      if (!c.signal.aborted) setInstalled({ ollama: [], llamacpp: [] })
+    } finally {
+      if (!c.signal.aborted) { setSearching(false); setSearched(true) }
+    }
+  }
   async function installation(id: string) {
     try {
       const data = await api<{ command: string; message: string }>('models/download', { id })
@@ -135,18 +207,43 @@ export function Settings({ config, status, refresh, apply, close, offlineReady, 
       <section className="form-block">
         <h3>Paraphraser</h3>
         <label>Local provider
-          <select value={draft.provider} disabled={installing} onChange={e => {
-            const provider = e.target.value as Provider
-            if (standalone) { setDraft({ ...draft, provider }); return }
-            const llama = provider === 'llamacpp'
-            setDraft({ ...draft, provider, model: llama ? 'local' : 'qwen3.5:4b', port: llama ? 8080 : 11434 })
-          }}>
+          <select aria-label="Local provider" value={draft.provider} disabled={installing || searching || gpu.status === 'loading'} onChange={e => choose(e.target.value as Provider)}>
             {providers.map(id => <option key={id} value={id}>{providerLabel[id]}</option>)}
           </select>
         </label>
-        {draft.provider === 'rules' ? <p>Limited edits from a local phrase list. {standalone
-          ? 'Switch to Browser AI to check whether this device supports generative rewriting.'
-          : 'Voice matching is strongest with a language model.'}</p> : standalone ? <>
+        {draft.provider === 'rules' && <p>On-device edits to phrasing, sentence structure and rhythm. No model download required.</p>}
+        {(local || draft.provider === 'rules') && <>
+          <p>Find installed models on this computer. Only Ollama (11434) and llama.cpp (8080) are queried. Discovery sends no document text.</p>
+          <button type="button" className="btn secondary" disabled={searching} onClick={searchModels}>
+            <RefreshCw className={searching ? 'animate-spin' : ''} />{searching ? 'Checking local servers…' : 'Detect local models'}
+          </button>
+          {searched && <div className={'notice' + (installed.ollama.length + installed.llamacpp.length ? ' success' : '')} role="status">
+            {installed.ollama.length + installed.llamacpp.length ?
+              'Ollama · ' + installed.ollama.length + '   /   llama.cpp · ' + installed.llamacpp.length :
+              'No compatible local models found. Check your server and browser permissions or select Rules.'}
+          </div>}
+          {local && <>
+            {installed[local].length > 0 && <label>Installed model
+              <select aria-label="Installed model" value={draft.model} disabled={searching} onChange={e => setDraft({ ...draft, model: e.target.value, port: ports[local] })}>
+                {!installed[local].includes(draft.model) && <option value={draft.model}>Choose a model</option>}
+                {installed[local].map(name => <option key={name} value={name}>{name}</option>)}
+              </select>
+            </label>}
+            {standalone ? <p>Use a trusted local server with cloud features disabled. Rewriting sends selected text and active voice excerpts to localhost on port {ports[local]}. The server may log requests. This connection lasts for this tab only.</p> : <>
+              <div className="grid grid-cols-[1fr_112px] gap-3">
+                <label>Model name<input className="field" required value={draft.model} maxLength={160} disabled={searching}
+                  onChange={e => setDraft({ ...draft, model: e.target.value })} /></label>
+                <label>Port<input className="field" type="number" min={1024} max={65535} required disabled={searching}
+                  value={draft.port || ''} onChange={e => setDraft({ ...draft, port: Number(e.target.value) })} /></label>
+              </div>
+              <p>Only 127.0.0.1 is supported. Use a trusted model with cloud features disabled. Rewrites can include short excerpts from active voice references.</p>
+            </>}
+          </>}
+        </>}
+        {draft.provider === 'webllm' && <BrowserModel />}
+        {standalone && draft.provider !== 'webllm' && ['ready','writing'].includes(gpu.status) &&
+          <button type="button" className="text-btn" onClick={unloadWebLLM}>Unload WebGPU model</button>}
+        {draft.provider === 'browser' && <>
           <p>Browser AI uses a built-in model on this device. Rewrites may include short snippets from active voice references.</p>
           {installing ? <div role="status" className="browser-progress">
             <progress max={1} value={progress || undefined} aria-label="Model preparation" />
@@ -160,21 +257,16 @@ export function Settings({ config, status, refresh, apply, close, offlineReady, 
             </> : availability === 'checking' ? <Busy label="Checking browser support" /> :
               <div className="notice" role="status">Browser AI is unavailable here. Select Rules for offline phrase edits.</div>}
           {setupError && <div className="notice error" role="alert">{setupError}</div>}
-        </> : <>
-          <div className="grid grid-cols-[1fr_112px] gap-3">
-            <label>Model name<input className="field" required value={draft.model} maxLength={160}
-              onChange={e => setDraft({ ...draft, model: e.target.value })} /></label>
-            <label>Port<input className="field" type="number" min={1024} max={65535} required
-              value={draft.port || ''} onChange={e => setDraft({ ...draft, port: Number(e.target.value) })} /></label>
-          </div>
-          <p>Only 127.0.0.1 is supported. Use a local model with cloud features disabled. Rewrites may include short snippets from active voice references.</p>
         </>}
       </section>
-      {standalone ? <section className="form-block">
-        <h3>Analysis model</h3>
-        <p>The statistical detector runs locally with bundled weights. The selected rewrite provider does not affect the scoring model.</p>
-        {status?.version && <p>Detector version · {status.version}</p>}
-      </section> : <section className="form-block">
+      {standalone ? <>
+        <section className="form-block">
+          <h3>Analysis model</h3>
+          <p>The statistical detector runs locally with bundled weights. The selected rewrite provider does not affect the scoring model.</p>
+          {status?.version && <p>Detector version · {status.version}</p>}
+        </section>
+        <EnhancedSettings />
+      </> : <section className="form-block">
         <div className="section-head"><h3>Analysis models</h3>
           <IconButton label="Refresh models" icon={RefreshCw} onClick={refresh} type="button" /></div>
         <p>Built-in statistical analysis runs by default. Additional engines can take longer. Install models separately during setup.</p>

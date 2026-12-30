@@ -15,7 +15,7 @@ def key(text):
 
 def example(text):
     ps,x,raw,contributions,offset = batch_predict([text])
-    return {"score":float(ps[0,0]),"features":x[0].tolist(),
+    return {"version":config()["version"],"score":float(ps[0,0]),"features":x[0].tolist(),
             "design":[1.,*np.clip(raw[0,0],-3,3).tolist()]}
 
 def standardize(x):
@@ -84,7 +84,7 @@ def learn(examples):
         z=log_odds(old)+X@w
         return float(np.sum(np.logaddexp(0,z)-y*z)+ridge*w@w/2), X.T@(expit(z)-y)+ridge*w
     result=minimize(objective,np.zeros(X.shape[1]),method="L-BFGS-B",jac=True,
-                    bounds=[(-.6,.6)]+[(-min(.25,w),.25) for w in config()["weights"][0][1:]])
+                    bounds=[(-.6,.6)]+[(-.25,.25)]*(X.shape[1]-1))
     if not result.success: return state
     def adjusted(rows,w):
         X,old,y=rr(rows)

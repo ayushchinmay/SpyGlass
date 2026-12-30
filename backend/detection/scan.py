@@ -43,9 +43,9 @@ def weights(a,b,win):
 
 def engine_rows(raw,pieces):
     out=[]
-    details=["Learned frequencies of single words and adjacent pairs.",
-             "Four-character sequences, including spacing, spelling and punctuation.",
-             "Boosted trees over 54 measures of length, rhythm and function words.",
+    details=["Word and phrase evidence across edit levels, including half of any corroborating edit signal.",
+             "Four-character evidence across edit levels, including half of any corroborating edit signal.",
+             "Rhythm and function words. Paragraph spacing is ignored and this contribution is capped at ±0.60.",
              "Variance across the three model outputs. Its fitted effect is shown in log odds."]
     for j,(identity,name) in enumerate(ENGINE_NAMES):
         value=float(raw[j])
@@ -112,7 +112,7 @@ def events(text,context="",profile=None,engines=None):
     disagreement=np.sqrt(raw[:,0,3])
     decision=band(doc_score,intensity,n,unsupported=unsupported)
     if decision==BANDS[4] and n>=80 and not unsupported:
-        warnings.append("Evidence falls between the human range and conservative alert thresholds.")
+        warnings.append("The binary signal falls between the human range and the alert threshold. No verdict was assigned.")
     ranks=None
     token_map={}
     curvature=None
@@ -216,7 +216,12 @@ def events(text,context="",profile=None,engines=None):
             band=line_band,short=short,excluded=excluded,voice_match=match,drift=d if not invalid else 0.,
             reasons=reasons,curvature=float(overlap@curvature) if curvature is not None and not invalid else None,
             disagreement=div,tokens=[] if invalid else tokens))
+    from . import stats
+    from .wave2 import involvement
+    extent,support=involvement(stats.ART/"extent.json",lines,doc_score,intensity,
+                               n>=80 and not unsupported and cfg["version"]=="SG-2.2")
     result=dict(id=uuid4().hex,score=doc_score,intensity=intensity,band=decision,
+        involvement=extent,span_fraction=support,
         confidence=tier(n,disagreement[0],decision),calibrated=bool(n>=80 and not unsupported and not profile),
         words=len(WORD.findall(text)),lines=lines,engines=raw_engines,warnings=warnings,
         voice_match=float(matches[0]) if matches is not None else None,disagreement=float(disagreement[0]),

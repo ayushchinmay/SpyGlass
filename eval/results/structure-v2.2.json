@@ -1,0 +1,85 @@
+{
+  "BEEMO": {
+    "n": 362,
+    "eligible": 231,
+    "alerts_before": 33,
+    "alerts_flat": 23,
+    "alerts_after": 8,
+    "structure_before": -0.057665280351016056,
+    "structure_after": -0.04562423938541344,
+    "top": [
+      {
+        "feature": "(",
+        "mean": 0.1605581158213911,
+        "mean_positive": 0.183416962561998
+      },
+      {
+        "feature": ",",
+        "mean": 0.05047436773309673,
+        "mean_positive": 0.09255655237535759
+      },
+      {
+        "feature": "sentence SD",
+        "mean": 0.04981098687586461,
+        "mean_positive": 0.07138406598450604
+      },
+      {
+        "feature": "of",
+        "mean": 0.021225892097455422,
+        "mean_positive": 0.04290438431757702
+      },
+      {
+        "feature": "a",
+        "mean": 0.0056119388013415195,
+        "mean_positive": 0.04269060280149395
+      },
+      {
+        "feature": "short words",
+        "mean": 0.026144999273736716,
+        "mean_positive": 0.042414464528839686
+      }
+    ]
+  },
+  "admissions": {
+    "n": 70,
+    "eligible": 70,
+    "alerts_before": 18,
+    "alerts_flat": 18,
+    "alerts_after": 0,
+    "structure_before": 0.3823000552570973,
+    "structure_after": 0.054406540272199065,
+    "top": [
+      {
+        "feature": "(",
+        "mean": 0.2349632672727821,
+        "mean_positive": 0.24460015653907888
+      },
+      {
+        "feature": "i",
+        "mean": 0.1950471629193383,
+        "mean_positive": 0.19529139713185983
+      },
+      {
+        "feature": "word length SD",
+        "mean": 0.14330774218563555,
+        "mean_positive": 0.1757181777436913
+      },
+      {
+        "feature": "\"",
+        "mean": 0.14765696158474215,
+        "mean_positive": 0.1727337535701442
+      },
+      {
+        "feature": "repeated openings",
+        "mean": 0.09777879183935545,
+        "mean_positive": 0.0986327539290389
+      },
+      {
+        "feature": "sentence SD",
+        "mean": -0.012643488945579422,
+        "mean_positive": 0.07615751201075235
+      }
+    ]
+  },
+  "method": "Replace one structure input with its training center. Mean positive drop in weighted log odds includes zeros on eligible humans. Correlated effects do not add. Flat uses whitespace normalization on all engines."
+}

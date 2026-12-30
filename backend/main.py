@@ -3,6 +3,8 @@ from __future__ import annotations
 import asyncio
 from contextlib import asynccontextmanager
 import json
+import re
+import httpx
 from typing import Annotated,Literal
 from urllib.parse import urlsplit
 from fastapi import FastAPI, HTTPException, UploadFile, Request, Query
@@ -161,6 +163,39 @@ async def analyze_stream(req:Scan):
 @app.get("/api/models/status")
 def status():
     return dict(models=neural.status(),offline=True,version=config()["version"])
+
+async def _installed(client:httpx.AsyncClient,ollama:bool):
+    """Read a bounded public model list. Never use server-supplied addresses."""
+    url="http://127.0.0.1:11434/api/tags" if ollama else "http://127.0.0.1:8080/v1/models"
+    try:
+        async with asyncio.timeout(4):
+            async with client.stream("GET",url) as response:
+                if response.status_code!=200: return []
+                raw=bytearray()
+                async for chunk in response.aiter_bytes():
+                    raw.extend(chunk)
+                    if len(raw)>2_000_000: return []
+            records=json.loads(raw).get("models" if ollama else "data")
+            if not isinstance(records,list): return []
+            found={}
+            for row in records:
+                if not isinstance(row,dict) or row.get("remote_host") or row.get("remote_model"): continue
+                name=(row.get("name") or row.get("model")) if ollama else row.get("id")
+                if (isinstance(name,str) and len(name)<=160 and ".." not in name and "cloud" not in name.lower()
+                        and re.fullmatch(r"[\w.-]+(?:/[\w.-]+){0,2}(?::[\w.+-]+)?",name,re.ASCII)):
+                    found[name]=None
+                    if len(found)>=512: break
+            return list(found)
+    except (httpx.HTTPError,TimeoutError,ValueError,AttributeError,RecursionError):
+        return []
+
+@app.get("/api/models/installed")
+async def installed_models():
+    # Discovery is separate from automatic model status checks. The selected
+    # model still has to pass the paraphraser's local-weight preflight.
+    async with httpx.AsyncClient(trust_env=False,follow_redirects=False,timeout=3) as client:
+        ollama,llamacpp=await asyncio.gather(_installed(client,True),_installed(client,False))
+        return {"ollama":ollama,"llamacpp":llamacpp}
 
 @app.post("/api/models/download")
 def model_command(req:Download):

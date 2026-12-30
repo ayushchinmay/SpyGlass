@@ -1,0 +1,14 @@
+.edit-evidence { background: var(--soft); border-left: 3px solid var(--edge); border-radius: 0 7px 7px 0; padding: 8px 10px; margin-bottom: 10px; color: var(--muted); }
+.edit-evidence b, .selection-edit b { color: var(--ink); font-weight: 600; }
+.edit-delta, .delta-pending { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 9px 0 14px; }
+.edit-delta { color: var(--ink); font-variant-numeric: tabular-nums; font-size: 13px; }
+.edit-delta svg, .delta-pending svg { width: 14px; height: 14px; flex: none; }
+.edit-delta span { color: var(--muted); margin-right: auto; flex: 1 1 100px; }
+.edit-delta strong { color: var(--accent); background: var(--tint); padding: 2px 6px; border-radius: 5px; font-weight: 550; white-space: nowrap; }
+.selection-edit { background: var(--soft); padding: 14px; border: 1px solid var(--edge); border-radius: 11px; display: grid; gap: 10px; margin: 0 0 15px; }
+.selection-edit .section-head { margin: 0; }
+.selection-edit blockquote { font-family: var(--serif); line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 144px; overflow: auto; }
+.selection-edit details { margin-top: 6px; }
+.selection-edit summary { cursor: pointer; color: var(--accent); }
+.selection-edit .comparison { margin: 9px 0 0; }
+.selection-edit .notice { margin: 0; }

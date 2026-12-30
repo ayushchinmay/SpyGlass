@@ -1,0 +1,47 @@
+SpyGlass MAA1 five-family classifier
+Non-Commercial Research
+
+This notice applies to the optional maa.bin model weights, calibration and
+associated model metadata. SpyGlass source code retains its separate MIT
+license. Other third-party assets retain their own terms.
+
+The SpyGlass contributors offer this optional model under the Creative
+Commons Attribution-NonCommercial 4.0 International license (CC BY-NC 4.0).
+
+Full license: https://creativecommons.org/licenses/by-nc/4.0/legalcode.en
+Summary: https://creativecommons.org/licenses/by-nc/4.0/
+
+You may copy, share and adapt the licensed material for noncommercial
+purposes under the license. Give appropriate credit, link the license and
+indicate any changes. Retain applicable notices. Do not imply endorsement
+or impose additional legal or technological restrictions. The full license
+controls, including its warranty disclaimer and limitation of liability.
+
+Attribution
+
+SpyGlass contributors (2026). SpyGlass MAA1 five-family classifier.
+This classifier was independently trained and calibrated on the following
+source dataset. The model artifact contains quantized statistical weights,
+class labels, scaling factors and decision thresholds. It includes no
+corpus documents, pre-trained ATLAS adapters or ATLAS model weights.
+
+MAABench, released by Minseok Ko, Hyunseok Lee, Woomin Song, Beomjun Kim,
+Jinwoo Shin and Kunwoong Kim (KAIST). Dataset license CC BY-NC 4.0.
+Dataset: https://huggingface.co/datasets/ming9999/maabench
+Revision: 1d92517f263cf56a75424fd4bcdae504dd9a7770
+Project: https://komseok0109.github.io/ATLAS/
+Paper: Ko, M., Lee, H., Song, W., Kim, B., Shin, J., and Kim, K. (2026).
+Who's Behind the Text? Robust Model Authorship Attribution.
+arXiv:2610.19583. https://arxiv.org/abs/2610.19583
+
+Changes and limitations
+
+SpyGlass extracts signed hashed word and character features from MAABench
+training examples, fits five linear classifiers, quantizes coefficients
+and fits a temperature and abstention policy on separate validation data.
+The dataset authors have not endorsed this application.
+
+This experimental comparison covers five families only. Other generators,
+mixed writing and human texts can receive a confident but incorrect match.
+The dataset card cautions against using these results as the sole basis for
+decisions about people. A score cannot prove authorship or misconduct.

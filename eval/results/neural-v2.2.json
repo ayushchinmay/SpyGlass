@@ -1,0 +1,242 @@
+[
+  {
+    "id": "H01",
+    "type": "result",
+    "score": 0.9821300088361891,
+    "device": "WASM",
+    "used": 1,
+    "windows": 1
+  },
+  {
+    "id": "H02",
+    "type": "result",
+    "score": 0.5290944384938735,
+    "device": "WASM",
+    "used": 2,
+    "windows": 2
+  },
+  {
+    "id": "H03",
+    "type": "result",
+    "score": 0.9804308990360718,
+    "device": "WASM",
+    "used": 1,
+    "windows": 1
+  },
+  {
+    "id": "H04",
+    "type": "result",
+    "score": 0.9435676176315008,
+    "device": "WASM",
+    "used": 1,
+    "windows": 1
+  },
+  {
+    "id": "H05",
+    "type": "result",
+    "score": 0.9654222367891707,
+    "device": "WASM",
+    "used": 1,
+    "windows": 1
+  },
+  {
+    "id": "H06",
+    "type": "result",
+    "score": 0.9838549476881906,
+    "device": "WASM",
+    "used": 1,
+    "windows": 1
+  },
+  {
+    "id": "H07",
+    "type": "result",
+    "score": 0.9618793480576652,
+    "device": "WASM",
+    "used": 1,
+    "windows": 1
+  },
+  {
+    "id": "H08",
+    "type": "result",
+    "score": 0.021602796610377156,
+    "device": "WASM",
+    "used": 1,
+    "windows": 1
+  },
+  {
+    "id": "H09",
+    "type": "result",
+    "score": 0.01591645646687984,
+    "device": "WASM",
+    "used": 1,
+    "windows": 1
+  },
+  {
+    "id": "H10",
+    "type": "result",
+    "score": 0.7494616338411805,
+    "device": "WASM",
+    "used": 1,
+    "windows": 1
+  },
+  {
+    "id": "L01",
+    "type": "result",
+    "score": 0.9856673825682282,
+    "device": "WASM",
+    "used": 1,
+    "windows": 1
+  },
+  {
+    "id": "L02",
+    "type": "result",
+    "score": 0.12354688520009183,
+    "device": "WASM",
+    "used": 1,
+    "windows": 1
+  },
+  {
+    "id": "L03",
+    "type": "result",
+    "score": 0.13823050017715902,
+    "device": "WASM",
+    "used": 1,
+    "windows": 1
+  },
+  {
+    "id": "L04",
+    "type": "result",
+    "score": 0.8251734801573111,
+    "device": "WASM",
+    "used": 1,
+    "windows": 1
+  },
+  {
+    "id": "L05",
+    "type": "result",
+    "score": 0.9716939105864564,
+    "device": "WASM",
+    "used": 1,
+    "windows": 1
+  },
+  {
+    "id": "M01",
+    "type": "result",
+    "score": 0.9872603844095414,
+    "device": "WASM",
+    "used": 1,
+    "windows": 1
+  },
+  {
+    "id": "M02",
+    "type": "result",
+    "score": 0.9874277753464753,
+    "device": "WASM",
+    "used": 1,
+    "windows": 1
+  },
+  {
+    "id": "M03",
+    "type": "result",
+    "score": 0.9841858673057396,
+    "device": "WASM",
+    "used": 1,
+    "windows": 1
+  },
+  {
+    "id": "M04",
+    "type": "result",
+    "score": 0.9869371324907041,
+    "device": "WASM",
+    "used": 1,
+    "windows": 1
+  },
+  {
+    "id": "M05",
+    "type": "result",
+    "score": 0.9811553680391905,
+    "device": "WASM",
+    "used": 1,
+    "windows": 1
+  },
+  {
+    "id": "G01",
+    "type": "result",
+    "score": 0.9870800681906937,
+    "device": "WASM",
+    "used": 1,
+    "windows": 1
+  },
+  {
+    "id": "G02",
+    "type": "result",
+    "score": 0.976649235886621,
+    "device": "WASM",
+    "used": 1,
+    "windows": 1
+  },
+  {
+    "id": "G03",
+    "type": "result",
+    "score": 0.9865996067418851,
+    "device": "WASM",
+    "used": 1,
+    "windows": 1
+  },
+  {
+    "id": "G04",
+    "type": "result",
+    "score": 0.9825846036519914,
+    "device": "WASM",
+    "used": 1,
+    "windows": 1
+  },
+  {
+    "id": "G05",
+    "type": "result",
+    "score": 0.9876436449255119,
+    "device": "WASM",
+    "used": 1,
+    "windows": 1
+  },
+  {
+    "id": "G06",
+    "type": "result",
+    "score": 0.9861655984682596,
+    "device": "WASM",
+    "used": 1,
+    "windows": 1
+  },
+  {
+    "id": "G07",
+    "type": "result",
+    "score": 0.42966688454043817,
+    "device": "WASM",
+    "used": 1,
+    "windows": 1
+  },
+  {
+    "id": "G08",
+    "type": "result",
+    "score": 0.9640136382928708,
+    "device": "WASM",
+    "used": 1,
+    "windows": 1
+  },
+  {
+    "id": "G09",
+    "type": "result",
+    "score": 0.9845914616638116,
+    "device": "WASM",
+    "used": 1,
+    "windows": 1
+  },
+  {
+    "id": "G10",
+    "type": "result",
+    "score": 0.9862949780101969,
+    "device": "WASM",
+    "used": 1,
+    "windows": 1
+  }
+]

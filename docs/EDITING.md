@@ -1,10 +1,22 @@
 # Editing with SpyGlass
 
-## Website
+## Wave 2 editing workflow
 
-The [hosted studio](https://ayushchinmay.github.io/SpyGlass/) caches a compact WordNet and Moby dictionary with the app. Select text and choose a suggestion to preview or replace it. The settings panel offers instant rules and, on compatible devices, an optional on-device model. Generation can require an additional download through the browser's [built-in AI interface](https://developer.chrome.com/docs/ai/prompt-api). Prepare that model while online if you want to use it offline. The rules operate locally even when the browser lacks a model.
+* **Change a selection directly.** Highlight the passage, choose **Open Humanize**, check the selection shown in the inspector and click **Humanize selection**. SpyGlass replaces only that range, keeps the revision selected and rescans the document. Use **Compare versions** or **Undo edit** to review or restore it. **Use all** clears the selection. If a check detects an altered name, number or quotation, the original stays in place. These checks can miss errors.
+* **Apply one suggestion.** Humanize prioritizes edits on lines with a positive detector signal, shows the line and its measured evidence, and separates other copyedits. Each visible replacement triggers a fresh document scan with just that edit applied. **Apply** commits it. Advice requiring your own wording has no score preview. A signal for a passage does not prove that a particular word caused it.
+* **Review a full rewrite first.** Paraphrase works on a selection or the full draft. Choose **Creative**, **Concise**, **Technical**, **Academic** or **Conversational**. Review the side-by-side diff and the rescan before choosing **Replace** or **Copy**.
 
-The release test exercised all five rule styles after disconnecting the browser. The browser model integration was checked using a simulated provider. Output quality and actual hardware availability for that option need separate testing.
+Before and after use the same document context and active profile. The delta is the change in estimated AI involvement, in percentage points. Within a visible group, Humanize lists edits that lower the estimate first. For full documents of up to 6,000 characters, the browser can try two narrower passes (structure and wording) if the combined rules raise the estimate. A lower score cannot establish that a revision sounds natural. Verify meaning, attribution, grammar and citations yourself.
+
+## Website providers and privacy
+
+The [hosted studio](https://ayushchinmay.github.io/SpyGlass/) caches a compact WordNet and Moby dictionary. Lookup uses the same dictionary asset for every query. Selected words stay in the browser.
+
+* **Rules** needs no model download. It can remove empty openings, join repeated subjects, split long independent clauses and convert some noun phrases to active verbs. It can leave unfamiliar constructions unchanged. The five styles can produce the same result on short passages.
+* **WebGPU** runs a quantized Qwen2.5 1.5B Instruct model in a browser worker. Use **Load or download WebGPU model** while online. Setup retrieves missing assets from Hugging Face, its delivery network and GitHub. Unloading frees the running model and keeps cached files. **Browser AI** uses a compatible browser’s [built-in model](https://developer.chrome.com/docs/ai/prompt-api) and can require separate preparation. Device support and cache retention vary.
+* **Desktop providers** require an installed model. In Settings, **Detect local models** checks Ollama on port 11434 and llama.cpp on port 8080 without sending manuscript text. Select a trusted server for this tab. A browser may block the connection. Desktop generation sends the text being rewritten to that server, which may log it. Disable cloud features before use.
+
+With a profile active, local model prompts can include domain notes, protected terms, average sentence length, contraction rate and up to two short human writing samples. Use only references you are comfortable sharing with the chosen local provider.
 
 ## Research edition setup
 
@@ -27,9 +39,7 @@ Select a word or phrase to look up candidates. WordNet provides part of speech. 
 
 The advisor checks cadence, repeated openings, formulaic transitions, long sentences, lists, vague claims, hyphenation and spelling. A proposed change is optional. Advice without a replacement calls for judgment or a verifiable example. Set a regional preference to suggest one spelling across the text. The default only raises inconsistent pairs. Casual openings, contraction edits and relaxed punctuation require opting in. Mark domain terms as protected in a profile. The rules skip recognized code, URLs and quotations. They cannot parse every citation format. A style suggestion carries no authorship weight.
 
-## Paraphrasing
-
-**Rules** uses deterministic phrase substitutions. It works entirely in process, preserves protected spans and can return unchanged text if no matching expression occurs. Repeating a rules request is deterministic. Use a local model for substantive revision. All five styles have independent model instructions, with greater variation for creative writing and tighter wording for technical, academic and concise prose.
+## Research edition model setup
 
 **Ollama** uses the loopback [chat API](https://docs.ollama.com/api/chat) on port 11434. Download the desired model during one-time setup, or select one already installed. Before starting a dedicated server on Windows, set its [local-only option](https://docs.ollama.com/faq) in that PowerShell session.
 

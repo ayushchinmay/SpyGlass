@@ -10,6 +10,7 @@ import {
   type Band, type Engine, type Line, type Notify, type Profile, type Report, type Suggestion,
 } from './api'
 import { Badge, Disclosure, IconButton, Toggle } from './ui'
+import { Attribution } from './Attribution'
 
 export function Feedback({ text, scope, profile, profiles, update, notify }: {
   text: string; scope: 'line' | 'document'; profile?: Profile
@@ -41,17 +42,17 @@ export function Feedback({ text, scope, profile, profiles, update, notify }: {
   </Disclosure>
 }
 
-function Ring({ score, band }: { score: number; band: Band }) {
+function Ring({ score, band, legacy }: { score: number | null; band: Band; legacy:boolean }) {
   const curve = arc().innerRadius(48).outerRadius(58).cornerRadius(5)
   const path = (amount: number) => curve({
     startAngle: 0, endAngle: amount * Math.PI * 2, innerRadius: 48, outerRadius: 58,
   }) ?? undefined
-  return <div className={'score-gauge ' + tone(band)} title="Signal for any AI involvement in the reference population">
+  return <div className={'score-gauge ' + tone(band)} data-score={score} title={legacy ? 'Original binary score' : 'Estimated extent of AI involvement based on document and sentence evidence'}>
     <svg aria-hidden viewBox="-60 -60 120 120">
       <path d={path(1)} fill="var(--track)" />
-      <path className="meter" d={path(score)} fill="var(--swatch)" />
+      <path className="meter" d={path(score??0)} fill="var(--swatch)" />
     </svg>
-    <div><strong>{signalPct(score).slice(0, -1)}<span>%</span></strong><small>AI signal</small></div>
+    <div><strong>{score===null?'—':<>{signalPct(score).slice(0, -1)}<span>%</span></>}</strong><small>{legacy?'AI signal':'AI involvement'}</small></div>
   </div>
 }
 
@@ -101,7 +102,7 @@ export function EngineRow({ engine, max }: { engine: Engine; max: number }) {
     </summary>
     <div className="small">
       <div className="flex flex-wrap gap-3"><b>Signal {pct(engine.score, 1)}</b>
-        {engine.raw != null && <b>Raw {decimal(engine.raw, 3)}</b>}<b>Weight {decimal(engine.weight, 3)}</b></div>
+        {engine.raw != null && <b>Raw {decimal(engine.raw, 3)}</b>}<b>Contribution {decimal(amount, 3)}</b></div>
       <p>{engine.detail} {diagnostic && 'Diagnostic only. Zero weight in this score.'}</p>
     </div>
   </details>
@@ -129,8 +130,8 @@ export function Overview({ report, inspect, active, settings, feedback }: {
   const { score, band, confidence, engines, warnings, voice_match, conformal, ranks } = report
   const max = Math.max(...engines.map(e => Math.abs(e.contribution)))
   return <div className="overview">
-    <div className="score-area">
-      <Ring score={score} band={band} />
+    <div className="score-area" data-binary={score}>
+      <Ring score={report.involvement===undefined?score:report.involvement} band={band} legacy={report.involvement===undefined} />
       <div>
         <div className="eyebrow">Writing analysis</div>
         <h2>{band}</h2>
@@ -148,24 +149,26 @@ export function Overview({ report, inspect, active, settings, feedback }: {
       {voice_match != null && <div title="Style similarity to your human references"><span>Voice match</span><strong>{pct(voice_match)}</strong></div>}
     </div>
     <div className="score-notes">
-      <p className="small muted"><Info />{report.calibrated
-        ? 'Experimental estimate of any AI involvement. Formal or unusual prose can be falsely flagged. Scores cannot prove authorship.'
-        : 'Uncalibrated signal. Formal or unusual prose can be falsely flagged. Scores cannot prove authorship.'}</p>
+      <p className="small muted"><Info />{report.involvement===null
+        ? 'An extent estimate needs at least 80 words of original English prose.'
+        : report.involvement===undefined ? 'This saved scan used an earlier binary score. Analyze again to estimate involvement.'
+        : 'Experimental preview. The ring estimates the extent of editing. The verdict uses separate evidence of AI use. Neither proves authorship.'}</p>
       {warnings.length > 0 && <details className="warning-list" open>
         <summary><TriangleAlert />{warnings.length === 1 ? 'Analysis caution' : warnings.length + ' analysis cautions'}</summary>
         {warnings.map((w, i) => <p key={i}>{w}</p>)}
       </details>}
     </div>
     {report.lines.length > 0 && <Heatmap lines={report.lines} active={active} inspect={inspect} />}
-    <div className="section breakdown">
-      <div className="section-head"><h3>Engine breakdown</h3>
-        {standalone ? <span className="micro muted">On device</span> :
-          <button className="text-btn small" onClick={settings}><SlidersHorizontal />Models</button>}
-      </div>
+    <Disclosure title="Engine breakdown" icon={BarChart3} expanded>
+      <div className="section-head"><b>Any AI involvement</b><b>{signalPct(score,1)}</b></div>
+      <p>Binary signal for any assistance, even a small edit. The classifier uses separate thresholds to avoid false alerts.</p>
+      {report.span_fraction!=null && <p>Sentence evidence, weighted by length <b>{pct(report.span_fraction,1)}</b></p>}
+      {!standalone && <button className="text-btn small" onClick={settings}><SlidersHorizontal />Models</button>}
       <div className="micro muted axis-labels"><span>Detector</span><span>Human ← → AI</span><span>Log-odds</span></div>
       {engines.map((engine, i) => <EngineRow key={engine.id + i} engine={engine} max={max} />)}
-      <p className="micro muted">Intercept {decimal(report.intercept)} · Expand a row for raw scores and weights.</p>
-    </div>
+      <p className="micro muted">Intercept {decimal(report.intercept)} · Expand a row for its contribution.</p>
+    </Disclosure>
+    <Attribution report={report} />
     <Disclosure title="Sentence rhythm" icon={BarChart3}>
       <Distribution histogram={report.histogram} baseline={report.baseline} />
     </Disclosure>
@@ -180,7 +183,8 @@ export function Overview({ report, inspect, active, settings, feedback }: {
     </Disclosure>}
     <Disclosure title="Calibration details" icon={Activity}>
       <p>{report.version} · {Math.round(report.elapsed_ms).toLocaleString()} ms</p>
-      <p>The document signal estimates the chance of any AI involvement on the reference mix. Edit intensity estimates how extensive the edits were. A high signal can accompany light edits.</p>
+      <p>The ring combines the binary score, edit intensity and sentence evidence. A sustained change between sections gives more weight to their relative lengths. The estimate uses word changes in paired drafts as a proxy. It can miss generated passages or overstate small edits.</p>
+      {report.version==='SG-2.2' && <p>Human range through 50% binary signal. A signal above 50% through {pct(report.thresholds['0.05'],2)} is inconclusive. Short or unsupported inputs also receive no verdict.</p>}
       <p>Confidence summarizes document length and engine agreement. Both can be high when a prediction is wrong.</p>
       <p>Human reference thresholds. The target false-positive rates describe the calibration sample. Rates can change for other writing.</p>
       {Object.entries(report.thresholds).map(([tail, threshold]) =>

@@ -1,6 +1,8 @@
 # Optional neural analysis
 
-This page describes the optional Python research edition. The public website uses the SG-2.1 statistical classifiers and has no dependency on these downloads.
+See [browser editing models](EDITING.md), [family attribution](ATTRIBUTION.md) and [the browser detector notice](../frontend/public/model/NOTICE.txt) for the website. The optional neural browser diagnostic is experimental. Its [WASM evaluation](../eval/results/neural-v2.2.json) exceeded 50% on eight of ten human samples.
+
+This page describes the optional Python research edition. The public website uses the SG-2.2 statistical classifiers and has no dependency on these downloads.
 
 SpyGlass can scan without these downloads. Optional models provide additional measurements. Their raw numbers have no fitted weight in the baseline probability. A higher editing estimate, stronger next-token predictability or a change in style cannot independently establish how a text was written.
 

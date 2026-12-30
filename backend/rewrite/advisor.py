@@ -3,13 +3,14 @@ from __future__ import annotations
 
 from collections import Counter
 import re
+from .structure import discourse
 
 PLAIN = {
     "delve into": "examine", "delves into": "examines", "delved into": "examined",
     "delving into": "examining", "delve deeper into": "look more closely at",
     "a rich tapestry of": "a mix of", "a tapestry of": "a mix of",
     "the rich tapestry of": "the mix of", "the tapestry of": "the mix of",
-    "stands as a testament to": "shows", "is a testament to": "shows",
+    "stands as a testament to": "is evidence of", "is a testament to": "is evidence of",
     "a testament to": "a sign of", "pivotal": "key", "paramount": "essential",
     "underscores": "highlights", "underscore": "emphasize", "underscored": "highlighted",
     "utilize": "use", "utilizes": "uses", "utilized": "used", "utilizing": "using",
@@ -22,6 +23,17 @@ PLAIN = {
     "plays a crucial role in": "is central to", "plays a pivotal role in": "is key to",
     "it is important to note that": "note that", "it is worth noting that": "note that",
     "a wide range of": "many",
+    "play a pivotal role in": "are key to", "play a crucial role in": "are central to",
+    "the demands of everyday life": "daily pressures",
+    "in the absence of": "without", "for the purpose of": "for",
+    "take into consideration": "consider", "as a consequence of": "because of",
+    "in light of the fact that": "given that", "on the grounds that": "because",
+    "despite the fact that": "although", "in a manner that": "in a way that",
+    "leveraging the power of": "using", "leverage the power of": "use",
+    "serves as a testament to": "is evidence of", "helps to improve": "helps improve",
+    "in today's rapidly changing world": "today", "in today's digital landscape": "today",
+    "a considerable number of": "many", "in an effort to": "to try to",
+    "in the not too distant future": "soon", "on a weekly basis": "weekly",
 }
 CONTRACTIONS = {
     "it is": "it's", "that is": "that's", "we are": "we're", "you are": "you're",
@@ -73,6 +85,16 @@ def protected(text: str, voice: dict) -> bytearray:
     # Literal quotations, code, e-mail addresses and URLs should
     # never be changed by mechanical edits. Preserve indices in the original.
     spans = [re.compile(r'''(?s)\x60\x60\x60.*?(?:\x60\x60\x60|\Z)|\x60[^\x60\n]*\x60|“[^”\n]+”|"[^"\n]+"|(?:https?://|www\.)\S+|[\w.+-]{1,64}@[\w.-]+''')]
+    spans.extend([
+        re.compile(r"(?<!\w)'[^'\n]+'(?!\w)|‘[^’\n]+’|^[ \t]*>[^\n]+", re.M),
+        re.compile(r"\b(?:[A-Z]{2,}[A-Za-z\d]*|[a-zA-Z]+\d+[\w.-]*|[a-z]+[A-Z]\w*)\b"),
+        re.compile(r"\b[A-Z][a-z]+(?:[ \t]+(?:of[ \t]+|and[ \t]+|the[ \t]+)?[A-Z][\w’-]*)+\b"),
+        re.compile(r"\[[^\]\r\n]{1,120}\]|\b\d+(?:[.,:/-]\d+)*(?:[%‰]|[a-zA-Z]+)?"),
+    ])
+    for match in re.finditer(r"\b[A-Z][a-z]+\b", text):
+        prefix = text[max(0, match.start() - 48):match.start()]
+        if prefix.strip() and not re.search(r"""[.!?\n]["'’”)]*[ \t]*$""", prefix):
+            mask[match.start():match.end()] = b"\1" * len(match[0])
     terms = [s.strip() for s in voice.get("whitelist", []) if isinstance(s, str) and s.strip()]
     if terms:
         spans.append(pattern(terms))
@@ -113,6 +135,10 @@ def suggest(text: str, options: dict | None = None, voice: dict | None = None) -
                     change=repaired[boundary:]+change
                 note((start,end),change,reason,category)
 
+    for span, value, reason, category in discourse(text, locked, voice):
+        if category == "Transitions" and options.get("casual") and re.match(r"(?:moreover|additionally|furthermore),", text[slice(*span)], re.I):
+            continue
+        note(span, value, reason, category)
     substitutions(PLAIN, "A more direct expression can make the claim easier to follow.", "Plain language")
     region = options.get("region")
     if region == "US":
@@ -144,6 +170,8 @@ def suggest(text: str, options: dict | None = None, voice: dict | None = None) -
 
     lead = re.compile(r'''(?im)(?:^|(?<=[.!?])|(?<=[.!?]["”]))[ \t]*(?P<word>moreover|furthermore|additionally|in conclusion|to conclude|however|in summary),[ \t]+(?P<first>[a-z])''')
     for m in lead.finditer(text):
+        if occupied[m.start("word")]:
+            continue
         transition = m["word"].lower()
         if options.get("casual") and transition in ("however", "moreover", "furthermore", "additionally"):
             value = ("But " if transition == "however" else "And ") + m["first"]

@@ -2,6 +2,18 @@
 
 This suite measures the statistical **document** classifier. A highlighted sentence combines local evidence and overlapping windows. Its score has a separate synthetic benchmark. Optional neural engines are diagnostics. They have no fitted weight in this benchmark.
 
+## SG-2.2 experimental preview
+
+[Current verification and failed checks](../docs/VERIFICATION.md) · [Document results](results/benchmark-v2.2.json) · [Browser results](results/ui-v2.2.json) · [Sentence results](results/lines-v2.2.json) · [Estimated extent](results/extent-v2.2.json)
+
+The [old detector](results/benchmark-v2.1.json) used all 1,843 BEEMO human controls for evaluation. The new response model reserves entire prompt groups. The first eight hex digits of the group digest modulo five assign groups 0–2 to fitting, 3 to human reference calibration and 4 to evaluation. Only permitted sources enter the fit. The [matched comparison](results/structure-v2.2.json) reruns the old scorer on group 4. The public comparison is 33/362 versus 8/362. The latter estimate is 2.21% with a descriptive 95% Wilson interval of 1.12–4.30%. Below 3% on this set does not imply that the population rate is below 3%. The team inspected this benchmark during development, so independent replication is needed.
+
+The BEEMO test includes 405 raw machine outputs and 382 expert revisions of machine output. The detector flagged 20 and 19 respectively. Those revisions run in the opposite direction to AI polishing human prose. On GRADTEX, the detector flagged 141 of 1,530 token-polished samples. The conservative operating point sacrifices many true positives.
+
+The extent targets proxy word changes. In 400 examples per group the mean estimate was 4.7% on human samples, 12.3% on light edits, 44.6% on heavier edits and 38.1% on generated samples. On 400 synthetic joins it averaged 14.8% against a true generated word share of 49.1%. This failure on unfamiliar writing is substantially worse than the five mixed examples in the UI test. On 42,173 sentence spans from 3,745 synthetic joins the localizer reached 0.717 ROC-AUC. At the first line threshold its false positive rate was 2.36% and recall was 27.64%. These scores are unreliable as sentence-level evidence of authorship.
+
+For reproduction, follow the [current build and evaluation commands](../README.md#reproduce-the-checks). The notes below preserve earlier results and methods for comparison.
+
 ## SG-2.1 findings
 
 The [filtered SG-2.1 evaluation](results/benchmark-v2.1.json) covered 27,604 GRADTEX documents and 22,300 challenge documents. **A score cannot establish who wrote a document.** This is particularly important for small edits. Only 144/1,530 token-polished passages and 110/436 sentence-polished passages triggered an assistance or generation flag.

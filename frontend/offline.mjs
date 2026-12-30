@@ -1,9 +1,18 @@
 /** Seal the static deployment. Cache names are both site- and build-specific. */
 import { createHash } from 'node:crypto'
-import { readFileSync as read, writeFileSync as write, existsSync, readdirSync } from 'node:fs'
+import { readFileSync as read, writeFileSync as write, existsSync, readdirSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 
-const dir = 'dist-pages'
+const dir = process.argv[2] ?? 'dist-pages'
+if (!['dist-pages','dist-download'].includes(dir)) throw Error('Unknown browser destination')
+if (dir==='dist-download' && process.env.VITE_PUBLISH_MAA==='true') throw Error('Download must exclude MAA1')
+if (process.env.VITE_PUBLISH_MAA === 'true') {
+  const data = read('../data/sg22/maa/maa.bin')
+  if(createHash('sha256').update(data).digest('hex')!=='852e711b4fe2d054c8f80e546976dd58ce0ef3dcc2f81924662f6184abfe0b1e') throw Error('Review changed MAA1 model before releasing.')
+  mkdirSync(join(dir,'optional-models'),{recursive:true})
+  write(join(dir,'optional-models/maa.bin'),data)
+  write(join(dir,'optional-models/MODEL_LICENSE.txt'),read('../MODEL_LICENSE'))
+}
 write(join(dir,'LICENSE.txt'),read('../LICENSE'))
 const mustHave = ['index.html','THIRD_PARTY_NOTICES.txt','model/spyglass.bin','model/NOTICE.txt','dictionary/english-v1.bin','dictionary/NOTICES.txt']
 for (const path of mustHave) if (!existsSync(join(dir,path))) throw Error('Missing browser resource '+path)
@@ -14,12 +23,13 @@ write(join(dir,'manifest.webmanifest'),JSON.stringify({
   icons:[{src:'spyglass.svg',type:'image/svg+xml',sizes:'any'}],
 }))
 const page = join(dir,'index.html')
-const csp = "default-src 'self'; connect-src 'self'; worker-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'"
+const csp = "default-src 'self'; connect-src 'self' http://localhost:11434 http://localhost:8080; worker-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'"
 write(page, read(page,'utf8').replace('<head>', '<head>\n    <meta http-equiv="Content-Security-Policy" content="'+csp+'">\n    <link rel="manifest" href="./manifest.webmanifest">'))
 function list(d,pre=''){
   return readdirSync(d,{withFileTypes:true}).flatMap(f=>f.isDirectory()?list(join(d,f.name),pre+f.name+'/'):[pre+f.name])
 }
-const assets = list(dir).filter(a=>!['.nojekyll','sw.js'].includes(a)).sort()
+const optional = /^assets\/(?:(?:neural|webllm)\.worker-|ort-wasm-)/
+const assets = list(dir).filter(a=>!['.nojekyll','sw.js','optional-models/maa.bin'].includes(a) && !optional.test(a)).sort()
 const hash = createHash('sha256')
 let bytes = 0
 for (const f of assets) {
@@ -28,7 +38,7 @@ for (const f of assets) {
   hash.update(f).update(source)
   bytes+=source.length
 }
-const version=hash.digest('hex').slice(0,16)
 const worker = read('offline-worker.js','utf8')
+const version=hash.update(worker).digest('hex').slice(0,16)
 write(join(dir,'sw.js'),worker.replace('__BUILD__',version).replace('__FILES__',JSON.stringify(assets)))
 console.log('Precache:',assets.length,'files,',(bytes/1e6).toFixed(2),'MB, build',version)

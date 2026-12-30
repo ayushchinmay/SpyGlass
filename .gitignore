@@ -28,6 +28,7 @@ eval/cache/
 node_modules/
 dist/
 dist-pages/
+dist-download/
 .release/
 *.zip
 .qa-*/

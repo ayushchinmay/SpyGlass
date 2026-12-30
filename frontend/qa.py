@@ -89,8 +89,7 @@ def exercise(base):
             print("Analysis, thesaurus, undo and redo passed.")
             button("Humanize").click()
             button("Apply").first.wait_for()
-            button("Preview effect").first.click()
-            page.get_by_text("Statistical signal", exact=False).first.wait_for()
+            page.get_by_test_id("edit-delta").first.wait_for()
             shot("humanize")
             old = editor.input_value()
             button("Apply").first.click()
@@ -107,7 +106,7 @@ def exercise(base):
                 button(style).click()
                 button("Paraphrase text").click()
                 page.locator(".comparison").wait_for()
-                page.locator(".scope b").first.wait_for()
+                page.get_by_test_id("rewrite-delta").wait_for()
                 if style == "Academic":
                     shot("rewrite")
             button("Replace").click()
@@ -115,6 +114,7 @@ def exercise(base):
             button("History").click()
             page.locator(".history-item").first.wait_for()
             page.locator(".history-item button").first.click()
+            page.locator(".history-item").first.wait_for(state="hidden")
             print("Humanize, five limited rule styles, rescans, replace and draft history passed.")
             # Simulate a dropped number in one local-provider response to test the pre-replacement warning.
             editor.fill("The 3 gardens served 2,480 visitors in 2024.")

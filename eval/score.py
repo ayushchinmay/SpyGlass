@@ -91,7 +91,7 @@ def environment():
     return dict(python=sys.version.split()[0], sklearn=sklearn.__version__, numpy=np.__version__,
                 calibration_sha256=checksum(ART / "calibration.json"),
                 source_hashes={p.name: checksum(p) for p in
-                               (CODE/"features.py", CODE/"stats.py", HERE/"score.py")})
+                               (CODE/"features.py", CODE/"stats.py", CODE/"wave2.py", HERE/"score.py")})
 
 
 def score_rows(stage, batch_size=256):
@@ -101,6 +101,9 @@ def score_rows(stage, batch_size=256):
         n = 0
         while batch := list(islice(f, batch_size)):
             rows = list(map(json.loads, batch))
+            if fold:=config().get("beemo"):
+                rows=[r for r in rows if r["source"]!="BEEMO" or int(r["group"][:8],16)%5==fold["test_fold"]]
+                if not rows: continue
             texts = [r["text"] for r in rows]
             probs = batch_predict(texts)[0]
             if (not np.isfinite(probs).all() or (probs>1).any() or (probs<0).any()

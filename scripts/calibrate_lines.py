@@ -1,5 +1,6 @@
 """Fit and independently check an empirical sentence model on synthetic same-domain splices."""
 import json
+import os
 from collections import defaultdict
 from pathlib import Path
 import sys
@@ -94,9 +95,11 @@ def verify(model):
                 brier=float(np.mean((p-y)**2)),short=int((n<80).sum()),
                 fpr={a:float(np.mean(p[y==0]>t)) for a,t in model["thresholds"].items()},
                 tpr={a:float(np.mean(p[y==1]>t)) for a,t in model["thresholds"].items()})
-    target=ROOT/"eval/results/lines.json"
+    target=ROOT/"eval/results"/("lines-v"+config()["version"][3:]+".json")
     target.parent.mkdir(exist_ok=True,parents=True)
     target.write_text(json.dumps(result,indent=2)+"\n",encoding="utf8")
+    if not os.getenv("SPYGLASS_BUILD"):
+        (target.parent/"lines.json").write_bytes(target.read_bytes())
     print(result)
 if __name__=="__main__":
     with offline():

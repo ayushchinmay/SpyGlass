@@ -1,8 +1,82 @@
-# Release verification
+# SG-2.2 release verification
 
-The SG-2.1 site runs at [ayushchinmay.github.io/SpyGlass](https://ayushchinmay.github.io/SpyGlass/). The deployed [website commit](https://github.com/ayushchinmay/SpyGlass/commit/ebd2ef65caa853d1bd5ffafbcd9d3ea47edd2d24) was built from [this source](https://github.com/ayushchinmay/SpyGlass/commit/c78979350d35e3b4a31ae6d944d12340ca8965ec). Its service worker identifies build `18dc5e709319f601`.
+[Open the experimental preview](https://ayushchinmay.github.io/SpyGlass/) · [Methods](RESEARCH_AND_ARCHITECTURE.md) · [Model family results](ATTRIBUTION.md)
 
-## Browser checks
+**This release has known quality failures.** The default offline workflows passed. Two of five Playwright test groups passed, including the complete functional run and mixed-section localization. The three remaining groups failed strict accuracy or score reduction targets. No case was removed to make a gate pass.
+
+## Browser quality matrix
+
+The [30-case manifest](../tests/fixtures/eval_corpus.json) stores provenance, construction details and hashes. A script materializes full passages locally to keep third-party prose out of the public repository. Cases include an early photography narrative, an admissions essay, technical and learner writing, classic prose, edited human passages, mixed paragraphs, GPT, Claude, Gemini and Qwen generations, and two original generated emails. No private user text is in these fixtures.
+
+| Check | SG-2.1 | SG-2.2 | Result |
+|---|---:|---:|---|
+| Human verdict on at least 9/10 | 7 | 8 | Missed. Two abstentions |
+| Human called fully generated | 0 | 0 | Passed |
+| Both polished examples below 25% | 0 | 2 | Passed on scores, 22.9% and 13.1%. First verdict still inconclusive |
+| Light edits flagged | 1/5 | 1/5 | Weak |
+| Mixed headline in 30–70% range | 0/5 | 5/5 | Passed |
+| Stronger signals and alerts in the generated section | 5/5 | 5/5 | Passed |
+| Mixed documents flagged for any assistance | 5/5 | 0/5 | All five now inconclusive |
+| Generated called moderate or generated | 8/10 | 8/10 | Missed the 9/10 target. Both emails missed |
+| Mean generated headline above 75% | 91.4% | 77.4% | Passed |
+
+The headline changed from binary signal to estimated extent. Comparing percentages across versions does not measure a change in probability. This suite was used during development. It is a regression check, separate from broader [evaluation results](../eval/README.md). See the [old](../eval/results/ui-v2.1.json) and [new](../eval/results/ui-v2.2.json) browser records.
+
+## Rewrites on the 10 generated examples
+
+| Action | Changed | Lower by at least 0.01 percentage points | Mean change in points |
+|---|---:|---:|---:|
+| Creative | 10 | 7 | +1.27 |
+| Concise | 10 | 5 | +0.73 |
+| Technical | 10 | 4 | +1.83 |
+| Academic | 10 | 5 | +0.45 |
+| Conversational | 10 | 5 | +3.33 |
+| Top Humanize suggestion | 10 | 6 | +0.16 |
+
+All 60 revisions changed text and passed automated integrity checks, including numeric and text corruption checks. Those checks cannot certify semantic preservation, correct grammar or natural style. **26/50 paraphrases and 6/10 Humanize actions reduced the score.** Mean changes were positive in all six rows. The test retains the requested reduction requirement for every case. An edit that sounds better can still trigger a higher score.
+
+## Technical checks
+
+* The Python suite passed 52 tests. The export comparison matched 111 documents and 1,444 lines with maximum absolute document and line differences below 10⁻¹⁵.
+* Isolated Chromium checked 27 core cache entries against the Pages build and 26 against the standalone download, then switched offline and reloaded. The checks covered desktop, mobile, themes, history, profiles, context, feedback, rollback, WordNet, TXT, Markdown, DOCX and PDF. Core requests were static same-site GETs.
+* The separate MAA1 test verified no initial weight download, required consent, a single download, cached offline comparison, removal, rejection of an invalid file and local import. The [example](GALLERY.md#model-family-comparison) shows why even a large relative score requires caution.
+* The actual quantized TMR WASM worker ran on all 30 fixtures using locally staged, pinned files. At a diagnostic threshold of 50% it exceeded the threshold on 8/10 human samples. [Scores](../eval/results/neural-v2.2.json) are independent of the verdict. Live model hosting, GPU execution and live LLM generation are outside these tests. Discovery, streaming, local model checks, setup cancellation, unload and selection replacement were exercised with simulated providers.
+* The optional Python edition passed loopback browser tests with a temporary database, including an injected rewrite that changed a year. The warning showed both values.
+
+## Reproduce
+
+Start with the [setup and corpus commands](../README.md#reproduce-the-checks). Install Playwright for the Python environment used for UI checks and its Chromium runtime. The frontend lockfile includes the TypeScript test runner. In the project root run the following commands.
+
+~~~sh
+python -m pytest -q
+python scripts/export_web_model.py --verify --check
+python tests/fixtures/materialize.py --fetch-book
+node frontend/node_modules/@playwright/test/cli.js test --config tests/e2e/playwright.config.ts
+python frontend/qa_pages.py --chromium
+python frontend/qa_providers.py
+~~~
+
+Use `--grep @functional` with the TypeScript command to isolate workflow tests. Running the full suite also evaluates quality and returns a failure while gates remain unmet. The historical SG-2.1 comparison requires its frozen build under `data/sg22/site21` and `SPYGLASS_UI_VERSION=2.1`.
+
+For MAA1 testing, install the separate model as `data/sg22/maa/maa.bin` under its [terms](../MODEL_LICENSE), build Pages with `VITE_PUBLISH_MAA=true` and run `python frontend/qa_attribution.py`. Add `--production` to the Pages and attribution scripts to check the public site against that build. The neural check uses `python frontend/qa_neural.py` with the pinned files in `data/sg22/tmr` following [the file manifest](../frontend/src/local/neuralFiles.ts). Run `python frontend/qa.py` after building the research edition.
+
+To reproduce the ready-built ZIP, clear the MAA environment flag, run these commands from the frontend directory and then return to the root.
+
+~~~sh
+node node_modules/vite/bin/vite.js build --mode pages --outDir dist-download
+node notices.mjs dist-download
+node offline.mjs dist-download
+cd ..
+python scripts/package_web.py
+~~~
+
+---
+
+## Earlier SG-2.1 report
+
+The SG-2.1 site previously ran at [ayushchinmay.github.io/SpyGlass](https://ayushchinmay.github.io/SpyGlass/). The deployed [website commit](https://github.com/ayushchinmay/SpyGlass/commit/ebd2ef65caa853d1bd5ffafbcd9d3ea47edd2d24) was built from [this source](https://github.com/ayushchinmay/SpyGlass/commit/c78979350d35e3b4a31ae6d944d12340ca8965ec). Its service worker identifies build `18dc5e709319f601`.
+
+### Browser checks
 
 Build the website from the root as described in the [README](../README.md). In a Python environment with Playwright, run the following commands. The test uses a fresh browser context and synthetic documents. All browser tests require a local production build for comparison.
 
@@ -21,7 +95,7 @@ Omit `--chromium` to run the local system Edge browser when available. The produ
 
 These checks observe the page and its service worker. They cannot inspect all browser services, OS processes, optional model downloads or other software. Storage eviction can remove the cached site. Revisit online to restore it.
 
-## Statistical and optional research checks
+### Statistical and optional research checks
 
 From the root, install the research edition with `python scripts/setup_offline.py --eval` and activate the environment. Use Playwright as above for the UI test.
 

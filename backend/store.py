@@ -53,7 +53,14 @@ def examples(c,pid,exclude=None):
     events=c.execute("""SELECT key,text,label,facts FROM feedback WHERE seq IN (
            SELECT max(seq) FROM feedback WHERE pid=? AND active=1 AND scope='document' GROUP BY key)
            ORDER BY seq""",(pid,))
-    return [dict(key=r["key"],text=r["text"],label=r["label"],**json.loads(r["facts"])) for r in events if r["key"]!=exclude]
+    result=[]
+    for r in events:
+        if r["key"]==exclude:continue
+        facts=json.loads(r["facts"])
+        if facts.get("version")!=learning.config()["version"]:
+            facts=learning.example(r["text"])
+        result.append(dict(key=r["key"],text=r["text"],label=r["label"],**facts))
+    return result
 
 def active_adapter(c,pid,refs):
     row=c.execute("SELECT facts FROM feedback WHERE pid=? AND scope='adapter' AND active=1 ORDER BY seq DESC LIMIT 1",(pid,)).fetchone()
@@ -161,5 +168,5 @@ def save(text,title,pid,result=None):
         if pid: metadata(c,pid)
         c.execute("INSERT INTO history VALUES(?,?,?,?,?,?,?,?,?)",
             (ident,title,text,pid,json.dumps(result,ensure_ascii=False) if result else None,len(WORD.findall(text)),
-             result["score"] if result else None,result["band"] if result else None,now()))
+             result.get("involvement",result["score"]) if result else None,result["band"] if result else None,now()))
     return {"id":ident}

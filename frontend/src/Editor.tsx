@@ -5,7 +5,7 @@ import {
 import {
   BookOpen, Check, ClipboardPaste, Copy, FilePlus2, FileText, Highlighter,
   LoaderCircle, Plus, Redo2, RefreshCw, Save, ScanText, SlidersHorizontal,
-  SpellCheck, Square, Undo2, Upload, WandSparkles, X, ZoomIn, ZoomOut,
+  Sparkles, SpellCheck, Square, Undo2, Upload, WandSparkles, X, ZoomIn, ZoomOut,
 } from 'lucide-react'
 import { ACCEPT, LIMIT, api, count, errorText, normal, signalPct, stream, tone,
   type Config, type Doc, type Line, type Notify, type Report, type Span, type Synonyms } from './api'
@@ -13,9 +13,9 @@ import { Busy, IconButton, Toggle } from './ui'
 
 export type Selection = Span & { x: number; y: number; show: boolean }
 
-function Thesaurus({ selection, word, preceding, swap, close, rewrite, config, profileId }: {
+function Thesaurus({ selection, word, preceding, swap, close, rewrite, humanize, config, profileId }: {
   selection: Selection; word: string; preceding: string; swap: (word: string, extend?: number) => void; close: () => void
-  rewrite: () => void; config: Config; profileId: string | null
+  rewrite: () => void; humanize: () => void; config: Config; profileId: string | null
 }) {
   const [syn, setSyn] = useState<Synonyms>()
   const [error, setError] = useState('')
@@ -107,7 +107,10 @@ function Thesaurus({ selection, word, preceding, swap, close, rewrite, config, p
       </>}
       {error && <p className="notice error">{error}</p>}
     </>}
-    <button className="btn secondary w-full" onClick={rewrite}><WandSparkles />Paraphrase selection</button>
+    <div className="flex flex-wrap gap-2">
+      <button className="btn secondary flex-1" onClick={humanize}><Sparkles />Open Humanize</button>
+      <button className="btn secondary flex-1" onClick={rewrite}><WandSparkles />Paraphrase selection</button>
+    </div>
   </div>
 }
 
@@ -144,7 +147,7 @@ export function Editor(props: {
   history: (dir: number) => void; canUndo: boolean; canRedo: boolean
   inspect: (i: number, focus?: boolean) => void; viewLine: () => void; active: number | null
   selection: Selection | null; select: (sel: Selection | null) => void
-  replace: (span: Span, value: string) => void; paraphrase: () => void
+  replace: (span: Span, value: string) => void; paraphrase: () => void; humanize: () => void
   editor: RefObject<HTMLTextAreaElement | null>; profileId: string | null
   config: Config; notify: Notify; context: () => void; hasContext: boolean
   preview: Span | null; example: () => void
@@ -287,7 +290,10 @@ export function Editor(props: {
         onMouseMove={e => { if (!e.buttons) overLine(e.clientX, e.clientY) }}
         onMouseDown={() => setHover(null)} onMouseLeave={() => setHover(null)}
         onMouseUp={e => selectWords(e.clientX, e.clientY)}
-        onKeyUp={e => { if (e.shiftKey && e.key.startsWith('Arrow')) selectWords(); else if (e.key.startsWith('Arrow') && !e.shiftKey) select(null) }}
+        onKeyUp={e => {
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') selectWords()
+          else if (/^(?:Arrow|Home|End|PageUp|PageDown)/.test(e.key)) e.shiftKey ? selectWords() : select(null)
+        }}
         onKeyDown={e => { if (e.key === 'Escape') select(null) }}
         onTouchEnd={() => requestAnimationFrame(() => selectWords())}
       />
@@ -305,7 +311,8 @@ export function Editor(props: {
     {selection?.show && <Thesaurus key={selection.start + ':' + selection.end} selection={selection}
       word={doc.text.slice(selection.start, selection.end)} preceding={doc.text.slice(0, selection.start)}
       swap={(w, extra = 0) => props.replace({ ...selection, start: selection.start - extra }, w)}
-      close={close} rewrite={() => { close(); props.paraphrase() }} config={props.config} profileId={props.profileId} />}
+      close={close} rewrite={() => { close(); props.paraphrase() }} humanize={() => { close(); props.humanize() }}
+      config={props.config} profileId={props.profileId} />}
     {lines?.length && highlights ? <div className="legend">
       <span><i className="sage" />Human</span><span><i className="gold" />Light assist</span>
       <span><i className="orange" />Moderate</span><span><i className="coral" />AI-generated</span>

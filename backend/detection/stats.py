@@ -56,8 +56,13 @@ def raw_features(texts):
     variance=np.var(expit(base),axis=2)
     return np.concatenate([base,variance[:,:,None]],axis=2),x
 
-def meta(raw,counts,settings=None):
+def meta(raw,counts,settings=None,genre=None):
     cfg=settings or config()
+    if "response_weights" in cfg:
+        from .wave2 import combine
+        if genre is None:
+            raise ValueError("Missing register estimate for SG-2.2")
+        return combine(raw,counts,cfg,genre)
     w=np.array(cfg["weights"])
     r=np.asarray(counts,dtype=float)[:,None]
     r=r/(r+cfg["k"])
@@ -68,9 +73,14 @@ def meta(raw,counts,settings=None):
     return ps,pieces,r*w[:,0]
 
 def batch_predict(texts):
+    genre=None
+    if "response_weights" in config():
+        from .wave2 import region
+        texts=[" ".join(t.split()) for t in texts]
+        genre=region(texts,ART,config(),vectorizer)
     raw,features=raw_features(texts)
     counts=[len(WORD.findall(t)) for t in texts]
-    prob,pieces,intercept=meta(raw,counts)
+    prob,pieces,intercept=meta(raw,counts,genre=genre)
     return prob,features,raw,pieces,intercept
 
 def band(score,intensity,n,thresholds=None,unsupported=False):
@@ -78,9 +88,10 @@ def band(score,intensity,n,thresholds=None,unsupported=False):
     if n<80 or unsupported:
         return BANDS[4]
     if score>cutoffs["0.005"] and intensity>=.70: return BANDS[3]
+    if thresholds is None and score>cutoffs["0.05"] and intensity>=.70: return BANDS[2]
     if score>cutoffs["0.02"] and intensity>=.46: return BANDS[2]
     if score>cutoffs["0.05"]: return BANDS[1]
-    if score<=.35: return BANDS[0]
+    if score<=(.35 if thresholds is not None else config().get("human_max",.35)): return BANDS[0]
     return BANDS[4]
 
 def tier(n,disagreement,decision):

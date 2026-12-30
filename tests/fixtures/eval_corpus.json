@@ -1,0 +1,638 @@
+[
+  {
+    "id": "H01",
+    "label": "human",
+    "description": "Frank M. Chapman, 1900. Photographing a chickadee. Reflowed, illustration marker removed.",
+    "polished": true,
+    "inputs": [
+      {
+        "source": "Chapman",
+        "url": "https://www.gutenberg.org/ebooks/75287"
+      }
+    ],
+    "words": 384,
+    "sha256": "92960e547c22334f713f412d5fb4c1ce468426007350b5c5a2c5fe2b944a2659"
+  },
+  {
+    "id": "H02",
+    "label": "human",
+    "description": "Polished college admissions essay",
+    "polished": true,
+    "inputs": [
+      {
+        "source": "Liang",
+        "split": "audit",
+        "domain": "CollegeEssay",
+        "scenario": "human",
+        "generator": null,
+        "group": "493fa8807db5b2caf4315577df77065694ba51b0dea270faacc970797401eff2",
+        "sha256": "60095845761ca22c20f4c1584e6742c199cd52f54c98ab33fbd28f5853477a27",
+        "url": "https://github.com/Weixin-Liang/ChatGPT-Detector-Bias/tree/1d05ed8242d4694a0ed7b73a79c52be8864470f9/Data_and_Results/Human_Data"
+      }
+    ],
+    "words": 492,
+    "sha256": "60095845761ca22c20f4c1584e6742c199cd52f54c98ab33fbd28f5853477a27"
+  },
+  {
+    "id": "H03",
+    "label": "human",
+    "description": "Student natural language processing report",
+    "polished": false,
+    "inputs": [
+      {
+        "source": "Liang",
+        "split": "audit",
+        "domain": "CS224N",
+        "scenario": "human",
+        "generator": null,
+        "group": "5fd84819290cdc8b333014040e7e7e44e1ef6cf670822773585cd64ad7a31eb5",
+        "sha256": "56c28a6a0e94d4f553af64bd41950db0dd5b2d3a3eeaa8bcf6d0ef06bbafe861",
+        "url": "https://github.com/Weixin-Liang/ChatGPT-Detector-Bias/tree/1d05ed8242d4694a0ed7b73a79c52be8864470f9/Data_and_Results/Human_Data"
+      }
+    ],
+    "words": 209,
+    "sha256": "56c28a6a0e94d4f553af64bd41950db0dd5b2d3a3eeaa8bcf6d0ef06bbafe861"
+  },
+  {
+    "id": "H04",
+    "label": "human",
+    "description": "TOEFL learner essay",
+    "polished": false,
+    "inputs": [
+      {
+        "source": "Liang",
+        "split": "audit",
+        "domain": "TOEFL",
+        "scenario": "human",
+        "generator": null,
+        "group": "2dfa26d4b5fab2c261a18dcf976ab94337771daaf6caa0b3abcfca7c07b7f49f",
+        "sha256": "cc0365bdd854be4922599e57081056db067bb7e683a7ce67974a4b79c6dd3e2c",
+        "url": "https://github.com/Weixin-Liang/ChatGPT-Detector-Bias/tree/1d05ed8242d4694a0ed7b73a79c52be8864470f9/Data_and_Results/Human_Data"
+      }
+    ],
+    "words": 99,
+    "sha256": "cc0365bdd854be4922599e57081056db067bb7e683a7ce67974a4b79c6dd3e2c"
+  },
+  {
+    "id": "H05",
+    "label": "human",
+    "description": "English learner argument",
+    "polished": false,
+    "inputs": [
+      {
+        "source": "ELLIPSE",
+        "split": "audit",
+        "domain": "essay",
+        "scenario": "human",
+        "generator": null,
+        "group": "b7d81b245090100f02bf06d7b268ef95f4bdd1de63d563c3fb665d673dd82d61",
+        "sha256": "f017e2a542aefbc6939e4ab6c6aad9aaa06dd482a77fb6f99c5b54fc7cc867df",
+        "url": "https://github.com/scrosseye/ELLIPSE-Corpus"
+      }
+    ],
+    "words": 266,
+    "sha256": "f017e2a542aefbc6939e4ab6c6aad9aaa06dd482a77fb6f99c5b54fc7cc867df"
+  },
+  {
+    "id": "H06",
+    "label": "human",
+    "description": "Contributor conversation",
+    "polished": false,
+    "inputs": [
+      {
+        "source": "OASST",
+        "split": "audit",
+        "domain": "conversation",
+        "scenario": "contributor",
+        "generator": null,
+        "group": "fedd62529a2cc961fd0010acd46987bc34f485c5e165b06997e415906f0bfe3a",
+        "sha256": "6414bc3e17c00e0cee9be90ec9424ba35a64a97dfa5133cf5060e51f972fe788",
+        "url": "https://huggingface.co/datasets/OpenAssistant/oasst1/tree/fdf72ae0827c1cda404aff25b6603abec9e3399b"
+      }
+    ],
+    "words": 195,
+    "sha256": "6414bc3e17c00e0cee9be90ec9424ba35a64a97dfa5133cf5060e51f972fe788"
+  },
+  {
+    "id": "H07",
+    "label": "human",
+    "description": "Student essay",
+    "polished": false,
+    "inputs": [
+      {
+        "source": "Ghostbuster",
+        "split": "audit",
+        "domain": "essay",
+        "scenario": "human",
+        "generator": "6",
+        "group": "65f9158db939542d26bf6bea6412eea4a38dea5cf0c3f16970cbe543227551c9",
+        "sha256": "8b5c89beb2ab4537f1a568811f2d1013a23f854bc3e0da6a37a68005ed4bd1f5",
+        "url": "https://huggingface.co/datasets/polsci/ghostbuster-essay-cleaned/tree/953b44b7b1d8278a5c955ba0649846900cab4285"
+      }
+    ],
+    "words": 391,
+    "sha256": "8b5c89beb2ab4537f1a568811f2d1013a23f854bc3e0da6a37a68005ed4bd1f5"
+  },
+  {
+    "id": "H08",
+    "label": "human",
+    "description": "Conan Doyle, classic fiction excerpt",
+    "polished": false,
+    "inputs": [
+      {
+        "source": "Gutenberg",
+        "split": "audit",
+        "domain": "classic-1661",
+        "scenario": "classic",
+        "generator": null,
+        "group": "40bb976d0ee2a4b8bcfe3d08658b4170943c9272203beff334b296873dc796bb",
+        "sha256": "eed97b1a5f531420f16e493ddd6789b1f36124657f246a6eb5dbb42a55ab9c0b",
+        "url": "https://www.gutenberg.org/ebooks/1661"
+      }
+    ],
+    "words": 240,
+    "sha256": "eed97b1a5f531420f16e493ddd6789b1f36124657f246a6eb5dbb42a55ab9c0b"
+  },
+  {
+    "id": "H09",
+    "label": "human",
+    "description": "First-person narrative",
+    "polished": false,
+    "inputs": [
+      {
+        "source": "GRADTEX",
+        "split": "test",
+        "domain": "fiction",
+        "scenario": "human",
+        "generator": null,
+        "group": "e27cb954febb71dfd92dc6b412752ad7e05d6cefdaeb223c297b4d77c69c99d8",
+        "sha256": "db3b3855058179d1b682aa2805f7d7abcf4e1b557375045166f8f66b5957e810",
+        "url": "https://huggingface.co/datasets/elisabeth-pl-pl/GRADTEX/tree/553d859da0255d75a39c385c208f7522a2007f53"
+      }
+    ],
+    "words": 325,
+    "sha256": "db3b3855058179d1b682aa2805f7d7abcf4e1b557375045166f8f66b5957e810"
+  },
+  {
+    "id": "H10",
+    "label": "human",
+    "description": "Technical science prose",
+    "polished": false,
+    "inputs": [
+      {
+        "source": "GRADTEX",
+        "split": "test",
+        "domain": "science",
+        "scenario": "human",
+        "generator": null,
+        "group": "3b83c7d82b2360d7c68009159a755e629969f2571007effea1e0e3eabe2c6fd2",
+        "sha256": "9ceb8c046275d14cf6fddfd5a2d1974ecbf5e9840f158bfdb3ea9d17bb68958c",
+        "url": "https://huggingface.co/datasets/elisabeth-pl-pl/GRADTEX/tree/553d859da0255d75a39c385c208f7522a2007f53"
+      }
+    ],
+    "words": 181,
+    "sha256": "9ceb8c046275d14cf6fddfd5a2d1974ecbf5e9840f158bfdb3ea9d17bb68958c"
+  },
+  {
+    "id": "L01",
+    "label": "light",
+    "description": "GPT-4 polished TOEFL essay",
+    "polished": false,
+    "inputs": [
+      {
+        "source": "Liang",
+        "split": "audit",
+        "domain": "TOEFL",
+        "scenario": "polish",
+        "generator": null,
+        "group": "eee88064aa5e78ae141f81f2c33d8e254bdf0be1a083e4147e2225a96d546b7d",
+        "sha256": "7519cefe9cc34e41f2956c845479e7346a79b8cfcdbc021ba2ff8d437b0adb0f",
+        "url": "https://github.com/Weixin-Liang/ChatGPT-Detector-Bias/tree/1d05ed8242d4694a0ed7b73a79c52be8864470f9/Data_and_Results/Human_Data"
+      }
+    ],
+    "words": 95,
+    "sha256": "7519cefe9cc34e41f2956c845479e7346a79b8cfcdbc021ba2ff8d437b0adb0f"
+  },
+  {
+    "id": "L02",
+    "label": "light",
+    "description": "Token-level science polish",
+    "polished": false,
+    "inputs": [
+      {
+        "source": "GRADTEX",
+        "split": "test",
+        "domain": "science",
+        "scenario": "polish_token",
+        "generator": "gpt-5.4-mini",
+        "group": "6fce11089a35cf5c540d5899c775ed81ef4811d872106b5890e24c3d10bb5f20",
+        "sha256": "fb93f0ff607899dd0c62c2049ccb339dccfda89373b3c94cd5968d176dbcb611",
+        "url": "https://huggingface.co/datasets/elisabeth-pl-pl/GRADTEX/tree/553d859da0255d75a39c385c208f7522a2007f53"
+      }
+    ],
+    "words": 244,
+    "sha256": "fb93f0ff607899dd0c62c2049ccb339dccfda89373b3c94cd5968d176dbcb611"
+  },
+  {
+    "id": "L03",
+    "label": "light",
+    "description": "Token-level review polish",
+    "polished": false,
+    "inputs": [
+      {
+        "source": "GRADTEX",
+        "split": "test",
+        "domain": "reviews",
+        "scenario": "polish_token",
+        "generator": "gemini-3.5-flash",
+        "group": "61e5ce75976f0d5b257ca0f00f65bf4de932e903fa8f690c1e60635d95cb8831",
+        "sha256": "492634ad4d411d89fb725166381dbaf3a76be174135df4fc43afb5d0e84e5c55",
+        "url": "https://huggingface.co/datasets/elisabeth-pl-pl/GRADTEX/tree/553d859da0255d75a39c385c208f7522a2007f53"
+      }
+    ],
+    "words": 328,
+    "sha256": "492634ad4d411d89fb725166381dbaf3a76be174135df4fc43afb5d0e84e5c55"
+  },
+  {
+    "id": "L04",
+    "label": "light",
+    "description": "Sentence-level fiction polish",
+    "polished": false,
+    "inputs": [
+      {
+        "source": "GRADTEX",
+        "split": "test",
+        "domain": "fiction",
+        "scenario": "polish_sentence",
+        "generator": "gemma-4-31b-it",
+        "group": "d68e4550e61f9936b91b0e6de839ccd6e3460ac0e5dae75ee7ccd5cd6b9b95d0",
+        "sha256": "08150389172d858674e800a2af3aae300ebab66de8f82061e43a4a0251899a73",
+        "url": "https://huggingface.co/datasets/elisabeth-pl-pl/GRADTEX/tree/553d859da0255d75a39c385c208f7522a2007f53"
+      }
+    ],
+    "words": 388,
+    "sha256": "08150389172d858674e800a2af3aae300ebab66de8f82061e43a4a0251899a73"
+  },
+  {
+    "id": "L05",
+    "label": "light",
+    "description": "Sentence-level news polish",
+    "polished": false,
+    "inputs": [
+      {
+        "source": "GRADTEX",
+        "split": "test",
+        "domain": "news",
+        "scenario": "polish_sentence",
+        "generator": "mistral-small-3.2-24b-instruct",
+        "group": "479821ef689b2f571b54eee22f3d083730c305ef0a452b5f28e06e9f782cf075",
+        "sha256": "21eb31e3ebb9ddf4cb442864745ffee5dde3317cb7ca3be58d537aa8ae3dea0b",
+        "url": "https://huggingface.co/datasets/elisabeth-pl-pl/GRADTEX/tree/553d859da0255d75a39c385c208f7522a2007f53"
+      }
+    ],
+    "words": 309,
+    "sha256": "21eb31e3ebb9ddf4cb442864745ffee5dde3317cb7ca3be58d537aa8ae3dea0b"
+  },
+  {
+    "id": "M01",
+    "label": "moderate",
+    "description": "Same-source human opening and generated ending, news",
+    "polished": false,
+    "inputs": [
+      {
+        "source": "GRADTEX",
+        "split": "test",
+        "domain": "news",
+        "scenario": "human",
+        "generator": null,
+        "group": "0b9307e2b3ebe8b5cc40b7e0b9b333227ae3e98ae5c18a4323d2deafb1e5acee",
+        "sha256": "d396c04c2fc6cd4ee88dd4cea98d6f716e5407d3c7b23cacc08a4669902f539d",
+        "url": "https://huggingface.co/datasets/elisabeth-pl-pl/GRADTEX/tree/553d859da0255d75a39c385c208f7522a2007f53"
+      },
+      {
+        "source": "GRADTEX",
+        "split": "test",
+        "domain": "news",
+        "scenario": "generate_topic",
+        "generator": "gemma-4-31b-it",
+        "group": "0b9307e2b3ebe8b5cc40b7e0b9b333227ae3e98ae5c18a4323d2deafb1e5acee",
+        "sha256": "4d0a58a2a9dcb38091f270b1b24711f6926c707b1e64ca9a2b972d0157c2be89",
+        "url": "https://huggingface.co/datasets/elisabeth-pl-pl/GRADTEX/tree/553d859da0255d75a39c385c208f7522a2007f53"
+      }
+    ],
+    "words": 364,
+    "sha256": "633ea7e058b5dfe34c677381b2343e9c793b548aa9ec280ea0daa1630ecb76ae",
+    "ai_start": 1052,
+    "ai_fraction": 0.50824
+  },
+  {
+    "id": "M02",
+    "label": "moderate",
+    "description": "Same-source human opening and generated ending, reviews",
+    "polished": false,
+    "inputs": [
+      {
+        "source": "GRADTEX",
+        "split": "test",
+        "domain": "reviews",
+        "scenario": "human",
+        "generator": null,
+        "group": "b87ff8615b045af2d8e432504635c58418c789e76246cf6529e9bcf590118212",
+        "sha256": "16b455293fa1cf4ffd33219f22be71598dbaefd35d4bf690636130007e9fcd38",
+        "url": "https://huggingface.co/datasets/elisabeth-pl-pl/GRADTEX/tree/553d859da0255d75a39c385c208f7522a2007f53"
+      },
+      {
+        "source": "GRADTEX",
+        "split": "test",
+        "domain": "reviews",
+        "scenario": "generate_topic",
+        "generator": "gemma-4-31b-it",
+        "group": "b87ff8615b045af2d8e432504635c58418c789e76246cf6529e9bcf590118212",
+        "sha256": "f88d4c837677ef589d4f66f8a075b0ab1c0112a43f6853681195c932d7b4a6db",
+        "url": "https://huggingface.co/datasets/elisabeth-pl-pl/GRADTEX/tree/553d859da0255d75a39c385c208f7522a2007f53"
+      }
+    ],
+    "words": 192,
+    "sha256": "6e5e5b7757e3c44f3ebd62935ef11d12a3b4f203f8861f3c540e8dd8255e70ec",
+    "ai_start": 576,
+    "ai_fraction": 0.51562
+  },
+  {
+    "id": "M03",
+    "label": "moderate",
+    "description": "Same-source human opening and generated ending, conversations",
+    "polished": false,
+    "inputs": [
+      {
+        "source": "GRADTEX",
+        "split": "test",
+        "domain": "conversations",
+        "scenario": "human",
+        "generator": null,
+        "group": "8eea7f16fc863ac91dc9934dc1dea34d00b4a1a1114065589f6022d7c348db70",
+        "sha256": "22fb0ac0c37aa98993b84b12dc5f5f148916dd054b2867cf09cb2cf0b57c7e49",
+        "url": "https://huggingface.co/datasets/elisabeth-pl-pl/GRADTEX/tree/553d859da0255d75a39c385c208f7522a2007f53"
+      },
+      {
+        "source": "GRADTEX",
+        "split": "test",
+        "domain": "conversations",
+        "scenario": "generate_topic",
+        "generator": "gemma-4-31b-it",
+        "group": "8eea7f16fc863ac91dc9934dc1dea34d00b4a1a1114065589f6022d7c348db70",
+        "sha256": "efb9798df521e904ddb5b45c8465ff52ec1ed5ddcffafc16e3fe943728ff05e5",
+        "url": "https://huggingface.co/datasets/elisabeth-pl-pl/GRADTEX/tree/553d859da0255d75a39c385c208f7522a2007f53"
+      }
+    ],
+    "words": 217,
+    "sha256": "ecd819eb254f7d0b7ec2650efba6954c0be77f50833dfccff57242cfd67317d3",
+    "ai_start": 603,
+    "ai_fraction": 0.48387
+  },
+  {
+    "id": "M04",
+    "label": "moderate",
+    "description": "Same-source human opening and generated ending, news",
+    "polished": false,
+    "inputs": [
+      {
+        "source": "GRADTEX",
+        "split": "test",
+        "domain": "news",
+        "scenario": "human",
+        "generator": null,
+        "group": "7134ddf4a32e295f942325ead325e8dbd6e032bb501f506e3a2bf006a2a974d3",
+        "sha256": "3105de88badcad01d7c2ddc48cfb084e2a1751aaf0bca7634bc23610f95d695e",
+        "url": "https://huggingface.co/datasets/elisabeth-pl-pl/GRADTEX/tree/553d859da0255d75a39c385c208f7522a2007f53"
+      },
+      {
+        "source": "GRADTEX",
+        "split": "test",
+        "domain": "news",
+        "scenario": "generate_topic",
+        "generator": "gemma-4-31b-it",
+        "group": "7134ddf4a32e295f942325ead325e8dbd6e032bb501f506e3a2bf006a2a974d3",
+        "sha256": "8bfff423b0e3f7b55281ddc77ff02c9c8eb002a8d05dfa5d9935c9ba766f7433",
+        "url": "https://huggingface.co/datasets/elisabeth-pl-pl/GRADTEX/tree/553d859da0255d75a39c385c208f7522a2007f53"
+      }
+    ],
+    "words": 344,
+    "sha256": "044bd3d4c250717925e5fb03b9827d4b0c44813f540c6353f60fa643b8cd5cb7",
+    "ai_start": 1088,
+    "ai_fraction": 0.47093
+  },
+  {
+    "id": "M05",
+    "label": "moderate",
+    "description": "Business essay opening joined to a new GPT-written Ross consulting continuation",
+    "polished": false,
+    "inputs": [
+      {
+        "source": "Liang",
+        "split": "audit",
+        "domain": "CollegeEssay",
+        "scenario": "human",
+        "generator": null,
+        "group": "a1d9d729e454c813c83520195aa05eab1e23ddfb6e909b7a7d3b2fbebfacc3eb",
+        "sha256": "b25937cf77c492d4a02981fef4bcb44138ec5b36238d1679f2f3811db3a65d27",
+        "url": "https://github.com/Weixin-Liang/ChatGPT-Detector-Bias/tree/1d05ed8242d4694a0ed7b73a79c52be8864470f9/Data_and_Results/Human_Data"
+      },
+      {
+        "source": "original",
+        "url": "materialize.py"
+      }
+    ],
+    "words": 255,
+    "sha256": "be6fe264e8790ea9a0487dbf1e4cbf0156c27f4bf3a543bd9ac18f1c58751bf5",
+    "ai_start": 793,
+    "ai_fraction": 0.49804
+  },
+  {
+    "id": "G01",
+    "label": "generated",
+    "description": "gpt-5.4-mini topic generation, news",
+    "polished": false,
+    "inputs": [
+      {
+        "source": "GRADTEX",
+        "split": "test",
+        "domain": "news",
+        "scenario": "generate_topic",
+        "generator": "gpt-5.4-mini",
+        "group": "38ab9193d101dc8ebe189e312d57e7aa289b3bd16abe359acd44e05bb9672041",
+        "sha256": "753288a17c7ef120a823b686ac538cb98e587613e7c8e20148d640632bb528a5",
+        "url": "https://huggingface.co/datasets/elisabeth-pl-pl/GRADTEX/tree/553d859da0255d75a39c385c208f7522a2007f53"
+      }
+    ],
+    "words": 327,
+    "sha256": "753288a17c7ef120a823b686ac538cb98e587613e7c8e20148d640632bb528a5"
+  },
+  {
+    "id": "G02",
+    "label": "generated",
+    "description": "gpt-5.4-mini topic generation, science",
+    "polished": false,
+    "inputs": [
+      {
+        "source": "GRADTEX",
+        "split": "test",
+        "domain": "science",
+        "scenario": "generate_topic",
+        "generator": "gpt-5.4-mini",
+        "group": "d2b49215509d9bd00a4bacf023914332e6ed01890602b19c36e84e19d9002abf",
+        "sha256": "50797f1b4efd9a30a18b1afc65f7f25711e0493a79b0822de19fd251241089a9",
+        "url": "https://huggingface.co/datasets/elisabeth-pl-pl/GRADTEX/tree/553d859da0255d75a39c385c208f7522a2007f53"
+      }
+    ],
+    "words": 220,
+    "sha256": "50797f1b4efd9a30a18b1afc65f7f25711e0493a79b0822de19fd251241089a9"
+  },
+  {
+    "id": "G03",
+    "label": "generated",
+    "description": "claude-sonnet-4.6 topic generation, science",
+    "polished": false,
+    "inputs": [
+      {
+        "source": "GRADTEX",
+        "split": "test",
+        "domain": "science",
+        "scenario": "generate_topic",
+        "generator": "claude-sonnet-4.6",
+        "group": "156dee3fcdd43bdca8288e26cacf6f57d229d75b6c66fefe1caae84067b3e912",
+        "sha256": "d1893a472c20dc18fa4f8ebe2fc54808ef364877736aac1abe99b3e0e6c175c8",
+        "url": "https://huggingface.co/datasets/elisabeth-pl-pl/GRADTEX/tree/553d859da0255d75a39c385c208f7522a2007f53"
+      }
+    ],
+    "words": 218,
+    "sha256": "d1893a472c20dc18fa4f8ebe2fc54808ef364877736aac1abe99b3e0e6c175c8"
+  },
+  {
+    "id": "G04",
+    "label": "generated",
+    "description": "claude-sonnet-4.6 topic generation, knowledge",
+    "polished": false,
+    "inputs": [
+      {
+        "source": "GRADTEX",
+        "split": "test",
+        "domain": "knowledge",
+        "scenario": "generate_topic",
+        "generator": "claude-sonnet-4.6",
+        "group": "fe05bb889704ae64a7ca89e086b3bdb0afbd693a84525c8652d4438c16ff5bc0",
+        "sha256": "9a5c1e87344d92eab97f74208f9bf2881ea0f18962ed09c05442d5b28e9c6623",
+        "url": "https://huggingface.co/datasets/elisabeth-pl-pl/GRADTEX/tree/553d859da0255d75a39c385c208f7522a2007f53"
+      }
+    ],
+    "words": 223,
+    "sha256": "9a5c1e87344d92eab97f74208f9bf2881ea0f18962ed09c05442d5b28e9c6623"
+  },
+  {
+    "id": "G05",
+    "label": "generated",
+    "description": "gemini-3.5-flash topic generation, news",
+    "polished": false,
+    "inputs": [
+      {
+        "source": "GRADTEX",
+        "split": "test",
+        "domain": "news",
+        "scenario": "generate_topic",
+        "generator": "gemini-3.5-flash",
+        "group": "f6e1075707735a3cc1dd96293a3877e3675bce1a33c5dfe8ef78ed262dd9b159",
+        "sha256": "4ff8e6a863d8755a536232494643557d3c116c2aafa024829b4ab5ec8cf7f83a",
+        "url": "https://huggingface.co/datasets/elisabeth-pl-pl/GRADTEX/tree/553d859da0255d75a39c385c208f7522a2007f53"
+      }
+    ],
+    "words": 289,
+    "sha256": "4ff8e6a863d8755a536232494643557d3c116c2aafa024829b4ab5ec8cf7f83a"
+  },
+  {
+    "id": "G06",
+    "label": "generated",
+    "description": "gemini-3.5-flash topic generation, reviews",
+    "polished": false,
+    "inputs": [
+      {
+        "source": "GRADTEX",
+        "split": "test",
+        "domain": "reviews",
+        "scenario": "generate_topic",
+        "generator": "gemini-3.5-flash",
+        "group": "b76c45f9284893d05f9c2c8ae6f10c82723c1a80d919dbfb818b0dc5f03e232f",
+        "sha256": "660daf6fe037f4ab5a0056ea7538cede04508d2222169245836e20aa50e0a923",
+        "url": "https://huggingface.co/datasets/elisabeth-pl-pl/GRADTEX/tree/553d859da0255d75a39c385c208f7522a2007f53"
+      }
+    ],
+    "words": 374,
+    "sha256": "660daf6fe037f4ab5a0056ea7538cede04508d2222169245836e20aa50e0a923"
+  },
+  {
+    "id": "G07",
+    "label": "generated",
+    "description": "qwen3.5-27b topic generation, knowledge",
+    "polished": false,
+    "inputs": [
+      {
+        "source": "GRADTEX",
+        "split": "test",
+        "domain": "knowledge",
+        "scenario": "generate_topic",
+        "generator": "qwen3.5-27b",
+        "group": "832a8eb3b7f52b676c7d4f61636f70266d60fe8fbff38b943e33120ed32d1229",
+        "sha256": "a06f3ee9e874440dfee2959df2a712768b4a320c86e405b769261d42e6917573",
+        "url": "https://huggingface.co/datasets/elisabeth-pl-pl/GRADTEX/tree/553d859da0255d75a39c385c208f7522a2007f53"
+      }
+    ],
+    "words": 251,
+    "sha256": "a06f3ee9e874440dfee2959df2a712768b4a320c86e405b769261d42e6917573"
+  },
+  {
+    "id": "G08",
+    "label": "generated",
+    "description": "qwen3.5-27b topic generation, science",
+    "polished": false,
+    "inputs": [
+      {
+        "source": "GRADTEX",
+        "split": "test",
+        "domain": "science",
+        "scenario": "generate_topic",
+        "generator": "qwen3.5-27b",
+        "group": "9582a33e1250e404558834557563b42edd27680f5b715599b091bc64886c5ce4",
+        "sha256": "5d5886737c672350a4f8008f4b9dbd3f0306432297a3d2bd59bdaef634ab8cca",
+        "url": "https://huggingface.co/datasets/elisabeth-pl-pl/GRADTEX/tree/553d859da0255d75a39c385c208f7522a2007f53"
+      }
+    ],
+    "words": 227,
+    "sha256": "5d5886737c672350a4f8008f4b9dbd3f0306432297a3d2bd59bdaef634ab8cca"
+  },
+  {
+    "id": "G09",
+    "label": "generated",
+    "description": "Original GPT email, Intake evaluation",
+    "polished": false,
+    "inputs": [
+      {
+        "source": "original",
+        "url": "materialize.py"
+      }
+    ],
+    "words": 174,
+    "sha256": "59a318a855a8830ab0d4d7258b30bb100258297be06914d34c5796c493b01aa5"
+  },
+  {
+    "id": "G10",
+    "label": "generated",
+    "description": "Original GPT email, Archive migration",
+    "polished": false,
+    "inputs": [
+      {
+        "source": "original",
+        "url": "materialize.py"
+      }
+    ],
+    "words": 186,
+    "sha256": "0bcc9488808963fd058a6dd2d3b1a62d8bdb8ef66d0792e3a33dd5600bcad11b"
+  }
+]

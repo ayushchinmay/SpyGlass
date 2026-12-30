@@ -1,48 +1,88 @@
 # SpyGlass
 
-[**Open the writing studio**](https://ayushchinmay.github.io/SpyGlass/) · [Read the evaluation](eval/README.md) · [Explore the methods and sources](docs/RESEARCH_AND_ARCHITECTURE.md)
+[**Open SpyGlass**](https://ayushchinmay.github.io/SpyGlass/) · [Download for offline use](https://github.com/ayushchinmay/SpyGlass/releases/download/v2.2.0/SpyGlass-2.2-offline.zip) · [UI gallery](docs/GALLERY.md) · [Results and failed checks](docs/VERIFICATION.md)
 
-SpyGlass analyzes English writing and helps you revise it. It highlights sentences, shows which patterns influenced each score, and offers edits you can review before applying. The website runs the detector in your browser. No account, API key, server installation or paid service is required.
+SpyGlass is an offline writing studio for English prose. Paste a draft, see which sentences drew the detector's attention, inspect the evidence and try a revision. The default tools run in the browser. There is no account, API key or inference server to set up.
 
-**Research preview.** Text alone cannot prove who wrote a passage or how they edited it. The detector misses many edited passages and sometimes flags human writing. Never use a score to accuse, grade, hire or discipline someone.
+**SG-2.2 is an experimental preview.** Human writing can trigger alerts, and edited or generated text often goes undetected. A score cannot prove authorship. Avoid using it to grade, accuse, hire or discipline people. The [source](LICENSE) is MIT. The bundled [detector](frontend/public/model/NOTICE.txt) and optional [model family classifier](MODEL_LICENSE) have separate noncommercial terms.
 
-[![SpyGlass showing an example about a neighborhood park, with highlighted sentences, an inconclusive result, a heatmap and contributions to the score](docs/dashboard.png)](https://ayushchinmay.github.io/SpyGlass/)
+[![SpyGlass editor with highlighted paragraphs, AI involvement, confidence and a clickable sentence heatmap](docs/dashboard.png)](https://ayushchinmay.github.io/SpyGlass/)
 
-## Try it
+## First scan
 
-1. Visit [SpyGlass](https://ayushchinmay.github.io/SpyGlass/) in a current desktop browser. Wait for **Offline ready**. The first visit caches about 15.6 MB of files. Bookmark the link. You can reopen it offline while the browser retains site data.
-2. Explore the example or choose **New**. Paste English prose or import TXT, Markdown, DOCX or text-based PDF. Documents under 80 words receive an inconclusive result. Use several paragraphs when possible.
-3. Choose **Analyze text**. Click a colored sentence or a bar in the heatmap to inspect its context, evidence and confidence. Short spans get extra caution. The score measures a model signal. A 78% signal does **not** mean 78% of the words came from a model.
-4. Select a word or phrase for the offline thesaurus. **Humanize** checks repetition, stock language, sentence rhythm, spelling, punctuation and hyphenation. **Paraphrase** offers creative, concise, technical, academic and conversational styles. Compare the draft and revision, check the facts, and accept or undo edits.
-5. Optionally create a profile for a writer or domain. Add verified references, protect terminology and review style drift. Label a scan only when you know its origin. You can inspect, roll back or reset local learning.
+1. Open [the web app](https://ayushchinmay.github.io/SpyGlass/) and wait for **Offline ready**. The first visit caches about 15.81 MB. Bookmark the page or install it from your browser. Reopen it without a connection while the site data is retained.
+2. Choose **New**, paste several paragraphs or import TXT, Markdown, DOCX or a text-based PDF. Add quoted source material under **Context** to exclude matching text. The detector needs at least 80 original words of supported English.
+3. Choose **Analyze text**. Click a highlighted sentence or a bar in the heatmap to inspect the local estimate, confidence and evidence. Short spans rely heavily on surrounding text.
+4. Open **Engine breakdown** for the separate binary signal and contributions in log odds. **Inconclusive** means the detector abstained. It can happen when evidence is mixed, the sample is short or the language is unsupported.
 
-Instant rewrites use rules and can leave text unchanged. On supported browsers, optional on-device generation requires a separate model preparation step. Availability and speed depend on the browser and hardware. The default detector works independently of any language model. [Editing details and licenses](docs/EDITING.md)
+## What you can do
 
-## What happens to your text
+| Tool | How to use it |
+|---|---|
+| Sentence analysis | Browse individual scores, confidence, highlights and rhythm. Inspect which patterns pushed the prediction in either direction. |
+| Humanize | Select a passage, open **Humanize** and choose **Humanize selection**. The replacement stays selected. Compare the versions or undo it. Individual suggestions show measured changes in percentage points. |
+| Thesaurus | Select a word or phrase for local WordNet and Moby alternatives. Check the sense before replacing it. |
+| Paraphrase | Compare Creative, Concise, Technical, Academic and Conversational revisions side by side. Review changed numbers, quotations and names before accepting. |
+| Profiles and history | Save a draft or add verified examples to a local author profile. Inspect changes and roll back feedback. A style match is only a comparison to the supplied samples. |
+| Model authorship attribution | On a moderate or generated alert with at least 100 original words, expand **Model family comparison**. The optional [MAA1 classifier](docs/ATTRIBUTION.md) compares GPT, Claude, Gemini, Mistral and Llama and can decline to give a match. |
 
-The website serves static files from GitHub Pages. The app processes text and files on your device. There is no analytics script, cloud inference service or remote document database. GitHub handles ordinary requests for the site and browser update checks. The offline cache contains app assets only.
+[![Side-by-side revision and full-document rescan](docs/gallery/rewrite.png)](docs/GALLERY.md)
 
-Saving documents, submitting feedback and adding reference samples writes to local browser storage. Records are unencrypted and may persist after you close a tab. Pages under the same web origin can share access to browser storage. Use a separate local origin or a dedicated browser profile for sensitive material. Clearing site data removes saved work and may require another online visit. The optional research edition uses a local SQLite database.
+## How the detector works
 
-## How well does detection work?
+```mermaid
+flowchart LR
+  A[English text] --> B[Exclude supplied context]
+  B --> C[Word and character patterns]
+  B --> D[Sentence structure]
+  C --> E[Calibrated document model]
+  D --> E
+  E --> F[Binary signal and verdict]
+  E --> G[Ordinal edit intensity]
+  B --> H[Overlapping passages and sentence evidence]
+  H --> I[Estimated AI involvement]
+  G --> I
+  F --> I
+  H --> J[Highlights and heatmap]
+```
 
-SG-2.1 combines word patterns, character patterns, sentence structure and disagreement between models. The underlying classifiers use hashed features, linear models and boosted trees. Separate fitted stages combine their outputs and estimate edit intensity. A conservative decision rule can return human, light assistance, moderate assistance, generated or inconclusive. A separate sentence model combines local features with overlapping context. Its evaluation used artificial joins of human and generated paragraphs.
+The ring answers **how much of the writing may have changed**. We estimated that fraction using paired drafts and the words they retained in order. A sustained change between two sections also contributes their relative lengths. The separate binary signal asks **whether there is any evidence of assistance**. A small edit can raise that signal without affecting most of the document. Neither measure is a count of AI-written words.
 
-The [SG-2.1 report](eval/results/benchmark-v2.1.json) covers **27,604 GRADTEX documents and 22,300 additional challenges**. An alert in the table includes any level of assistance or generation. All denominators include inconclusive results.
+We built the statistical pipeline in Python with scikit-learn, NumPy and SciPy, grouped related samples to reduce leakage, then exported numerical weights for a TypeScript worker. A React and Vite interface keeps the editor responsive. IndexedDB stores saved work, and a service worker caches static resources. A parity test compared 111 documents and 1,444 sentence spans across Python and the browser implementation.
 
-| Reference group | Any AI alert | Interpretation |
-|---|---:|---|
-| GRADTEX human | 75 / 8,186 (0.92%) | False alerts |
-| BEEMO human | 177 / 1,843 (9.60%) | False alerts on a different source |
-| GRADTEX assisted | 7,611 / 14,463 (52.62%) | Detected involvement |
-| GRADTEX token polishing | 144 / 1,530 (9.41%) | Small edits are particularly difficult |
-| GRADTEX generated | 1,467 / 4,955 (29.61%) | Only 832 received the strongest label |
+The first version sometimes reacted strongly to paragraph breaks and formal prose. SG-2.2 normalizes whitespace, limits the influence of structure and blends a general writing model with a response model. We measured the tradeoffs in the [feature audit](eval/results/structure-v2.2.json) and [evaluation guide](eval/README.md). See [methodology, datasets and research](docs/RESEARCH_AND_ARCHITECTURE.md) for details.
 
-On GRADTEX the classifier decided 65.60% of cases. Three-class macro F1 was 0.5096 counting abstentions and 0.6503 among decisions. Binary ranking AUC was 0.8778. Calibration error was 0.1777 across ten bins. The [sentence study](eval/results/lines.json) measured AUC 0.7132 over 42,173 spans. These results show substantial uncertainty. The percentages are unsuitable as real-world authorship probabilities.
+## How well does it work?
 
-The [evaluation guide](eval/README.md) includes subgroup checks, overlap filtering, an early failed model, examples of domain shift, performance and limitations. Later iterations reused some evaluation sources. Independent replication, stronger performance on light rewriting and better matched multilingual-writer controls remain open work. No fairness or universal false-positive guarantee is established.
+| Measure | SG-2.1 | SG-2.2 |
+|---|---:|---:|
+| GRADTEX ROC-AUC, any involvement | 0.8778 | 0.8793 |
+| Human false alerts on GRADTEX | 75/8,186 (0.92%) | 16/8,186 (0.20%) |
+| Human false alerts on the same BEEMO fold | 33/362 (9.12%) | 8/362 (2.21%) |
+| Token-level polish detected | 144/1,530 (9.41%) | 141/1,530 (9.22%) |
+| Assisted documents flagged | 52.62% | 36.50% |
+| Generated documents flagged | 29.61% | 22.08% |
+| Three-class macro F1 including abstentions | 0.510 | 0.434 |
 
-## Run your own copy
+Lower false alerts came with **more missed AI writing**. On the fixed 30-passage browser test, 8/10 human texts received a human verdict and two were inconclusive. All five mixed examples were localized and scored in the requested 30–70% range, but all five document verdicts were inconclusive. Eight of ten generated samples triggered a moderate or generated verdict. Both business emails were missed. The strict human, generated and rewrite gates remain open. Read the [complete verification report](docs/VERIFICATION.md) before interpreting these small samples.
+
+## Editing models and privacy
+
+The zero-download rules engine can simplify transitions, vary sentence rhythm, repair inconsistent spelling and suggest more direct verbs. **Settings** also supports a local Ollama or llama.cpp server, in-browser WebGPU generation with Qwen2.5 1.5B Instruct, and a compatible browser's built-in model. The optional TMR neural detector downloads about 160 MB and gives an independent second opinion. Its high false alert rate in our test keeps it out of the verdict.
+
+The standard Pages app analyzes drafts locally. The host receives ordinary file requests. Optional downloads contact their providers during setup. Desktop generation sends selected text and any permitted profile context to the configured loopback service. Only use a trusted offline model server. Browser storage can be cleared or evicted. Keep independent copies of important drafts. See [editing and privacy](docs/EDITING.md).
+
+## Download and run
+
+**Ready-built application.** Download [SpyGlass-2.2-offline.zip](https://github.com/ayushchinmay/SpyGlass/releases/download/v2.2.0/SpyGlass-2.2-offline.zip) and extract it. In the folder containing `index.html`, start a static file server with Python 3.
+
+```sh
+python -m http.server 8790 --bind 127.0.0.1
+```
+
+Open [SpyGlass on this computer](http://127.0.0.1:8790/). The server only delivers files. Opening the HTML by double-clicking can block workers and offline storage. The ZIP includes the worker runtimes. It excludes optional checkpoints and the separately distributed [maa.bin](https://github.com/ayushchinmay/SpyGlass/releases/download/v2.2.0/maa.bin). Import MAA1 from local storage after reviewing the [license](MODEL_LICENSE).
+
+**From source.** [Download the source ZIP](https://github.com/ayushchinmay/SpyGlass/archive/refs/heads/main.zip) or clone the repository.
 
 ### Standalone website
 
@@ -80,14 +120,18 @@ Remove-Item Env:SPYGLASS_ROWS
 python scripts/guard_splits.py data/candidates eval/rows
 python eval/run_benchmark.py
 python eval/overlap.py
-python eval/longitudinal.py
-python eval/latency.py
+python -m eval.structure_audit
 ~~~
 
 On Unix, prefix just the preparation command with `SPYGLASS_ROWS=data/candidates`. The guard drops entire source families when it finds shared passages across partitions. External sources can change. Compare the split hashes with the published report before comparing scores. See the [evaluation guide](eval/README.md) for flags and caveats.
 
-For intentional retraining in a separate working copy, run `scripts/train_base.py`, `scripts/calibrate.py`, `scripts/calibrate_lines.py` and `scripts/export_web_model.py` in that order with Python. These commands replace learned artifacts. Repeat the checks before publishing a changed detector.
+For intentional retraining in a separate working copy, run `scripts/train_base.py`, `scripts/fit_wave2.py`, `scripts/calibrate_lines.py`, `scripts/fit_extent.py` and `scripts/export_web_model.py` in that order with Python. These commands replace learned artifacts. Repeat the checks before publishing a changed detector.
+
 
 ## License and credits
 
-Original source code is [MIT licensed](LICENSE). The contributors' statistical parameters in `backend/detection/artifacts` and the browser export have [separate CC BY 4.0 attribution terms and dataset credits](frontend/public/model/NOTICE.txt). [Princeton WordNet and Moby notices](frontend/public/dictionary/NOTICES.txt) apply to dictionary data. The web build includes third-party notices. Upstream resources retain their own terms. SpyGlass is an independent project, with no affiliation with Pangram.
+* [MIT](LICENSE) covers the original application source. [The detector notice](frontend/public/model/NOTICE.txt) covers original base parameters under CC BY 4.0 and the SG-2.2 combined model under CC BY-NC 4.0. This preview uses [BEEMO](https://huggingface.co/datasets/toloka/beemo#licensing-information), including noncommercial No Robots human material.
+* [MAA1](MODEL_LICENSE) is a separate opt-in CC BY-NC 4.0 research asset trained on [MAABench](https://huggingface.co/datasets/ming9999/maabench). See [ATLAS](https://komseok0109.github.io/ATLAS/) for the original research.
+* [Dictionary notices](frontend/public/dictionary/NOTICES.txt) apply to WordNet and Moby. Dependency notices ship with the build. Upstream assets keep their respective terms.
+
+SpyGlass is an independent project. [Pangram’s writing guide](https://www.pangram.com/blog/comprehensive-guide-to-spotting-ai-writing-patterns) and [Open Pangram](https://www.pangram.com/blog/introducing-open-pangram) informed the research. Their product outputs are not training labels or ground truth for SpyGlass.
