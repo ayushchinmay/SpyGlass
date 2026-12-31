@@ -12,6 +12,7 @@ export type Engine = {
   detail: string; raw?: number | null
 }
 export type Report = {
+  balancedPolicy?: 'document-span-v1'
   ettin?: { score:number; tokens:number; truncated:boolean }
   quickEvidence?: { substantial:number; generation:number }
   sensitivity?: import('./local/pairedCore').Mode

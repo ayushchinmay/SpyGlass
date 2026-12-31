@@ -1,0 +1,590 @@
+{
+  "schema": 1,
+  "engine": "SG-2.3 Balanced",
+  "revision": "7b2c554",
+  "checks": {
+    "noLoss": true,
+    "assisted": true,
+    "generated": true,
+    "humanTotal": true,
+    "humanGroups": true
+  },
+  "inputs": {
+    "rows": 6499,
+    "keys": 528363,
+    "bad": 0,
+    "stats": {
+      "shared probe": 2,
+      "prior": 15
+    },
+    "hashes": {
+      "train": "c608aacba562470e129cc08d1d721e95a5b29ef9b85e58a0f1007328fde90cab",
+      "dev": "0c12e5913a761d21f1d77e86ca98891aac762f2f0708a240808a733e619ec5b5",
+      "test": "806c8dfc24b4c5adb255e164187ee850776f3a8fca3d731192d9481787deb86b"
+    }
+  },
+  "policy": "7ada348b118965d5e6bf7d0ff5a94984f16c173d01960c2efd54cdb3ca4c0f6c",
+  "params": {
+    "k": "span",
+    "w": 0.2,
+    "cut": 0.707,
+    "counts": [
+      5,
+      4,
+      2,
+      14
+    ],
+    "net": [
+      0.0,
+      0.0,
+      0.028112449799196786
+    ],
+    "merit": 0.0056225,
+    "devFpr": 0.010822510822510822,
+    "by": {
+      "abstracts": 0.04878048780487805,
+      "books": 0.009259259259259259,
+      "essays": 0.0,
+      "news": 0.0,
+      "wikipedia": 0.0
+    }
+  },
+  "groups": {
+    "generated": {
+      "n": 1280,
+      "old": 583,
+      "new": 898,
+      "lost": 0,
+      "oldAbstentions": 580,
+      "newAbstentions": 265,
+      "exactGenerated": 58
+    },
+    "human": {
+      "n": 993,
+      "old": 2,
+      "new": 11,
+      "lost": 0,
+      "oldAbstentions": 95,
+      "newAbstentions": 86,
+      "exactGenerated": 0
+    },
+    "light": {
+      "n": 405,
+      "old": 1,
+      "new": 8,
+      "lost": 0,
+      "oldAbstentions": 22,
+      "newAbstentions": 15,
+      "exactGenerated": 0,
+      "paired": 405,
+      "oldEditOnly": 1,
+      "oldOrigOnly": 0,
+      "editOnly": 4,
+      "origOnly": 0,
+      "pairedP": 0.125
+    },
+    "moderate": {
+      "n": 471,
+      "old": 6,
+      "new": 29,
+      "lost": 0,
+      "oldAbstentions": 93,
+      "newAbstentions": 70,
+      "exactGenerated": 0,
+      "paired": 471,
+      "oldEditOnly": 6,
+      "oldOrigOnly": 0,
+      "editOnly": 26,
+      "origOnly": 1,
+      "pairedP": 4.172325134277344e-07
+    },
+    "single": {
+      "n": 471,
+      "old": 0,
+      "new": 9,
+      "lost": 0,
+      "oldAbstentions": 32,
+      "newAbstentions": 23,
+      "exactGenerated": 0,
+      "paired": 471,
+      "oldEditOnly": 0,
+      "oldOrigOnly": 0,
+      "editOnly": 5,
+      "origOnly": 0,
+      "pairedP": 0.0625
+    }
+  },
+  "assisted": {
+    "n": 1347,
+    "old": 7,
+    "new": 46,
+    "lost": 0,
+    "oldAbstentions": 147,
+    "newAbstentions": 108,
+    "exactGenerated": 0,
+    "paired": 1347,
+    "oldEditOnly": 7,
+    "oldOrigOnly": 0,
+    "editOnly": 35,
+    "origOnly": 1,
+    "pairedP": 1.076841726899147e-09
+  },
+  "human": {
+    "abstracts": {
+      "n": 185,
+      "old": 0,
+      "new": 4,
+      "lost": 0,
+      "oldAbstentions": 30,
+      "newAbstentions": 26,
+      "exactGenerated": 0
+    },
+    "books": {
+      "n": 161,
+      "old": 1,
+      "new": 1,
+      "lost": 0,
+      "oldAbstentions": 12,
+      "newAbstentions": 12,
+      "exactGenerated": 0
+    },
+    "essays": {
+      "n": 170,
+      "old": 0,
+      "new": 0,
+      "lost": 0,
+      "oldAbstentions": 0,
+      "newAbstentions": 0,
+      "exactGenerated": 0
+    },
+    "news": {
+      "n": 116,
+      "old": 0,
+      "new": 0,
+      "lost": 0,
+      "oldAbstentions": 2,
+      "newAbstentions": 2,
+      "exactGenerated": 0
+    },
+    "wikipedia": {
+      "n": 361,
+      "old": 1,
+      "new": 6,
+      "lost": 0,
+      "oldAbstentions": 51,
+      "newAbstentions": 46,
+      "exactGenerated": 0
+    }
+  },
+  "models": {
+    "bedrock/us.anthropic.claude-opus-4-6-v1": {
+      "n": 160,
+      "old": 50,
+      "new": 100,
+      "lost": 0,
+      "oldAbstentions": 92,
+      "newAbstentions": 42,
+      "exactGenerated": 2
+    },
+    "bedrock/us.anthropic.claude-opus-4-7": {
+      "n": 160,
+      "old": 34,
+      "new": 69,
+      "lost": 0,
+      "oldAbstentions": 92,
+      "newAbstentions": 57,
+      "exactGenerated": 0
+    },
+    "gemini/gemini-2.5-flash": {
+      "n": 160,
+      "old": 93,
+      "new": 139,
+      "lost": 0,
+      "oldAbstentions": 64,
+      "newAbstentions": 18,
+      "exactGenerated": 13
+    },
+    "gemini/gemini-3-flash-preview": {
+      "n": 160,
+      "old": 129,
+      "new": 158,
+      "lost": 0,
+      "oldAbstentions": 31,
+      "newAbstentions": 2,
+      "exactGenerated": 31
+    },
+    "mistralai/Mistral-Small-24B-Instruct-2501": {
+      "n": 160,
+      "old": 88,
+      "new": 127,
+      "lost": 0,
+      "oldAbstentions": 60,
+      "newAbstentions": 21,
+      "exactGenerated": 4
+    },
+    "mistralai/Mistral-Small-3.1-24B-Instruct-2503": {
+      "n": 160,
+      "old": 115,
+      "new": 145,
+      "lost": 0,
+      "oldAbstentions": 45,
+      "newAbstentions": 15,
+      "exactGenerated": 8
+    },
+    "openai/gpt-5": {
+      "n": 160,
+      "old": 45,
+      "new": 85,
+      "lost": 0,
+      "oldAbstentions": 91,
+      "newAbstentions": 51,
+      "exactGenerated": 0
+    },
+    "openai/gpt-5.2": {
+      "n": 160,
+      "old": 29,
+      "new": 75,
+      "lost": 0,
+      "oldAbstentions": 105,
+      "newAbstentions": 59,
+      "exactGenerated": 0
+    }
+  },
+  "bySource": {
+    "MAABench-id/generated": {
+      "n": 640,
+      "old": 276,
+      "new": 451,
+      "lost": 0,
+      "oldAbstentions": 307,
+      "newAbstentions": 132,
+      "exactGenerated": 19
+    },
+    "MAABench-version/generated": {
+      "n": 640,
+      "old": 307,
+      "new": 447,
+      "lost": 0,
+      "oldAbstentions": 273,
+      "newAbstentions": 133,
+      "exactGenerated": 39
+    },
+    "abstracts/human": {
+      "n": 185,
+      "old": 0,
+      "new": 4,
+      "lost": 0,
+      "oldAbstentions": 30,
+      "newAbstentions": 26,
+      "exactGenerated": 0
+    },
+    "abstracts/light": {
+      "n": 144,
+      "old": 1,
+      "new": 8,
+      "lost": 0,
+      "oldAbstentions": 18,
+      "newAbstentions": 11,
+      "exactGenerated": 0,
+      "paired": 144,
+      "oldEditOnly": 1,
+      "oldOrigOnly": 0,
+      "editOnly": 4,
+      "origOnly": 0,
+      "pairedP": 0.125
+    },
+    "abstracts/moderate": {
+      "n": 185,
+      "old": 4,
+      "new": 20,
+      "lost": 0,
+      "oldAbstentions": 53,
+      "newAbstentions": 37,
+      "exactGenerated": 0,
+      "paired": 185,
+      "oldEditOnly": 4,
+      "oldOrigOnly": 0,
+      "editOnly": 17,
+      "origOnly": 1,
+      "pairedP": 0.00014495849609375
+    },
+    "abstracts/single": {
+      "n": 185,
+      "old": 0,
+      "new": 9,
+      "lost": 0,
+      "oldAbstentions": 30,
+      "newAbstentions": 21,
+      "exactGenerated": 0,
+      "paired": 185,
+      "oldEditOnly": 0,
+      "oldOrigOnly": 0,
+      "editOnly": 5,
+      "origOnly": 0,
+      "pairedP": 0.0625
+    },
+    "books/human": {
+      "n": 161,
+      "old": 1,
+      "new": 1,
+      "lost": 0,
+      "oldAbstentions": 12,
+      "newAbstentions": 12,
+      "exactGenerated": 0
+    },
+    "essays/human": {
+      "n": 170,
+      "old": 0,
+      "new": 0,
+      "lost": 0,
+      "oldAbstentions": 0,
+      "newAbstentions": 0,
+      "exactGenerated": 0
+    },
+    "essays/light": {
+      "n": 160,
+      "old": 0,
+      "new": 0,
+      "lost": 0,
+      "oldAbstentions": 2,
+      "newAbstentions": 2,
+      "exactGenerated": 0,
+      "paired": 160,
+      "oldEditOnly": 0,
+      "oldOrigOnly": 0,
+      "editOnly": 0,
+      "origOnly": 0,
+      "pairedP": 1.0
+    },
+    "essays/moderate": {
+      "n": 170,
+      "old": 2,
+      "new": 9,
+      "lost": 0,
+      "oldAbstentions": 34,
+      "newAbstentions": 27,
+      "exactGenerated": 0,
+      "paired": 170,
+      "oldEditOnly": 2,
+      "oldOrigOnly": 0,
+      "editOnly": 9,
+      "origOnly": 0,
+      "pairedP": 0.00390625
+    },
+    "essays/single": {
+      "n": 170,
+      "old": 0,
+      "new": 0,
+      "lost": 0,
+      "oldAbstentions": 0,
+      "newAbstentions": 0,
+      "exactGenerated": 0,
+      "paired": 170,
+      "oldEditOnly": 0,
+      "oldOrigOnly": 0,
+      "editOnly": 0,
+      "origOnly": 0,
+      "pairedP": 1.0
+    },
+    "news/human": {
+      "n": 116,
+      "old": 0,
+      "new": 0,
+      "lost": 0,
+      "oldAbstentions": 2,
+      "newAbstentions": 2,
+      "exactGenerated": 0
+    },
+    "news/light": {
+      "n": 101,
+      "old": 0,
+      "new": 0,
+      "lost": 0,
+      "oldAbstentions": 2,
+      "newAbstentions": 2,
+      "exactGenerated": 0,
+      "paired": 101,
+      "oldEditOnly": 0,
+      "oldOrigOnly": 0,
+      "editOnly": 0,
+      "origOnly": 0,
+      "pairedP": 1.0
+    },
+    "news/moderate": {
+      "n": 116,
+      "old": 0,
+      "new": 0,
+      "lost": 0,
+      "oldAbstentions": 6,
+      "newAbstentions": 6,
+      "exactGenerated": 0,
+      "paired": 116,
+      "oldEditOnly": 0,
+      "oldOrigOnly": 0,
+      "editOnly": 0,
+      "origOnly": 0,
+      "pairedP": 1.0
+    },
+    "news/single": {
+      "n": 116,
+      "old": 0,
+      "new": 0,
+      "lost": 0,
+      "oldAbstentions": 2,
+      "newAbstentions": 2,
+      "exactGenerated": 0,
+      "paired": 116,
+      "oldEditOnly": 0,
+      "oldOrigOnly": 0,
+      "editOnly": 0,
+      "origOnly": 0,
+      "pairedP": 1.0
+    },
+    "wikipedia/human": {
+      "n": 361,
+      "old": 1,
+      "new": 6,
+      "lost": 0,
+      "oldAbstentions": 51,
+      "newAbstentions": 46,
+      "exactGenerated": 0
+    }
+  },
+  "byEditingModel": {
+    "gemini/gemini-2.5-flash/light": {
+      "n": 56,
+      "old": 0,
+      "new": 0,
+      "lost": 0,
+      "oldAbstentions": 1,
+      "newAbstentions": 1,
+      "exactGenerated": 0,
+      "paired": 56,
+      "oldEditOnly": 0,
+      "oldOrigOnly": 0,
+      "editOnly": 0,
+      "origOnly": 0,
+      "pairedP": 1.0
+    },
+    "gemini/gemini-2.5-flash/moderate": {
+      "n": 60,
+      "old": 1,
+      "new": 8,
+      "lost": 0,
+      "oldAbstentions": 29,
+      "newAbstentions": 22,
+      "exactGenerated": 0,
+      "paired": 60,
+      "oldEditOnly": 1,
+      "oldOrigOnly": 0,
+      "editOnly": 8,
+      "origOnly": 0,
+      "pairedP": 0.0078125
+    },
+    "gemini/gemini-2.5-flash/single": {
+      "n": 60,
+      "old": 0,
+      "new": 0,
+      "lost": 0,
+      "oldAbstentions": 0,
+      "newAbstentions": 0,
+      "exactGenerated": 0,
+      "paired": 60,
+      "oldEditOnly": 0,
+      "oldOrigOnly": 0,
+      "editOnly": 0,
+      "origOnly": 0,
+      "pairedP": 1.0
+    },
+    "openai/gpt-5.4-2026-03-05/light": {
+      "n": 245,
+      "old": 1,
+      "new": 8,
+      "lost": 0,
+      "oldAbstentions": 20,
+      "newAbstentions": 13,
+      "exactGenerated": 0,
+      "paired": 245,
+      "oldEditOnly": 1,
+      "oldOrigOnly": 0,
+      "editOnly": 4,
+      "origOnly": 0,
+      "pairedP": 0.125
+    },
+    "openai/gpt-5.4-2026-03-05/moderate": {
+      "n": 301,
+      "old": 4,
+      "new": 20,
+      "lost": 0,
+      "oldAbstentions": 59,
+      "newAbstentions": 43,
+      "exactGenerated": 0,
+      "paired": 301,
+      "oldEditOnly": 4,
+      "oldOrigOnly": 0,
+      "editOnly": 17,
+      "origOnly": 1,
+      "pairedP": 0.00014495849609375
+    },
+    "openai/gpt-5.4-2026-03-05/single": {
+      "n": 301,
+      "old": 0,
+      "new": 9,
+      "lost": 0,
+      "oldAbstentions": 32,
+      "newAbstentions": 23,
+      "exactGenerated": 0,
+      "paired": 301,
+      "oldEditOnly": 0,
+      "oldOrigOnly": 0,
+      "editOnly": 5,
+      "origOnly": 0,
+      "pairedP": 0.0625
+    },
+    "openai/gpt-5.4/light": {
+      "n": 104,
+      "old": 0,
+      "new": 0,
+      "lost": 0,
+      "oldAbstentions": 1,
+      "newAbstentions": 1,
+      "exactGenerated": 0,
+      "paired": 104,
+      "oldEditOnly": 0,
+      "oldOrigOnly": 0,
+      "editOnly": 0,
+      "origOnly": 0,
+      "pairedP": 1.0
+    },
+    "openai/gpt-5.4/moderate": {
+      "n": 110,
+      "old": 1,
+      "new": 1,
+      "lost": 0,
+      "oldAbstentions": 5,
+      "newAbstentions": 5,
+      "exactGenerated": 0,
+      "paired": 110,
+      "oldEditOnly": 1,
+      "oldOrigOnly": 0,
+      "editOnly": 1,
+      "origOnly": 0,
+      "pairedP": 1.0
+    },
+    "openai/gpt-5.4/single": {
+      "n": 110,
+      "old": 0,
+      "new": 0,
+      "lost": 0,
+      "oldAbstentions": 0,
+      "newAbstentions": 0,
+      "exactGenerated": 0,
+      "paired": 110,
+      "oldEditOnly": 0,
+      "oldOrigOnly": 0,
+      "editOnly": 0,
+      "origOnly": 0,
+      "pairedP": 1.0
+    }
+  }
+}

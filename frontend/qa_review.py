@@ -1,4 +1,4 @@
-"""Verify the real, optional Ettin worker and prior Balanced verdicts.
+"""Verify the real, optional Ettin worker and paired Balanced regression.
 Use --model-dir with an existing Deckard618/textdet ettin-68m export.
 Only static asset transport is intercepted. The installer checks every hash.
 """
@@ -103,9 +103,25 @@ def check(model_dir, output, pilot, reference):
             assert previous[0] == ref["verdict"] and len(previous[4]) == ref["lines"]
             assert abs(float(previous[1])*100 - ref["anyAI"]) < .001
 
-        # One previously inconclusive, labeled human passage before any opt-in.
-        first = scan(cases[0]["text"])
-        assert first == frozen[cases[0]["id"]]
+        # Verify the only permitted change against the previous reference:
+        # a low-confidence light alert at the independently frozen boundary.
+        expected = {}
+        for case in cases[:1] if pilot else cases:
+            key = case["id"]
+            current = scan(case["text"])
+            prior = frozen[key]
+            evidence = page.get_by_test_id("balanced-evidence")
+            combined = .8 * float(prior[1]) + .2 * float(evidence.get_attribute("data-span"))
+            assert abs(combined - float(evidence.get_attribute("data-combined"))) < 1e-12
+            if prior[0] in ("Inconclusive","Human Written") and combined > .707:
+                prior = ["Lightly AI-Assisted", *prior[1:3], "Low confidence", *prior[4:]]
+            assert current == prior, key
+            if current[0] == "Human Written":
+                button("Compare with original").click()
+                earlier = page.get_by_role("textbox", name="Earlier draft", exact=True)
+                assert earlier.evaluate("e=>e===document.activeElement") and not earlier.input_value()
+            expected[key] = current
+        first = expected[cases[0]["id"]]
         assert first[0] == "Inconclusive" and not workers
         button("Settings").click()
         allow_assets = True
@@ -125,7 +141,7 @@ def check(model_dir, output, pilot, reference):
                 break
             count = len(workers)
             result = scan(case["text"])
-            assert result == frozen[case["id"]], (case["id"],result[:4],frozen[case["id"]][:4])
+            assert result == expected[case["id"]], (case["id"],result[:4],expected[case["id"]][:4])
             review = result[0] == "Inconclusive"
             assert len(workers) - count == int(review), (case["id"], len(workers), count)
             assert page.locator(".ettin-review").count() == int(review)

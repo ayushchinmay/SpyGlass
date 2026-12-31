@@ -11,7 +11,7 @@ import {
 } from './api'
 import { Badge, Disclosure, IconButton, Toggle } from './ui'
 import { setRegister } from './local/paired'
-import { balancedCut, recalibrate, classify, policyScores, registers, type RegisterChoice } from './local/pairedCore'
+import { balancedCut, balancedEvidence, reviewCut, recalibrate, classify, policyScores, registers, type RegisterChoice } from './local/pairedCore'
 import { RatingBar, usePersonal } from './PersonalFeedback'
 import { features, personalBand } from './local/personal'
 import { modeName } from './local/sensitivity'
@@ -217,6 +217,7 @@ export function Overview({ report, updateReport, inspect, active, settings, feed
   const band=eligible?personalBand(report,adjusted.signal):report.band
   const warnings=report.warnings.filter(w=>band==='Inconclusive'||!w.startsWith('The evidence is too mixed'))
   const quickBalanced=eligible && !report.paired && report.sensitivity==='balanced'
+  const combined=quickBalanced ? balancedEvidence(report, adjusted.signal) : null
   const shortLines=report.lines.filter(l=>!l.excluded && l.words>0)
   const verseLike=eligible && shortLines.length>=12 && shortLines.filter(l=>l.words<=9).length>=.8*shortLines.length
   const confidence=band===report.band && !verseLike?report.confidence:'Low'
@@ -259,12 +260,23 @@ export function Overview({ report, updateReport, inspect, active, settings, feed
         ? 'An extent estimate needs at least 80 words of original English prose.'
         : report.involvement===undefined ? 'This saved scan used an earlier binary score. Analyze again to estimate involvement.'
         : verseLike ? 'Many short lines make this estimate less reliable. Poetry and lists can resemble AI writing. Review the text in context.'
+        : quickBalanced && band==='Human Written' ? 'A low signal can miss entire AI drafts and small edits. If you have an earlier version, compare the drafts to see exactly what changed.'
         : quickBalanced && band==='Inconclusive' ? 'The signal alone is too weak for a verdict, or the supporting evidence is mixed. Open Engine breakdown to see why.'
+        : combined!=null && combined>reviewCut && adjusted.signal<=balancedCut(report)
+        ? 'The combined signal triggered a low-confidence alert. “Lightly” indicates a reason to review. The amount of editing is unknown.'
         : report.sensitivity==='strict' ? 'Aggressive shows the higher of the two AI measures. This review score can flag human writing. It cannot prove authorship or measure the share of AI words.'
         : paired ? 'The ring estimates editing intensity. The verdict uses the separate signal for any AI use. Neither proves authorship.'
         : 'Screening only. The ring estimates editing extent. The verdict uses a separate AI signal. Neither proves authorship.'}</p>
       <button className="text-btn small mt-2" onClick={guide}>How to read these results</button>
       <button className="text-btn small mt-2 ml-3" onClick={bookScan}>Analyze by section</button>
+      {review && quickBalanced && band==='Human Written' &&
+        <button className="text-btn small mt-2 ml-3" onClick={event=>{
+          const panel=event.currentTarget.closest('.overview')?.querySelector<HTMLDetailsElement>('details[data-compare]')
+          if(!panel)return
+          panel.open=true
+          panel.querySelector('textarea')?.focus({preventScroll:true})
+          panel.scrollIntoView({block:'nearest'})
+        }}>Compare with original</button>}
       {standalone && band==='Inconclusive' && needsReview(report) && (
         report.ettin ? <div className="ettin-review" aria-label="Ettin review" role="status">
           <b>Ettin 68M · {signalPct(report.ettin.score,1)} AI signal</b>
@@ -282,7 +294,11 @@ export function Overview({ report, updateReport, inspect, active, settings, feed
     <Disclosure title="Engine breakdown" icon={BarChart3} expanded>
       <div className="section-head"><b>Signal for any AI use</b><b>{signalPct(score,1)}</b></div>
       {paired ? <PairedEvidence report={report} /> : <>
-        {quickBalanced && <p>The {adjusted.signal!==score?'personal':'original'} signal is {adjusted.signal>balancedCut(report)?'above':'at or below'} the Balanced alert threshold of {signalPct(balancedCut(report),1)}. A result below the threshold can still be uncertain.</p>}
+        {combined!=null ? <div data-testid="balanced-evidence" data-span={report.span_fraction} data-combined={combined}>
+          <p>Balanced combines the {adjusted.signal!==score?'personal':'document'} signal ({signalPct(adjusted.signal,1)}, weighted 80%) with sentence evidence (20%).</p>
+          <p><b>{signalPct(combined,1)}</b> combined · {combined>reviewCut?'above':'at or below'} the {signalPct(reviewCut,1)} alert threshold.</p>
+          <p>The original alert above {signalPct(balancedCut(report),1)} still applies. A combined alert alone has low confidence and cannot establish how much was edited.</p>
+        </div> : quickBalanced && <p>The {adjusted.signal!==score?'personal':'original'} signal is {adjusted.signal>balancedCut(report)?'above':'at or below'} the Balanced alert threshold of {signalPct(balancedCut(report),1)}. A result below the threshold can still be uncertain.</p>}
         {report.quickEvidence && <QuickEvidence report={report} />}
         {!report.quickEvidence && <p>This is the original signal before personal feedback. Even a small edit can affect it.</p>}
         {report.span_fraction!=null && <p>Sentence evidence, weighted by length <b>{pct(report.span_fraction,1)}</b></p>}

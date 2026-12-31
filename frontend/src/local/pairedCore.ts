@@ -23,6 +23,18 @@ export function alertBand(score:number,extent:number,generated:boolean):Band {
 const countWords=(r:Report)=>r.lines.reduce((n,l)=>n+(l.excluded?0:l.words),0)
 export const balancedCut=(r:Report)=>(r.thresholds['0.05']+r.thresholds['0.02'])/2
 
+// Frozen on calibration/development groups only. Keep the previous decision
+// path for profiles, unsupported input, old reports and other detectors.
+export const reviewCut = .707
+export function balancedEvidence(r:Report, signal=r.score){
+  return r.balancedPolicy==='document-span-v1' && r.span_fraction!=null
+    ? .8*signal + .2*r.span_fraction : null
+}
+export function balancedAlert(r:Report, signal=r.score){
+  const evidence=balancedEvidence(r,signal)
+  return signal>balancedCut(r) || (evidence!=null && evidence>reviewCut)
+}
+
 export function instantMode(r:Report,mode:Mode):Report {
   const base=r.instantBase??{band:r.band,involvement:r.involvement??null,confidence:r.confidence}
   const n=countWords(r)
@@ -35,8 +47,18 @@ export function instantMode(r:Report,mode:Mode):Report {
     ? provisional && high==='Human Written' ? 'Inconclusive' : high
     : eligible && r.score<=cutoff && base.band!=='Human Written' ? 'Inconclusive' : base.band
   const involvement=mode==='strict' && (eligible||provisional)?Math.max(r.score,extent):base.involvement
-  return {...r,instantBase:base,sensitivity:mode,provisional,band,involvement,extent:eligible||provisional?extent:undefined,
+  const result:Report={...r,instantBase:base,sensitivity:mode,provisional,band,involvement,extent:eligible||provisional?extent:undefined,
+    balancedPolicy:undefined,
     confidence:band!==base.band||provisional?'Low':base.confidence}
+  if(mode==='balanced' && eligible && n>=80 && !r.paired && r.calibrated &&
+     r.version==='SG-2.3' && r.span_fraction!=null && Number.isFinite(r.span_fraction)){
+    result.balancedPolicy='document-span-v1'
+    if((band==='Inconclusive'||band==='Human Written') && balancedAlert(result)){
+      result.band='Lightly AI-Assisted'
+      result.confidence='Low'
+    }
+  }
+  return result
 }
 
 export function policyScores(logits:number[],curve:Curve,shift:number){

@@ -66,9 +66,16 @@ for(const {id,text} of sample){
     continue
   }
   assert.ok(freemem()>12*1024**3 && performance.now()-t<180000,'Budget exceeded')
-  const report=api.instantMode(await api.detectQuick(text),'balanced')
+  // Reproduce the historical control before verifying the calibrated decision.
+  // Preserve the historical label in the earlier study's score log.
+  const raw=await api.detectQuick(text)
+  const cutoff=(raw.thresholds['0.05']+raw.thresholds['0.02'])/2
+  const old=raw.score<=cutoff&&raw.band!=='Human Written'?'Inconclusive':raw.band
+  assert.equal(old,ref.band)
+  const report=api.instantMode(raw,'balanced')
   assert.equal(report.version,'SG-2.3')
-  assert.equal(report.band,ref.band)
+  const extra=!old.includes('AI-')&&.8*raw.score+.2*raw.span_fraction>.707
+  assert.equal(report.band,extra?'Lightly AI-Assisted':old)
   assert.ok(report.involvement!=null)
   report.lines.forEach((l,i)=>{assert.equal(l.index,i);assert.ok(l.text===text.slice(l.start,l.end))})
   const snapshot=JSON.stringify(report)
@@ -77,7 +84,7 @@ for(const {id,text} of sample){
   const diff=api.draftChanges(text,text,report.lines)
   assert.ok(diff && !diff.touched.length && !diff.added && !diff.removed)
   assert.ok(snapshot===JSON.stringify(report),'Original detector report changed')
-  const row={id,digest:sha(text),band:report.band,peaks:peaks.length,shifts:style.shifts.length,comparisons:style.comparisons}
+  const row={id,digest:sha(text),band:old,peaks:peaks.length,shifts:style.shifts.length,comparisons:style.comparisons}
   appendFileSync(dest,JSON.stringify(row)+'\n')
   prior.set(id,row)
   if(process.argv.includes('--pilot')) break

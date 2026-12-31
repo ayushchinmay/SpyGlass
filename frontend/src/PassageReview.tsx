@@ -17,7 +17,7 @@ function Compare({report,text,previous,inspect,draft,setDraft}:Props) {
   const result=useMemo(()=>compared===report.id && original && original.length<=LIMIT ?
     draftChanges(original,text,report.lines) : undefined,[compared,original,report.id,report.lines,text])
   const tooLong=original.length>LIMIT
-  return <details className="disclosure" open={open} onToggle={e=>setOpen(e.currentTarget.open)}>
+  return <details className="disclosure" data-compare="" open={open} onToggle={e=>setOpen(e.currentTarget.open)}>
     <summary><FileDiff/>Compare drafts<ChevronDown className="collapse-icon"/></summary>
     <div className="disclosure-body draft-review">
       <p>The editor holds your current version. Paste the earlier draft below. It stays in memory for this document and is never saved in history.</p>
@@ -35,7 +35,9 @@ function Compare({report,text,previous,inspect,draft,setDraft}:Props) {
       </div>
       {result===null && <p className="notice">The drafts differ too much for a quick comparison. Try comparing one section at a time.</p>}
       {result && (original===text ? <p role="status">The two versions are identical.</p> : <>
-        <p role="status"><b>{result.added} words added · {result.removed} removed</b></p>
+        <p role="status"><b>{result.added} words added · {result.removed} removed</b>
+          {!!result.touched.length && <span> · {result.touched.length} {result.touched.length===1?'line':'lines'} affected in this scan</span>}
+        </p>
         <p>Insertions are underlined. Deletions are crossed out. Edits alone cannot tell you which tool or person made them.</p>
         <div className="draft-diff" tabIndex={0} role="region" aria-label="Changes between drafts">
           {result.changes.map((p,i)=>p.added?<ins key={i}>{p.value}</ins>:p.removed?<del key={i}>{p.value}</del>:p.value)}
