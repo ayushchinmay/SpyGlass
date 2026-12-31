@@ -43,6 +43,14 @@ window.fetch = (resource, init) => {
 """
 
 
+def confirm_replace(dialog, errors):
+    if dialog.type == "confirm" and dialog.message.startswith("Replace this document?"):
+        dialog.accept()
+    else:
+        errors.append("Unexpected " + dialog.type)
+        dialog.dismiss()
+
+
 class Handler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -62,14 +70,7 @@ def temporary_picker(browser, origin):
         context.route("**/*", lambda r: r.continue_() if r.request.url.startswith(origin)
                       else (errors.append(r.request.url), r.abort()))
 
-        def dialog(d):
-            if d.type == "confirm" and d.message.startswith("Replace this document?"):
-                d.accept()
-            else:
-                errors.append(d.type)
-                d.dismiss()
-
-        page.on("dialog", dialog)
+        page.on("dialog", lambda d: confirm_replace(d, errors))
         page.goto(origin)
         page.locator(".score-area").wait_for()
         assert "SG-2.3" in page.locator(".score-area .detector-link").inner_text()
@@ -95,6 +96,13 @@ def temporary_picker(browser, origin):
         assert page.evaluate("JSON.parse(JSON.parse(calls.at(-1).body).messages[1].content).manuscript") == draft
         assert "A time limit changed" in page.locator(".paraphrase").inner_text()
         assert button("Replace").is_disabled() and editor.input_value() == draft
+        for echo in (draft, "  THE road closed for the night! "):
+            page.evaluate("value=>window.candidate=value", echo)
+            button("Re-roll" if echo == draft else "Paraphrase text").click()
+            page.get_by_test_id("no-rewrite").wait_for()
+            assert not page.locator(".paraphrase .comparison, .paraphrase .edit-delta").count()
+            assert not page.locator(".paraphrase").get_by_role("button", name="Copy", exact=True).count()
+            assert editor.input_value() == draft
         picker.select_option(value="-1")
         page.locator(".comparison").wait_for(state="detached")
         button("Settings").click()
@@ -111,7 +119,7 @@ def exercise(browser, origin):
     context.route("**/*", lambda route: route.continue_() if route.request.url.startswith(origin)
                   else (blocked.append(route.request.url), route.abort()))
     page.on("pageerror", lambda error: errors.append(str(error)))
-    page.on("dialog", lambda dialog: dialog.accept())
+    page.on("dialog", lambda d: confirm_replace(d, errors))
     page.add_init_script(MOCK)
     page.goto(origin)
     page.locator(".score-area").wait_for()
@@ -176,6 +184,12 @@ def exercise(browser, origin):
     page.get_by_test_id("rewrite-delta").wait_for()
     assert editor.input_value() == source
     button("Paraphrase").click()
+    page.evaluate("text=>window.candidate=text", selected)
+    assert page.locator(".paraphrase blockquote").text_content() == selected
+    button("Paraphrase selection").click()
+    page.get_by_test_id("no-rewrite").wait_for()
+    assert not page.locator(".paraphrase .comparison, .paraphrase .edit-delta").count()
+    assert editor.input_value() == source
     for style, candidate in [
         ("Creative", "We tested 99 cameras."),
         ("Technical", "We did not test the camera."),
@@ -226,7 +240,7 @@ def offline_rules(browser, origin):
     page.set_default_timeout(12000)
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
-    page.on("dialog", lambda dialog: dialog.accept())
+    page.on("dialog", lambda d: confirm_replace(d, errors))
     page.goto(origin)
     button = lambda name: page.get_by_role("button", name=name, exact=True)
     button("Offline ready").wait_for()

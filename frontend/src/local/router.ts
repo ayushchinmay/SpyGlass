@@ -22,7 +22,7 @@ type Payload = {
   skipPaired?:boolean;book?:BookReport
   text:string; context?:string; profile_id?:string|null; save?:boolean; title?:string; options:Options
   label:Sample['label']|'skip';scope?:Sample['scope'];tag?:string;style:Style;phrase?:boolean;paraphrase?:boolean;provider:Provider
-  model:string; port:number; enhance?:boolean; whole?:boolean; humanize?:boolean
+  model:string; port:number; enhance?:boolean; whole?:boolean; humanize?:boolean; terminal?:string
 } & Partial<Pick<Profile,'name'|'notes'|'esl'|'whitelist'>>
 
 let worker:Worker|undefined
@@ -214,9 +214,9 @@ export async function localStream(path:string,payload:unknown,signal:AbortSignal
     const v=await voice(data)
     let alternatives:string[]|undefined
     if(data.provider==='rules'){
-      const choices=data.humanize ? [humanizeSelection(data.text,v,data.options)] : ruleOptions(data.text,data.style,v)
+      const choices=data.humanize ? [humanizeSelection(data.text,v,data.options)] : ruleOptions(data.text,data.style,v,data.terminal)
       alternatives=choices.slice(1)
-      receive({type:'token',text:choices[0] ?? data.text})
+      if(choices.length) receive({type:'token',text:choices[0]})
     }else await rewriteLLM(data,v,signal,text=>{if(text) receive({type:'token',text})})
     signal.throwIfAborted()
     receive({type:'done',provider:data.provider,alternatives});return

@@ -10,7 +10,7 @@ const { outputFiles } = await build({
   },
   bundle: true, write: false, platform: 'node', format: 'esm',
 })
-const { factualRuns, preservationIssues, revisionIssues, humanizeSelection, ruleRewrite, ruleOptions, compare, flaggedLines, focusedRules, rewritePrompt, rewriteContext } =
+const { distinctRewrites, factualRuns, preservationIssues, revisionIssues, humanizeSelection, ruleRewrite, ruleOptions, compare, flaggedLines, focusedRules, rewritePrompt, rewriteContext } =
   await import('data:text/javascript;base64,' + Buffer.from(outputFiles[0].contents).toString('base64'))
 const marked='The staff asked for a full review of the heating schedule. We tested 3 rooms. It might not work. The caretaker wrote a summary of the results.'
 const parts=factualRuns(marked)
@@ -75,6 +75,9 @@ assert.match(rewritePrompt('academic',false,[],true),/different sentence structu
 assert.doesNotMatch(rewritePrompt('academic',true,[],true),/different sentence structure/)
 assert.ok(ruleOptions('The inspection was completed by the engineers.','concise',voice).includes('The engineers completed the inspection.'))
 assert.ok(ruleOptions('The article was written by her.','concise',voice).includes('She wrote the article.'))
+assert.deepEqual(distinctRewrites('I’m going home.', ["  I'm going home  ", 'I’M GOING HOME!', '', 'I’m heading home.', "I'm heading home!"]),
+  ['I’m heading home.'])
+assert.deepEqual(ruleOptions('important','concise',{...voice,whitelist:['important']}),[])
 for (const suffix of ['hand','noon','the river','the weather']) {
   assert.deepEqual(ruleOptions('The inspection was completed by '+suffix+'.','concise',voice),[])
 }
@@ -84,6 +87,19 @@ assert.deepEqual(rewriteContext(profile,doc).examples,profile.snippets)
 assert.equal(humanizeSelection('We made a choice to keep the blue color and measure color.',voice,prefs),
   'We chose to keep the blue color and measure colour.')
 for (const style of ['creative','academic','technical','concise','conversational']) {
+  assert.ok(ruleOptions('The article was written by her',style,voice,'.').includes('She wrote the article'))
+  assert.ok(ruleOptions('Could you send us the plan',style,voice,'?').includes('Could you send the plan to us'))
+  assert.ok(ruleOptions('It was difficult for us to find the entrance.',style,voice)
+    .includes('Finding the entrance was difficult for us.'))
+  assert.ok(ruleOptions('We met outside the library.',style,voice).includes('Outside the library, we met.'))
+  assert.ok(ruleOptions('Would you mind sharing the file?',style,voice).some(v => v.includes('share the file?')))
+  assert.ok(ruleOptions('The study suggests that the change might help.',style,voice)
+    .includes('The change might help, the study suggests.'))
+  assert.ok(ruleOptions('We collected the keys and opened the door.',style,voice)
+    .includes('We collected the keys. We opened the door.'))
+  assert.deepEqual(ruleOptions('We learned the camera broke and damaged the lens.',style,voice),[])
+  assert.ok(ruleOptions('for example',style,voice).includes('for instance'))
+  assert.ok(ruleOptions('community',style,voice).length > 1)
   const text='We measured 40 mg. She wrote “in order to” in the margin [2].'
   assert.equal(ruleRewrite(text,style),text)
   assert.deepEqual(ruleOptions(text,style,voice),[])

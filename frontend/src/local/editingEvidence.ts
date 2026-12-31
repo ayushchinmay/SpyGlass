@@ -171,6 +171,22 @@ export function preservationIssues(before: string, after: string, protectedTerms
   return warnings
 }
 
+// Compare words, not formatting. Use the same test for model replies, rule
+// alternatives and the editor popover. Never normalize the actual replacement.
+export function rewriteKey(value: string) {
+  return value.normalize('NFKC').toLowerCase().replace(/[’']/g, '').match(/[\p{L}\p{M}\p{N}]+/gu)?.join(' ') ?? ''
+}
+
+export function distinctRewrites(source: string, options: string[]) {
+  const seen = new Set([rewriteKey(source), ''])
+  return options.filter(option => {
+    const key = rewriteKey(option)
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+}
+
 export function revisionIssues(text: string, span: Span, value: string, terms?: string[]) {
   const before = text.slice(span.start, span.end)
   // Full-document checks catch accidental changes inside protected material

@@ -8,7 +8,7 @@ import {
   api, count, errorText, signalPct, splice, stream, standalone, type Config, type Notify,
   type Options, type Profile, type Report, type Span, type Style, type Suggestion,
 } from './api'
-import { compare, flaggedLines, numbers, preservationIssues, revisionIssues, targets, type ComparisonScore } from './local/editingEvidence'
+import { compare, distinctRewrites, flaggedLines, numbers, preservationIssues, revisionIssues, targets, type ComparisonScore } from './local/editingEvidence'
 import { focusedRules } from './local/editing'
 import { discover, ports, type Desktop } from './local/desktopAI'
 import { getPaired, subscribePaired } from './local/paired'
@@ -414,7 +414,7 @@ function ParaphrasePanel({ text, replace, profile, selection, clearSelection, co
   const { engines } = config
   useEffect(() => { setLocalChoice(null) }, [config.provider])
   const offlineRules = standalone && provider === 'rules'
-  const issues = useMemo(() => finished ? revisionIssues(text, span, output, profile?.whitelist) : [],
+  const issues = useMemo(() => finished && output ? revisionIssues(text, span, output, profile?.whitelist) : [],
     [finished, text, span.start, span.end, output, profile])
   const blocked = !scores || comparing || !finished || issues.length > 0
 
@@ -440,24 +440,27 @@ function ParaphrasePanel({ text, replace, profile, selection, clearSelection, co
     let alternatives:string[] = []
     try {
       if (!version) await stream('paraphrase/stream', { text: input, provider, model, port, style, profile_id,
-        ...(standalone ? {paraphrase:true} : {}),
-        ...(standalone && !selection ? {context,whole:true} : {}), phrase: count(input)<7 }, signal, ev => {
-        if (ev.type === 'token') { candidate += ev.text; setOutput(candidate) }
+        ...(standalone ? {paraphrase:true, terminal: text[span.end]} : {}),
+        ...(standalone && !selection ? {context,whole:true} : {}),
+        phrase: count(input)<7 && !/[.!?]$/.test(input) && !/[.!?]/.test(text[span.end] ?? '') }, signal, ev => {
+        if (ev.type === 'token') candidate += ev.text
         if (ev.type === 'done') alternatives = ev.alternatives ?? []
       })
       if (signal.aborted) return
-      if (!candidate.trim()) throw new Error('The local provider returned no text.')
-      candidate = candidate.replace(/\r\n?/g, '\n')
+      if (!offlineRules && !candidate.trim()) throw new Error('The local provider returned no text.')
+      // Wait for the complete reply. An identical prefix is common in a real
+      // rewrite and a provider can also echo the entire request.
+      const distinct = distinctRewrites(input, [candidate, ...alternatives].map(v => v.replace(/\r\n?/g, '\n')))
       if (offlineRules && !version) {
         // Selections can be inside a protected quote or measurement. Check
         // every option in its full context before offering it in the editor.
-        const choices = [candidate,...alternatives].filter(v =>
-          v !== input && !revisionIssues(text,span,v,profile?.whitelist).length)
+        const choices = distinct.filter(v => !revisionIssues(text,span,v,profile?.whitelist).length)
         setVersions(choices)
-        candidate = choices[0] ?? input
-      }
+        candidate = choices[0] ?? ''
+      } else candidate = distinct[0] ?? ''
       setOutput(candidate)
       setFinished(true)
+      if (!candidate) return
     } catch (err) {
       if (!signal.aborted) { setError(errorText(err)); setOutput('') }
       return
@@ -507,29 +510,36 @@ function ParaphrasePanel({ text, replace, profile, selection, clearSelection, co
         </div>}
       </div>}
     </section>
-    {pending && !output && <Busy label="Waiting for the local model" />}
+    {pending && <Busy label={provider === 'rules' ? 'Finding alternatives' : 'Waiting for the local model'} />}
+    {finished && !output && <section className="section" role="status" data-testid="no-rewrite">
+      <h3>{provider === 'rules' ? 'No safe change found' : 'The model repeated the original wording'}</h3>
+      <p className="small muted mt-2">Your text is unchanged. {selection
+        ? 'Try selecting a complete sentence with its punctuation, or choose another style.'
+        : 'Try a shorter passage or choose another style.'}</p>
+      {provider !== 'rules' && <button className="text-btn mt-2" onClick={() => localChoice ? setLocalChoice(null) : useRules()}>
+        Use Fast Offline Rules (Basic)
+      </button>}
+    </section>}
     {output ? <section className="section">
       <div className="section-head"><h3>Review changes</h3>
         {finished && <button className="text-btn" disabled={offlineRules && versions.length < 2}
           onClick={()=>generate(offlineRules ? versions[(versions.indexOf(output)+1)%versions.length] : undefined)}><RefreshCw />Re-roll</button>}
       </div>
       {finished && offlineRules && <p className="small muted mb-2" role="status">{versions.length > 1 ?
-        'Option '+(versions.indexOf(output)+1)+' of '+versions.length : versions.length === 1 ?
-        'One option available. Try another style for a different revision.' :
-        'No safe change found. Try a complete sentence or use Find a local model above.'}</p>}
+        'Option '+(versions.indexOf(output)+1)+' of '+versions.length :
+        'One option available. Try another style for a different revision.'}</p>}
       <Comparison before={input} after={output} finished={finished} />
       {comparing && <div className="scope"><LoaderCircle className="animate-spin" />Re-scanning rewrite
         <button className="text-btn ml-auto" onClick={cancel}>Stop</button></div>}
       {scores && <><p className="small muted mb-2">{selection && selection.start===0 && selection.end===text.length?'Selected passage':'Full document'} · change in percentage points</p><Delta result={scores} rewrite /></>}
       {finished && <><PreservationCheck input={input} output={output} issues={issues} />
-        <p className="small muted my-3">{input === output ? 'No changes were made.' :
-        'Check names, numbers, citations and meaning before accepting.'}</p>
+        <p className="small muted my-3">Check names, numbers, citations and meaning before accepting.</p>
         <div className="flex gap-2">
           <button className="btn primary" disabled={blocked || input === output} onClick={() => replace(span, output)}><Replace />Replace</button>
           <button className="btn secondary" disabled={blocked} onClick={() => navigator.clipboard.writeText(output)
             .then(() => notify('Rewrite copied.')).catch(() => notify('Clipboard access unavailable.', true))}><ClipboardCopy />Copy</button>
         </div></>}
-    </section> : !pending && !error && <Empty icon={Sparkles} title="Review before replacing">
+    </section> : !pending && !finished && !error && <Empty icon={Sparkles} title="Review before replacing">
       <p>Your original and rewrite will appear side by side with a new scan of the edited document.</p>
     </Empty>}
   </div>

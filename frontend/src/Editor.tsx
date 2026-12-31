@@ -8,8 +8,9 @@ import {
   Sparkles, SpellCheck, Square, Undo2, Upload, WandSparkles, X, ZoomIn, ZoomOut,
 } from 'lucide-react'
 import { words as scoredWords } from './local/detectorFeatures'
+import { distinctRewrites, revisionIssues } from './local/editingEvidence'
 import { BOOK_LIMIT } from './local/bookPlan'
-import { ACCEPT, api, count, errorText, normal, signalPct, stream, tone,
+import { ACCEPT, api, count, errorText, normal, signalPct, standalone, stream, tone,
   type Config, type Doc, type Line, type Notify, type Report, type Span, type Synonyms } from './api'
 import { Busy, IconButton, Toggle } from './ui'
 import './thesaurus.css'
@@ -55,7 +56,6 @@ function Thesaurus({ selection, word, preceding, swap, close, rewrite, humanize,
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [phrase, setPhrase] = useState('')
-  const [loaded, setLoaded] = useState(false)
   const controller = useRef<AbortController | null>(null)
   const pop = useRef<HTMLDivElement>(null)
 
@@ -105,19 +105,29 @@ function Thesaurus({ selection, word, preceding, swap, close, rewrite, humanize,
   }, [query, word])
 
   async function alternative() {
+    controller.current?.abort()
     const abort = new AbortController()
     controller.current = abort
-    setError(''); setLoading(true); setPhrase(''); setLoaded(false)
+    setError(''); setLoading(true); setPhrase('')
     const { provider, model, port } = config
+    let reply = ''
+    let alternatives: string[] = []
     try {
       await stream('paraphrase/stream', {
         provider, model, port, style: 'concise', text: word, phrase: true, profile_id: profileId,
+        ...(standalone ? { paraphrase: true, terminal: editor.current?.value[selection.end] } : {}),
       }, abort.signal, ev => {
-        if (ev.type === 'token') setPhrase(s => s + ev.text)
-        if (ev.type === 'done') setLoaded(true)
+        if (ev.type === 'token') reply += ev.text
+        if (ev.type === 'done') alternatives = ev.alternatives ?? []
       })
+      const text = editor.current?.value
+      if (abort.signal.aborted || !text || text.slice(selection.start, selection.end) !== word) return
+      const option = distinctRewrites(word, [reply, ...alternatives].map(v => v.trim()))
+        .find(v => !revisionIssues(text, selection, v).length)
+      if (option) setPhrase(option)
+      else setError('No safe alternative found. Try Paraphrase with a longer selection.')
     } catch (err) { if (!abort.signal.aborted) setError(errorText(err)) }
-    finally { setLoading(false) }
+    finally { if (!abort.signal.aborted) setLoading(false) }
   }
   const compact = single && !expanded
   const width = Math.min(single ? 352 : 370, right - left - 24)
@@ -176,7 +186,7 @@ function Thesaurus({ selection, word, preceding, swap, close, rewrite, humanize,
         <button className="text-btn" disabled={loading} onClick={alternative}>
           {loading ? <LoaderCircle className="animate-spin" /> : <RefreshCw />}Suggest another phrase
         </button>
-        {phrase && <button className="pill phrase" disabled={!loaded} onClick={() => swap(phrase.trim())}>{phrase}</button>}
+        {phrase && <button className="pill phrase" onClick={() => swap(phrase)}>{phrase}</button>}
       </>}
       {error && <p className="notice error">{error}</p>}
     </>}
