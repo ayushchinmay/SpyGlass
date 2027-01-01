@@ -106,6 +106,20 @@ function hedges(s: string) {
   return s.toLowerCase().match(/\b(?:may|might|could|possibly|probably|perhaps|apparently|roughly|approximately|estimated|likely|unlikely|potentially|allegedly|at least|at most|up to|more than|less than|fewer than)\b/gu) ?? []
 }
 
+// Keep the force and order of explicit instructions. In particular, "must
+// not" prohibits an action, while "not required" leaves the choice open.
+// These markers are a guardrail, not a general test of semantic equivalence.
+function obligations(s: string) {
+  const normalized = s.toLowerCase().replace(/n['’]t\b/g, ' not').replace(/\s+/g, ' ')
+  const markers = normalized.match(/\b(?:must not|must|(?:not )?(?:essential|necessary|indispensable|mandatory|compulsory|obligatory|required|(?:need|needs|have|has) to)|should(?: not)?|ought (?:not )?to|optional|voluntary|forbidden|prohibited)\b/g) ?? []
+  return markers.map(word => {
+    if (/^(?:should|ought )/.test(word)) return word.includes('not') ? 'advise against' : 'advise'
+    if (/^(?:must not|forbidden|prohibited)$/.test(word)) return 'prohibit'
+    if (/^(?:optional|voluntary|not )/.test(word)) return 'optional'
+    return 'require'
+  })
+}
+
 // Keep time limits distinct from permanence, even when neither sentence
 // contains a numeric duration. Accept common equivalent ways of saying each.
 function timeLimits(s: string) {
@@ -161,6 +175,7 @@ export function preservationIssues(before: string, after: string, protectedTerms
   if (!same(units(before), units(after))) warnings.push('A measurement, currency or comparison sign changed.')
   if (!same(negatives(before), negatives(after)) || shiftedNegation(before, after)) warnings.push('A negative statement may have changed meaning.')
   if (!same(hedges(before), hedges(after))) warnings.push('A qualifier changed. Check how certain the claim sounds.')
+  if (!same(obligations(before), obligations(after))) warnings.push('A requirement, recommendation or permission may have changed.')
   if (!same(timeLimits(before), timeLimits(after))) warnings.push('A time limit changed. Check the duration and whether the change is permanent.')
   if (!same(protectedPhrases(before), protectedPhrases(after))) warnings.push('A quote, citation, code sample or link changed.')
   const missing = [...names(before)].filter(n => !after.includes(n))

@@ -195,6 +195,7 @@ def exercise(browser, origin):
         ("Technical", "We did not test the camera."),
         ("Conversational", "We might test the camera."),
         ("Academic", "We tested the Nikon camera."),
+        ("Technical", "We must test the camera."),
         ("Concise", "We tested the camera."),
     ]:
         page.evaluate("value=>window.candidate=value", candidate)

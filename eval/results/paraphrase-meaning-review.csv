@@ -1,0 +1,29 @@
+group,case,style,width_px,before_selection,selected,immediately_after_selection,published_preview,published_result,local_preview,local_result
+repeat,word,Concise,390,The final inspection is ,essential, for safe operation.,key,weaker meaning,necessary,pass
+additional,ticket,Technical,1440,📎 Entry from my notebook. ,Visitors must show their tickets at the gate.,,,no alternative,,no alternative
+additional,market,Academic,1440,📎 Entry from my notebook. ,The market closes at dusk and parking is free on Sundays.,,,no alternative,,no alternative
+additional,reminder,Conversational,1440,📎 Entry from my notebook. ,"If the ink runs out, replace the cartridge.",,,no alternative,Replace the cartridge if the ink runs out.,pass
+additional,project,Creative,390,📎 Entry from my notebook. ,We can start the survey if the permit arrives this afternoon.,,,no alternative,"If the permit arrives this afternoon, we can start the survey.",pass
+additional,memo,Concise,1440,📎 Entry from my notebook. ,The crew asked the manager to change the roster.,,,no alternative,The crew requested that the manager change the roster.,pass
+additional,catalog,Technical,1440,📎 Entry from my notebook. ,The postcard was printed by the local artist.,,,no alternative,,no alternative
+additional,preference,Academic,1440,📎 Entry from my notebook. ,I always sit by the window on the morning bus.,,,no alternative,,no alternative
+additional,pack,Conversational,390,📎 Entry from my notebook. ,She put the spare batteries inside the wooden box.,,,no alternative,,no alternative
+additional,advice,Creative,1440,📎 Entry from my notebook. ,It is necessary to keep a separate copy of the file.,,Keeping a separate copy of the file is necessary.,pass,Keeping a separate copy of the file is necessary.,pass
+additional,operator,Concise,1440,📎 Entry from my notebook. ,"If you need another copy, press the green button",.,,no alternative,Press the green button if you need another copy,pass
+additional,email,Technical,1440,📎 Entry from my notebook. ,Can you send me the attachments by Monday,?,Can you send the attachments to me by Monday,pass,Can you send the attachments to me by Monday,pass
+additional,lesson,Academic,390,📎 Entry from my notebook. ,"The students measured the distance, but the numbers did not match.",,"Although the students measured the distance, the numbers did not match.",pass,"Although the students measured the distance, the numbers did not match.",pass
+additional,autumn,Conversational,1440,📎 Entry from my notebook. ,I met my cousin at the fair last Saturday.,,,no alternative,,no alternative
+additional,assignment,Creative,1440,📎 Entry from my notebook. ,The researchers asked the volunteers to record their meals.,,,no alternative,The researchers requested that the volunteers record their meals.,pass
+additional,scope,Concise,1440,📎 Entry from my notebook. ,We need to know if the window opens before leaving the room.,,,no alternative,,no alternative
+additional,bound,Technical,390,📎 Entry from my notebook. ,The doctor said that the patient must not drive.,,,no alternative,,no alternative
+additional,admission,Academic,1440,📎 Entry from my notebook. ,The next train leaves at noon and seats are available upstairs.,,,no alternative,The next train leaves at noon. Seats are available upstairs.,pass
+additional,practice,Conversational,1440,📎 Entry from my notebook. ,I can tell if the bread is ready.,,,no alternative,,no alternative
+additional,bike,Creative,1440,📎 Entry from my notebook. ,I locked the bike outside the station yesterday.,,,no alternative,,no alternative
+additional,log,Concise,390,📎 Entry from my notebook. ,She made a decision to keep a daily record of her work.,,She decided to keep a daily record of her work.,pass,She decided to keep a daily record of her work.,pass
+additional,status,Technical,1440,📎 Entry from my notebook. ,The application might not be ready until next week.,,,no alternative,,no alternative
+additional,restriction,Academic,1440,📎 Entry from my notebook. ,The proofreader said the footnote was optional.,,,no alternative,,no alternative
+additional,help,Conversational,1440,📎 Entry from my notebook. ,Please confirm the date and time of the workshop.,,,no alternative,,no alternative
+additional,choices,Creative,390,📎 Entry from my notebook. ,We can take the later ferry if the bus is late.,,,no alternative,"If the bus is late, we can take the later ferry.",pass
+protected,quote,Concise,390,The author wrote “,essential,” near the signature.,,protected,,protected
+protected,code,Technical,390,I found the text `,in order to,` on the card.,,protected,,protected
+protected,citation,Academic,390,The source appears as [,for example,] at the end of the note.,,protected,,protected

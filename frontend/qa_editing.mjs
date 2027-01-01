@@ -40,12 +40,23 @@ for (const [before,after] of [
   ['The route is temporarily unavailable.', 'The route is permanently unavailable.'],
   ['The office will close for the week.', 'The office will close for the month.'],
   ['The station reopened.', 'The station reopened indefinitely.'],
+  ['The inspection is essential for safe operation.', 'The inspection is key for safe operation.'],
+  ['The badge is mandatory.', 'The badge is optional.'],
+  ['Visitors should check in.', 'Visitors must check in.'],
+  ['You must not sign.', 'You are not required to sign.'],
+  ['We need to leave.', 'We could leave.'],
+  ['Hiring is voluntary.', 'Hiring is necessary.'],
+  ['Supplies are required. Attendance is optional.', 'Supplies are optional. Attendance is required.'],
+  ['Take the train.', 'You must take the train.'],
   ['Keep [10] unchanged.', 'Keep 10 unchanged.'],
 ]) assert.ok(preservationIssues(before,after).length, before)
 assert.deepEqual(preservationIssues('The shop shut permanently.', 'The shop closed for good.'),[])
 assert.deepEqual(preservationIssues('We stopped for good reasons.', 'We had good reasons to stop.'),[])
 assert.ok(preservationIssues('We kept the green label.', 'We kept the yellow label.', ['green label']).length)
 assert.deepEqual(preservationIssues('It did not rise.', "It didn’t rise."),[])
+assert.deepEqual(preservationIssues('She must not sign.', 'She mustn’t sign.'),[])
+assert.deepEqual(preservationIssues('Visitors are required to be present.', 'Visitors must be present.'),[])
+assert.deepEqual(preservationIssues('The inspection is essential.', 'The inspection is necessary.'),[])
 assert.ok(revisionIssues('I said “no changes”.',{start:8,end:10},'some').length)
 assert.ok(revisionIssues('An important point.',{start:3,end:12},'key').length)
 assert.ok(revisionIssues('We edited it.',{start:3,end:9},'Here is a rewrite: checked').length)
@@ -87,6 +98,20 @@ assert.deepEqual(rewriteContext(profile,doc).examples,profile.snippets)
 assert.equal(humanizeSelection('We made a choice to keep the blue color and measure color.',voice,prefs),
   'We chose to keep the blue color and measure colour.')
 for (const style of ['creative','academic','technical','concise','conversational']) {
+  assert.deepEqual(ruleOptions('essential',style,voice),['necessary'])
+  assert.ok(!ruleOptions('important',style,voice).includes('essential'))
+  assert.ok(ruleOptions('We can submit the form if the team agrees.',style,voice)
+    .includes('If the team agrees, we can submit the form.'))
+  assert.ok(ruleOptions('We leave if the phone rings.',style,voice).includes('If the phone rings, we leave.'))
+  assert.ok(ruleOptions('If a page tears, replace the sheet.',style,voice).includes('Replace the sheet if a page tears.'))
+  assert.ok(ruleOptions('They asked him to return the books.',style,voice).includes('They requested that he return the books.'))
+  assert.ok(ruleOptions('The gallery closes at five and entry is free.',style,voice)
+    .includes('The gallery closes at five. Entry is free.'))
+  for (const input of ['I wonder if the school has closed.', 'We can see if the lock works.',
+    'If the road floods, call the office and wait for help.', 'If the valve opens, close it.',
+    'I asked her to wait until dusk.', 'The pool opens at six and closes at eight.']) {
+    assert.deepEqual(ruleOptions(input,style,voice),[],input)
+  }
   assert.ok(ruleOptions('The article was written by her',style,voice,'.').includes('She wrote the article'))
   assert.ok(ruleOptions('Could you send us the plan',style,voice,'?').includes('Could you send the plan to us'))
   assert.ok(ruleOptions('It was difficult for us to find the entrance.',style,voice)

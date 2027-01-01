@@ -122,6 +122,19 @@ def check():
         no_preview()
         expect(editor).to_have_value(text)
 
+        # Concise must not rank a weaker term above a requirement by length.
+        text = select("Eye protection is ", "essential", " during training.")
+        open_panel("essential")
+        button("Concise").click()
+        button("Paraphrase selection").click()
+        page.get_by_test_id("rewrite-delta").wait_for()
+        expect(panel.locator(".comparison > div").nth(3)).to_have_text("necessary")
+        expect(button("Re-roll")).to_be_disabled()
+        button("Replace").click()
+        expect(editor).to_have_value("Eye protection is necessary during training.")
+        button("Undo (Ctrl+Z)").click()
+        expect(editor).to_have_value(text)
+
         # A real selection with a non-BMP prefix. Borrow punctuation for parsing
         # without letting Replace swallow or double the period.
         for width in (390, 1440):

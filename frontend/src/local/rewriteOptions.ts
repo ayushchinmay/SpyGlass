@@ -15,10 +15,24 @@ const subject = /^(?:the|a|an|we|they|she|he|it|you|our|his|her|their|my|this|th
 const auxiliary = /\b(?:is|are|was|were|will|would|can|could|may|might|should|must|have|has|had|did|does|do)\b/i
 const dependent = (s:string) => subject.test(s) ||
   /^(?:(?:two|three|four|five|six|seven|eight|nine|ten|some|several|many|both|few|most) )?[a-z]+ (?:are|were|have|had|will|must) [a-z]/.test(s)
+
+// Only move a trailing "if" when it modifies an action. With a verb like
+// ask, know, see or check, it may introduce the question being answered.
+const instruction = /^(?:attach|bring|call|choose|click|close|collect|contact|copy|download|enter|fill|finish|hold|keep|leave|move|open|pay|place|press|print|read|record|remove|repeat|replace|restart|return|save|select|send|start|stop|submit|take|try|turn|use|wait|write)\b/i
+function conditionalAction(main:string) {
+  if (/\b(?:and|but|to|so|then|else)\b|n['’]t\b/i.test(main)) return false
+  const action = main.replace(/^(?:we|you|they|I|he|she|it) (?:(?:can|may|might|could|will|should|must|would) )?/i,'')
+  return instruction.test(action)
+}
+
 function clauses(s:string, style:Style, alternate:boolean) {
   if (s.length > 320 || /[\r\n:;"“”()[\]]/.test(s)) return s
   const start = /^(If|When|Before|After|Although|Because|By the time) ([^,!.?]{3,125}), ([^,!.?]{5,155})\.$/.exec(s)
-  if (start && dependent(start[2]) && subject.test(start[3]) &&
+  // Keep ordinary subject-led clauses. An imperative has no explicit
+  // subject, so check its verb and avoid moving pronouns before their referent.
+  const movable = start && (subject.test(start[3]) || (start[1] === 'If' &&
+    conditionalAction(start[3]) && !/\b(?:it|them|their|this|that)\b/i.test(start[3])))
+  if (start && movable && dependent(start[2]) &&
       !nested.test(start[2]+' '+start[3]) && !/\band\b/i.test(start[3])) {
     const [,link,condition,main] = start
     if (alternate && link === 'Although') return upper(condition)+', but '+main+'.'
@@ -27,8 +41,9 @@ function clauses(s:string, style:Style, alternate:boolean) {
     return upper(main)+(link === 'Although' ? ', ' : ' ')+lower(link)+' '+condition+'.'
   }
   const end = /^([^,!.?]{5,130}) (because|if|when|before|after|although) ([^,!.?]{4,125})\.$/.exec(s)
-  if (end && subject.test(end[1]) && dependent(end[3]) && !nested.test(end[1]+' '+end[3])
-    && !/\b(?:and|but|can|may|might|could|would|to)\b/i.test(end[1])
+  if (end && dependent(end[3]) && !nested.test(end[1]+' '+end[3])
+    && (end[2] === 'if' ? conditionalAction(end[1]) :
+      subject.test(end[1]) && !/\b(?:and|but|can|may|might|could|would|to)\b/i.test(end[1]))
     && !/\b(?:them|him|her|it|they|he|she|their)\b/i.test(end[3])) {
     if (end[2] === 'because' && (alternate !== (style === 'conversational'))) return upper(end[3])+', so '+lower(end[1])+'.'
     return upper(end[2])+' '+end[3]+', '+lower(end[1])+'.'
@@ -51,6 +66,24 @@ function clauses(s:string, style:Style, alternate:boolean) {
     return a+'. '+upper(b)+'.'
   }
   return s
+}
+
+// A direct request has an explicit recipient. Keep the tense on the
+// reporting verb and use the bare subjunctive in the requested action.
+function requestClause(s:string) {
+  const m = /^(I|We|They|You|He|She|(?:The|Our|Several|Some|Many) [a-z-]+) (ask|asks|asked) ((?:the|our|their|my) [a-z-]+|me|us|him|her|them|you) to ([a-z][a-z -]{3,110})\.$/.exec(s)
+  if (!m || nested.test(s) || /\b(?:and|but|so|for|as|to)\b/.test(m[4])) return s
+  const [,who,asked,recipient,action] = m
+  const nominative:Record<string,string> = {me:'I',us:'we',him:'he',her:'she',them:'they'}
+  return who+' '+asked.replace('ask','request')+' that '+(nominative[recipient] ?? recipient)+' '+action+'.'
+}
+
+// Separate two complete statements about a schedule. Require an explicit
+// subject and finite verb on both sides so lists and shared predicates stay intact.
+function splitSchedule(s:string) {
+  const pair = /^((?:The|Our|A|An) (?:[a-z-]+ ){1,3}(?:opens?|closes?|starts?|ends?|begins?|leaves?|arrives?|departs?|finishes|finish) at [a-z0-9: -]{2,36}) and ((?:(?:the|a|an|our|their|these|those) )?(?:[a-z-]+ ){1,3}(?:is|are|was|were|will|can) [a-z0-9: -]{2,90})\.$/.exec(s)
+  if (!pair || nested.test(s) || /\b(?:and|but|as|from|between)\b/.test(pair[1])) return s
+  return pair[1]+'. '+upper(pair[2])+'.'
 }
 
 // These alternatives depend on the surrounding construction. Avoid a general
@@ -217,6 +250,8 @@ function variants(text:string, style:Style, voice:Voice) {
     if (c === source) c = shiftAdjunct(source)
     if (c === source) c = reportingClause(source)
     if (c === source) c = splitActions(source)
+    if (c === source) c = requestClause(source)
+    if (c === source) c = splitSchedule(source)
     const opts = [
       phrasing(a === source && style === 'creative' ? c : a,style,false),
       phrasing(b === source ? c : b,style,true),
