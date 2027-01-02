@@ -72,7 +72,7 @@ See the [plan and data gaps](docs/V3_PLAN.md), [training and scoring steps](scri
 
 ### AI Fingerprinting
 
-Open **Fingerprint** beside **Lines** or **Passages** to see how closely the writing resembles **OpenAI (GPT), Claude, Gemini, Mistral and Llama**. A document or selected book passage needs at least 100 original words and a moderate assistance or generated alert. All five relative scores appear even when there is **No clear family match**. A 20% Claude score is a share of the comparison. It cannot tell you whether Claude was used or how many words it wrote.
+Open **Fingerprint** beside **Lines** or **Passages** to see how closely the writing resembles **OpenAI (GPT), Claude, Gemini, Mistral and Llama**. On the website, a document or book passage with at least 80 original words and a light, moderate or generated alert can show all five relative scores. Light alerts and passages of 80–99 words show **Style scores only**. A named match needs a moderate or generated alert, at least 100 original words and consistent evidence in both halves. The older 3.4.1 ZIP still requires 100 words and a moderate or generated alert to show any scores. A 20% Claude score is a share of the comparison. It cannot tell you whether Claude was used or how many words it wrote.
 
 For noncommercial use on Pages, choose **Enable & show scores** once. The site saves a 2.63 MB classifier in your browser, with no manual installation or text upload. Reopening Fingerprint on an eligible scan reuses it offline. In the ZIP, use **Import maa.bin & compare** with the [separate classifier](https://github.com/ayushchinmay/SpyGlass/releases/download/v2.2.0/maa.bin). **Remove family model** clears the cached weights.
 

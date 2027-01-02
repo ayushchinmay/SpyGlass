@@ -5,6 +5,7 @@ import {
 } from 'lucide-react'
 import { Caution } from './PersonalFeedback'
 import { Attribution } from './Attribution'
+import { minFamilyWords, minMatchWords } from './local/maa'
 import { BookAnalysis, type Location } from './BookAnalysis'
 import { BOOK_LIMIT, suggestBook, type BookReport } from './local/bookPlan'
 import { analyzeBook } from './local/bookClient'
@@ -399,7 +400,7 @@ export default function App() {
     if(panel==='fingerprint')return <>
       <div className="section book"><h3><Fingerprint/>AI fingerprinting</h3>
         <p>Which AI family does this writing resemble? Compare its style with OpenAI (GPT), Claude, Gemini, Mistral and Llama.</p>
-        {!report&&<><p>Analyze at least 100 original words. You can compare styles after a moderate assistance or AI-generated alert. A style match cannot identify who wrote the text.</p>
+        {!report&&<><p>Analyze at least {minFamilyWords} original words. Any AI assistance or generation alert unlocks style scores. Light alerts show scores only. A family match also needs at least {minMatchWords} words and consistent results across both halves.</p>
           <button className="btn primary mt-3" disabled={!doc.text.trim()||doc.text.length>BOOK_LIMIT}
             onClick={()=>analyze()}>{autoBook?'Analyze book':'Analyze text'}</button></>}
       </div>

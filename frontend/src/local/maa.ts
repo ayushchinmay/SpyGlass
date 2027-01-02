@@ -1,7 +1,20 @@
 /** MAA1 is an independent, noncommercial five-family model. It never changes the detector. */
 import { dimension, project, words } from './detectorFeatures'
 import { maskSources } from './noise'
-import type { Span } from '../api'
+import type { Band, Span } from '../api'
+
+// Light assistance supports a style comparison, never a named match.
+// A match also needs enough prose for two checks of at least 50 words each.
+export const minFamilyWords = 80
+export const minMatchWords = 100
+export function familyComparison(count: number, band?: Band) {
+  if (!Number.isFinite(count) || count < minFamilyWords) return 'off'
+  if (band === 'Lightly AI-Assisted') return 'light'
+  if (band === 'Moderately AI-Assisted' || band === 'AI-Generated') {
+    return count < minMatchWords ? 'short' : 'full'
+  }
+  return 'off'
+}
 
 // Preserve the same character patterns in a standalone scan and in a book.
 // Exclusion offsets in both reports are relative to the supplied passage.
@@ -76,7 +89,12 @@ function rank(text: string, model: FamilyModel) {
   return { ranked, maximum }
 }
 
-export function attribute(text: string, model: FamilyModel) {
+export function attribute(text: string, model: FamilyModel, scan?: {count: number; band: Band}) {
+  const starts = Array.from(text.matchAll(words), m => m.index)
+  const count = Math.min(scan?.count ?? starts.length, starts.length)
+  // Raw classifier evaluations omit the detector. Product calls always pass the scan.
+  const mode = scan ? familyComparison(count, scan.band) : count < minMatchWords ? 'short' : 'full'
+  if (mode === 'off') return null
   const { params } = model
   const { ranked, maximum } = rank(text, model)
   const first = ranked[0]
@@ -87,14 +105,18 @@ export function attribute(text: string, model: FamilyModel) {
     : null
   // A single distinctive passage can dominate the pooled scores. Check both
   // halves independently before naming a family. Never alter the five shares.
-  const starts = Array.from(text.matchAll(words), m => m.index)
   const halves: (typeof ranked)[] = []
-  if (starts.length < 100) reason ??= 'At least 100 original words are needed.'
-  else {
+  if (count >= minMatchWords) {
     const cut = starts[Math.floor(starts.length / 2)]
     halves.push(rank(text.slice(0, cut).trim(), model).ranked, rank(text.slice(cut).trim(), model).ranked)
     const stable = halves.every(([top]) => top.i === first.i && top.score >= .9)
     if (!stable) reason ??= 'The same family needs at least 90% of the style score in both halves of the passage.'
   }
-  return { ranked, accepted: reason === null, margin, reason, halves }
+  if (mode === 'light') {
+    reason = 'The scan flagged only light assistance. These scores compare the entire passage. They cannot tell which words were edited or which tool was used.'
+  } else if (mode === 'short') {
+    const missing = minMatchWords - count
+    reason = `Short samples can give misleading scores. Include ${missing} more original word${missing === 1 ? '' : 's'} and analyze again to reach the ${minMatchWords}-word minimum for a family match.`
+  }
+  return { ranked, accepted: mode === 'full' && reason === null, mode, margin, reason, halves }
 }

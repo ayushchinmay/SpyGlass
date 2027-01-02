@@ -1,5 +1,6 @@
 import type { Band, Span } from '../api'
 import type { Mode } from './pairedCore'
+import { familyComparison } from './maa'
 
 // Limit the open manuscript, never silently truncate it. Section boundaries
 // and reported offsets always refer to the original editor string (UTF-16).
@@ -94,6 +95,5 @@ export function isAlert(p:Passage,mode:Mode){
   return !!b && b!=='Inconclusive' && b!=='Human Written'
 }
 export function canFingerprint(p:Passage,mode:Mode){
-  const b=p.bands?.[mode]
-  return p.words>=100 && (b==='Moderately AI-Assisted'||b==='AI-Generated')
+  return familyComparison(p.words,p.bands?.[mode]) !== 'off'
 }

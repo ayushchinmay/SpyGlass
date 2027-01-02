@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { ArrowLeft, ChevronRight, Download, Fingerprint, BookOpen } from 'lucide-react'
 import { signalPct, type Panel } from './api'
 import { FamilyAnalysis } from './Attribution'
-import { familyInput } from './local/maa'
+import { familyComparison, familyInput, minFamilyWords, minMatchWords } from './local/maa'
 import { canFingerprint, isAlert, summarize, type BookReport, type Passage } from './local/bookPlan'
 import { modeName, useSensitivity } from './local/sensitivity'
 import './book.css'
@@ -67,11 +67,11 @@ export function BookAnalysis({report,text,panel,selected,pick,back}:Props){
           }}>
           {!eligible&&<option value="" disabled>{matches.length?'Choose a passage':'No eligible passages'}</option>}
           {matches.map(x=><option key={x.chapter+'-'+x.passage} value={x.chapter+'-'+x.passage}>
-            {sections[x.chapter].title} · ¶ {x.passage+1} · {fmt(x.p.signal)}</option>)}
+            {sections[x.chapter].title} · ¶ {x.passage+1} · {fmt(x.p.signal)}{familyComparison(x.p.words,x.p.bands?.[mode]) !== 'full' ? ' · Scores only' : ''}</option>)}
         </select>
       </label>
       {current&&<button className="book-snippet" onClick={()=>pick(preferred,'lines')}>{snippet(text,current)} <ChevronRight/></button>}
-      {!eligible&&<p>Choose a passage with at least 100 original words and a moderate or generated alert. Short peaks alone cannot identify a model family.</p>}
+      {!eligible&&<p>Style scores require at least {minFamilyWords} original words and an AI assistance or generation alert in the same passage. Light alerts show scores only. A family match also needs at least {minMatchWords} words.</p>}
     </div>
     {eligible&&<FamilyAnalysis key={report.id+'-'+current.start+mode}
       count={current.words} band={current.bands![mode]} text={familyInput(text.slice(current.start,current.end),current.excluded)} />}</>

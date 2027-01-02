@@ -6,9 +6,11 @@
 
 The **Fingerprint** tab is always visible between Lines (or Passages) and Humanize. For a manuscript, choose an eligible passage in the selector or use **AI fingerprinting** beneath that passage. The comparison uses that passage alone. A family estimate for one paragraph cannot establish which tools were used elsewhere in a book.
 
-1. Analyze at least 100 words of original English prose. An **AI-Generated** or **Moderately AI-Assisted** verdict unlocks comparison in **Fingerprint**. Excluded context stays out of the comparison.
+1. Analyze at least 80 words of original English prose. **Lightly AI-Assisted**, **Moderately AI-Assisted** and **AI-Generated** verdicts unlock comparison in **Fingerprint**. Excluded context, recognized citations and links stay out of the comparison.
 2. For noncommercial use, review the terms and choose **Enable & show scores** on the website. SpyGlass saves the 2.63 MB MAA1 classifier in this browser. No manual installation or text upload is needed. In the offline ZIP, choose **Import maa.bin & compare** and select the [separate file](https://github.com/ayushchinmay/SpyGlass/releases/download/v2.2.0/maa.bin).
-3. Compare all five relative scores, including when **No clear family match** explains why the leading family lacks support. Future visits to Fingerprint can reuse the saved classifier offline. Select **Remove family model** to clear the weights and turn comparison off. The detector and local history are separate.
+3. **Style scores only** shows five experimental scores for **light assistance at any eligible length** and for **80–99 original words**. These scores describe the entire passage and cannot isolate edits. At 100 or more words you can also compare the two halves. Only a moderate assistance or generated alert can qualify for a named match, and only if the whole passage and both halves pass the evidence checks. **No clear family match** explains when those checks fail.
+
+Future visits to Fingerprint can reuse the saved classifier offline. Select **Remove family model** to clear the weights and turn comparison off. The detector and local history are separate.
 
 The default cache excludes the weights. The published site serves a same-origin copy of the release asset so browser downloads work on GitHub Pages. The [source repository](https://github.com/ayushchinmay/SpyGlass) and standalone ZIP exclude these weights. Import validates the model format, an embedded content digest and its declared terms. Verify the complete file against the published SHA-256 before sideloading from another location.
 

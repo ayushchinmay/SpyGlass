@@ -38,6 +38,15 @@ for(const chapter of auto){
 }
 const primary={signal:.1,words:180,bands:{balanced:'Human Written'}}
 const alert={signal:.9,words:120,bands:{balanced:'AI-Generated'}}
+for(const band of ['Lightly AI-Assisted','Moderately AI-Assisted','AI-Generated']){
+  const passage={...alert,bands:{balanced:band,conservative:'Inconclusive'}}
+  assert.equal(api.canFingerprint({...passage,words:79},'balanced'),false)
+  for(const words of [80,97,99,100,622])assert.equal(api.canFingerprint({...passage,words},'balanced'),true)
+  assert.equal(api.canFingerprint(passage,'conservative'),false)
+  assert.equal(api.familyComparison(622,band),band==='Lightly AI-Assisted'?'light':'full')
+}
+assert.equal(api.canFingerprint(primary,'balanced'),false)
+assert.equal(api.canFingerprint({...alert,bands:null},'balanced'),false)
 const stats=summarize([primary,alert,{signal:.98,words:40,bands:null,detail:true}], 'balanced')
 assert.equal(stats.words,300)
 assert.equal(stats.covered,120)

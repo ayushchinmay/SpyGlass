@@ -3,7 +3,7 @@ import { Fingerprint, HardDrive, Trash2, Upload } from 'lucide-react'
 import { pct, standalone, type Report, type Band } from './api'
 import { features, personalBand } from './local/personal'
 import { usePersonal } from './PersonalFeedback'
-import { attribute, decodeAttribution, familyInput, maxAttributionBytes } from './local/maa'
+import { attribute, decodeAttribution, familyComparison, familyInput, maxAttributionBytes, minFamilyWords, minMatchWords } from './local/maa'
 
 const published = standalone && import.meta.env.VITE_PUBLISH_MAA === 'true'
 const site = new URL('.', document.baseURI)
@@ -21,10 +21,11 @@ const reference: Record<string,string> = {
 }
 const share = (v:number) => v < .001 ? '<0.1%' : v > .999 ? '>99.9%' : pct(v, 1)
 
-function Scores({ result, edited }: { result:ReturnType<typeof attribute>; edited:boolean }) {
+function Scores({ result, edited }: { result:NonNullable<ReturnType<typeof attribute>>; edited:boolean }) {
+  const short = !result.halves.length
   return <div className="family-scores" role="status" aria-label="AI family style scores">
     <div className="family-title">
-      <strong>{result.accepted ? 'Closest style · ' + nameOf(result.ranked[0].family) : 'No clear family match'}</strong>
+      <strong>{result.mode !== 'full' ? 'Style scores only' : result.accepted ? 'Closest style · ' + nameOf(result.ranked[0].family) : 'No clear family match'}</strong>
       <span>Experimental</span>
     </div>
     <p>{result.reason ?? 'Both halves resemble the ' + reference[result.ranked[0].family] + ' reference. Other versions can look very different.'}</p>
@@ -37,9 +38,11 @@ function Scores({ result, edited }: { result:ReturnType<typeof attribute>; edite
     </div>
     <p>These five scores share 100% of the comparison. They measure relative style similarity. They cannot tell you who wrote the text or how much each AI wrote.</p>
     <details className="family-import family-reference">
-      <summary>Compare passage halves and model versions</summary>
-      {result.halves.length === 2 && <>
-        <p>SpyGlass splits the text at the middle word and scores each half separately. A match requires the same family to reach 90% in both halves and pass the whole-text checks.</p>
+      <summary>{short ? 'Reference models and limitations' : 'Compare passage halves and model versions'}</summary>
+      {short ? <p>Reference versions include {Object.values(reference).join(', ')}.</p> : <>
+        <p>SpyGlass splits the text at the middle word and scores each half separately. {result.mode === 'light'
+          ? 'With a light alert, even agreement between halves cannot support a family match.'
+          : 'A match requires the same family to reach 90% in both halves and pass the whole-text checks.'}</p>
         <table aria-label="Style scores by passage half">
           <thead><tr><th scope="col">Reference version</th><th scope="col">First half</th><th scope="col">Second half</th></tr></thead>
           <tbody>{result.ranked.map(row => <tr key={row.family}>
@@ -60,9 +63,10 @@ export function FamilyAnalysis({ band, count, text }: { band:Band; count:number;
   const [busy, setBusy] = useState(true)
   const [error, setError] = useState('')
   const picker = useRef<HTMLInputElement>(null)
-  const eligible = count >= 100 && ['Moderately AI-Assisted', 'AI-Generated'].includes(band)
+  const mode = familyComparison(count, band)
+  const eligible = mode !== 'off'
   const storage = globalThis.isSecureContext && !!globalThis.caches && !!crypto.subtle
-  const result = useMemo(() => eligible && model ? attribute(text, model) : null, [eligible, model, text])
+  const result = useMemo(() => eligible && model ? attribute(text, model, {count, band}) : null, [eligible, model, text, count, band])
 
   // Only the open Fingerprint tab mounts this component. Reuse an explicit opt-in
   // locally. A cache miss must never issue a network request on its own.
@@ -130,13 +134,16 @@ export function FamilyAnalysis({ band, count, text }: { band:Band; count:number;
 
   return <section className="section family" aria-label="Model family comparison">
     <p>{count.toLocaleString()} original words · {band}</p>
-    {!eligible ? <p>{count < 100 ? 'At least 100 original words are needed.' :
-      'No comparison for this verdict. The classifier would still assign scores to human writing.'} Scores are shown only for moderate assistance or AI-generated alerts.</p> :
+    {!eligible ? <p>{count < minFamilyWords ? `Add ${minFamilyWords - count} more original word${count === minFamilyWords - 1 ? '' : 's'} to reach ${minFamilyWords} and analyze again.` :
+      'No comparison for this verdict. The classifier would still assign scores to human writing.'} Scores require a light assistance, moderate assistance or AI-generated alert.</p> :
       !storage ? <p>Open SpyGlass in a secure browser with offline storage to compare families.</p> :
       result ? <Scores result={result} edited={band === 'Moderately AI-Assisted'}/> :
+      model ? <p>Fewer than {minFamilyWords} words remain after exclusions. Check your sources and analyze again.</p> :
       busy ? <p role="status">Preparing the comparison…</p> : <>
         <div className="family-setup">
           <strong>See five style scores</strong>
+          {mode === 'light' && <p>Light assistance gives style scores only. It does not support naming a family.</p>}
+          {mode === 'short' && <p>This short sample can show scores only. A family match needs at least {minMatchWords} original words.</p>}
           <p>SpyGlass compares word and character patterns on this device. Your text stays private. A style match cannot prove which AI was used.</p>
           <p><HardDrive/>{published ? 'The site saves a 2.63 MB classifier in this browser once. No app or file to install. It works offline afterward.' :
             'This offline copy needs the separate '} {!published && <><a className="accent" href={fileURL} rel="noreferrer" target="_blank">2.63 MB classifier file</a>. Import it once to reuse it offline.</>}</p>
